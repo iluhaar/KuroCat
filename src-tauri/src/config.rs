@@ -334,12 +334,8 @@ pub fn normalize_collar_color(raw: &str) -> String {
 
 pub fn default_cat_tag_name_for_locale(cat_id: &str, _locale: &str) -> &'static str {
     match cat_id {
-        "black" => "Kuro",
-        "ragdoll" => "Latte",
-        "orange-tabby" => "Mango",
-        "calico" => "Mochi",
-        "tuxedo" => "Oreo",
-        "siamese" => "Mocha",
+        "black" => "Люцік",
+        "tuxedo" => "Мія",
         _ => "",
     }
 }
@@ -861,8 +857,10 @@ pub fn load_settings() -> AppSettings {
             parsed.tail_key_mode = normalize_tail_key_mode(&parsed.tail_key_mode);
             parsed.tail_key_ids = normalize_tail_key_ids(&parsed.tail_key_ids);
             parsed.render_mode = normalize_render_mode(&parsed.render_mode);
-            if parsed.render_mode == "2d" && parsed.cat_breed == "naiwa" {
-                parsed.cat_breed = "black".to_string();
+            if !matches!(parsed.cat_breed.as_str(), "black" | "tuxedo")
+                && !crate::cats::cat_exists(&parsed.cat_breed)
+            {
+                parsed.cat_breed = default_cat_breed();
             }
             parsed.live_chroma_color = normalize_live_chroma_color(&parsed.live_chroma_color);
             parsed.collar_color = normalize_collar_color(&parsed.collar_color);
@@ -1641,21 +1639,9 @@ mod tests {
     fn name_tag_normalizes_and_round_trips() {
         assert_eq!(default_collar_color(), "none");
         assert_eq!(default_name_tag_material(), "silver");
-        assert_eq!(default_cat_tag_name("black"), "Kuro");
-        assert_eq!(default_cat_tag_name("ragdoll"), "Latte");
-        assert_eq!(default_cat_tag_name("orange-tabby"), "Mango");
-        assert_eq!(default_cat_tag_name("calico"), "Mochi");
-        assert_eq!(default_cat_tag_name("tuxedo"), "Oreo");
-        assert_eq!(default_cat_tag_name("siamese"), "Mocha");
-        assert_eq!(default_cat_tag_name("dafeiyu"), "");
-        assert_eq!(default_cat_tag_name_for_locale("black", "en-US"), "Kuro");
-        assert_eq!(default_cat_tag_name_for_locale("ragdoll", "en-US"), "Latte");
-        assert_eq!(default_cat_tag_name_for_locale("orange-tabby", "en-US"), "Mango");
-        assert_eq!(default_cat_tag_name_for_locale("calico", "en-US"), "Mochi");
-        assert_eq!(default_cat_tag_name_for_locale("tuxedo", "ja-JP"), "Oreo");
-        assert_eq!(default_cat_tag_name_for_locale("siamese", "de-DE"), "Mocha");
-        assert_eq!(default_cat_tag_name_for_locale("ragdoll", "zh-TW"), "Latte");
-        assert_eq!(default_cat_tag_name_for_locale("dafeiyu", "en-US"), "");
+        assert_eq!(default_cat_tag_name("black"), "Люцік");
+        assert_eq!(default_cat_tag_name("tuxedo"), "Мія");
+        assert_eq!(default_cat_tag_name("ragdoll"), "");
         assert_eq!(normalize_name_tag_text("  小煤球  "), "小煤球");
         assert_eq!(normalize_name_tag_text("  Kuro   Cat  "), "Kuro Cat");
         assert_eq!(normalize_name_tag_text("一二三四五六七八九十"), "一二三四五六七八");

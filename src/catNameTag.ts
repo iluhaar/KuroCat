@@ -24,17 +24,13 @@ export interface CatNameTagEntry {
 export type CatNameTagMap = Record<string, CatNameTagEntry>;
 
 export const DEFAULT_CAT_TAG_NAMES_EN: Record<string, string> = {
-  black: 'Kuro',
-  ragdoll: 'Latte',
-  'orange-tabby': 'Mango',
-  calico: 'Mochi',
-  tuxedo: 'Oreo',
-  siamese: 'Mocha',
+  black: 'Люцік',
+  tuxedo: 'Мія',
 };
 
 export const DEFAULT_CAT_NAME_TAG: CatNameTagConfig = {
   enabled: false,
-  name: 'Kuro',
+  name: DEFAULT_CAT_TAG_NAMES_EN.black,
   material: 'silver',
   strap: 'red',
   withBell: true,
@@ -446,7 +442,7 @@ export function drawEngravedTextFitted(
   weight = 700,
 ): number {
   const family = getTagFontFamily(fontStyle);
-  const display = text || 'Kuro';
+  const display = text || DEFAULT_CAT_TAG_NAMES_EN.black;
   const isSmallCanvas = maxFontPx < 32;
   const effectiveWeight = isSmallCanvas ? Math.min(weight, 700) : Math.min(weight, 800);
   const fitStep = isSmallCanvas ? 0.5 : 2;
@@ -497,7 +493,7 @@ export function drawEngravedTextFitted(
  */
 export function buildFishTagFaceCanvas(cfg: CatNameTagConfig): HTMLCanvasElement {
   const pal = NAME_TAG_MATERIALS[cfg.material];
-  const name = sanitizeTagName(cfg.name) || 'Kuro';
+  const name = sanitizeTagName(cfg.name) || DEFAULT_CAT_TAG_NAMES_EN.black;
   const W = 512;
   const H = 288;
 

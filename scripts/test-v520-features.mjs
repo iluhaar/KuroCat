@@ -315,7 +315,9 @@ function flattenJson(obj, prefix = '') {
 test('English is the only catalog and has complete knitting, wardrobe/plaza, and naiwa keys', () => {
   const localesDir = path.join(repoRoot, 'locales');
   assert.deepEqual(fs.readdirSync(localesDir).filter(name => name.endsWith('.json')), ['en-US.json']);
-  const catalog = flattenJson(JSON.parse(fs.readFileSync(path.join(localesDir, 'en-US.json'), 'utf8')));
+  const english = JSON.parse(fs.readFileSync(path.join(localesDir, 'en-US.json'), 'utf8'));
+  assert.deepEqual(english.breeds, { black: 'Люцік', tuxedo: 'Мія' });
+  const catalog = flattenJson(english);
   for (const [key, val] of Object.entries(catalog)) {
     assert.ok(typeof val === 'string' && val.trim(), `missing/empty key: ${key}`);
   }
@@ -324,7 +326,6 @@ test('English is the only catalog and has complete knitting, wardrobe/plaza, and
     'knitting.unlock_bubble',
     'knitting.close_title',
     'menu.santa_hat_label',
-    'breeds.naiwa',
     'menu.open_wardrobe',
     'menu.open_wardrobe_title',
     'menu.inline_open_studio',

@@ -376,14 +376,8 @@
     "keys_hidden_dafeiyu": "🔒 See no evil · keys hidden"
   },
   "breeds": {
-    "black": "Black Cat",
-    "ragdoll": "Ragdoll",
-    "orange-tabby": "Orange Tabby",
-    "calico": "Calico",
-    "tuxedo": "Tuxedo",
-    "siamese": "Siamese",
-    "dafeiyu": "🐳 BigFish",
-    "naiwa": "Naiwa Frog"
+    "black": "Люцік",
+    "tuxedo": "Мія"
   },
   "toast": {
     "checking": "🔍 Checking for updates...",
