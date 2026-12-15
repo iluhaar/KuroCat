@@ -604,7 +604,7 @@ function lobster(): StudioAnimal {
   };
 }
 
-export function buildReef(id: AquariumSpeciesId, locale: () => string = () => 'zh-CN'): StudioAnimal {
+export function buildReef(id: AquariumSpeciesId, locale: () => string = () => 'en-US'): StudioAnimal {
   switch (id) {
     case 'crab':
       return crab(locale);

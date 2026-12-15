@@ -142,7 +142,6 @@ import {
   isMacPlatform,
   isWindowsPlatform,
   localizeBreedName,
-  normalizeLanguageSetting,
   onLocaleLoaded,
   setActiveLocale,
   setActiveLocaleAsync,
@@ -6637,10 +6636,6 @@ function syncMenuUI(): void {
     menuEl.querySelectorAll<HTMLButtonElement>('[data-fpscap]').forEach((btn) => {
       btn.classList.toggle('active', btn.dataset.fpscap === fpsCapStr);
     });
-    const langSetting = normalizeLanguageSetting(settings.language);
-    menuEl.querySelectorAll<HTMLButtonElement>('[data-lang]').forEach((btn) => {
-      btn.classList.toggle('active', btn.dataset.lang === langSetting);
-    });
     if (tailModeBadgeEl) {
       tailModeBadgeEl.textContent = t(`menu.tail_badge_${tailMode}`);
     }
@@ -10065,7 +10060,7 @@ async function bootstrap(): Promise<void> {
 
   menuEl?.addEventListener('click', (e) => {
     const target = (e.target as HTMLElement).closest<HTMLElement>(
-      '[data-action], [data-scale], [data-breed], [data-rendermode], [data-collar], [data-tagmat], [data-headphonemode], [data-tabletmode], [data-gamepadmode], [data-eyegazemode], [data-hoverfade], [data-kblayout], [data-kborient], [data-pointer], [data-finish], [data-tailmode], [data-fpscap], [data-lang]',
+      '[data-action], [data-scale], [data-breed], [data-rendermode], [data-collar], [data-tagmat], [data-headphonemode], [data-tabletmode], [data-gamepadmode], [data-eyegazemode], [data-hoverfade], [data-kblayout], [data-kborient], [data-pointer], [data-finish], [data-tailmode], [data-fpscap]',
     );
     if (!target) return;
 
@@ -10074,12 +10069,6 @@ async function bootstrap(): Promise<void> {
       void applySettingsPatch({
         fpsCap: fpsAttr === '30' ? 30 : fpsAttr === '60' ? 60 : fpsAttr === '999' ? 999 : 0,
       });
-      return;
-    }
-
-    const langAttr = target.dataset.lang;
-    if (langAttr) {
-      void applySettingsPatch({ language: normalizeLanguageSetting(langAttr) });
       return;
     }
 

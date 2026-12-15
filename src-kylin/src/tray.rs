@@ -1,5 +1,5 @@
 //! Native Kylin V10 / Linux system tray menu (AppIndicator3 -> Ayatana -> GtkStatusIcon)
-//! powered by KuroCat's shared 9-locale i18n catalog.
+//! powered by KuroCat's shared English i18n catalog.
 
 use crate::cats::{all_cats, CatSkinConfig};
 use crate::config::{save_settings, set_windows_autostart, AppSettings};
@@ -439,29 +439,6 @@ pub fn build_tray_items(s: &AppSettings, paused: bool) -> Vec<TrayItemSpec> {
     ));
     items.push(TrayItemSpec::submenu_end());
 
-    // Language submenu
-    items.push(TrayItemSpec::submenu_start(t(lang, "tray.lang_menu")));
-    for (code, label) in [
-        ("auto", t(lang, "tray.lang_auto")),
-        ("zh-CN", "简体中文".to_string()),
-        ("zh-TW", "繁體中文".to_string()),
-        ("en-US", "English".to_string()),
-        ("ja-JP", "日本語".to_string()),
-        ("ko-KR", "한국어".to_string()),
-        ("es-ES", "Español".to_string()),
-        ("pt-BR", "Português".to_string()),
-        ("ru-RU", "Русский".to_string()),
-        ("de-DE", "Deutsch".to_string()),
-        ("ar-EG", "العربية".to_string()),
-    ] {
-        items.push(TrayItemSpec::check(
-            format!("lang:{}", code),
-            label,
-            s.language == code,
-        ));
-    }
-    items.push(TrayItemSpec::submenu_end());
-
     items.push(TrayItemSpec::separator());
     items.push(TrayItemSpec::item(
         "check_update",
@@ -741,8 +718,6 @@ pub fn handle_tray_action(app: &AppHandle, id: &str) {
                 }
             } else if let Some(rm) = id.strip_prefix("render:") {
                 patch.render_mode = rm.to_string();
-            } else if let Some(lang) = id.strip_prefix("lang:") {
-                patch.language = lang.to_string();
             } else {
                 match id {
                     "toggle_lock" => patch.click_through_locked = !patch.click_through_locked,
@@ -854,5 +829,9 @@ mod tests {
                 "forbidden tray item matched {forbidden}"
             );
         }
+        assert!(
+            !ids.iter().any(|id| id.starts_with("lang:")),
+            "native tray should not include language choices"
+        );
     }
 }

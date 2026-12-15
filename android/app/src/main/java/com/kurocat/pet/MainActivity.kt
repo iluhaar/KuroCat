@@ -109,7 +109,6 @@ class MainActivity : AppCompatActivity(), KuroPetListener {
     private lateinit var dexDiamondCrownPill: TextView
 
     private val skinButtons = mutableMapOf<String, TextView>()
-    private val langButtons = mutableMapOf<String, TextView>()
     private val collarButtons = mutableMapOf<String, TextView>()
     private val treatFlavorButtons = mutableMapOf<String, TextView>()
     private lateinit var btnTreatToggle: TextView
@@ -1711,41 +1710,6 @@ class MainActivity : AppCompatActivity(), KuroPetListener {
             KuroEventBus.postSettingsChanged()
         }
 
-        // 9-Language Selector Card
-        val langCard = makeCard(root, t("card_lang"))
-        val langScroll = HorizontalScrollView(this).apply {
-            isHorizontalScrollBarEnabled = false
-        }
-        val langRow = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-        }
-        KuroI18n.LANG_OPTIONS.forEachIndexed { idx, opt ->
-            val btn = TextView(this).apply {
-                text = opt.label
-                textSize = 12.5f
-                typeface = Typeface.DEFAULT_BOLD
-                setPadding(dp(12), dp(8), dp(12), dp(8))
-                layoutParams = LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.WRAP_CONTENT,
-                    ViewGroup.LayoutParams.WRAP_CONTENT
-                ).apply {
-                    if (idx > 0) leftMargin = dp(6)
-                }
-                setOnClickListener {
-                    if (KuroPrefs.getLanguage(this@MainActivity) != opt.code) {
-                        KuroPrefs.setLanguage(this@MainActivity, opt.code)
-                        KuroEventBus.postSettingsChanged()
-                        recreate()
-                    }
-                }
-            }
-            langButtons[opt.code] = btn
-            langRow.addView(btn)
-        }
-        langScroll.addView(langRow)
-        langCard.addView(langScroll)
-
         // Built-in Live Test Card
         val testCard = makeCard(root, t("card_test"))
         val normalInput = EditText(this).apply {
@@ -2110,17 +2074,6 @@ class MainActivity : AppCompatActivity(), KuroPetListener {
             styleSeg(btnGpAuto, gpMode == "auto")
             styleSeg(btnGpOn, gpMode == "on")
             styleSeg(btnGpOff, gpMode == "off")
-
-            val curLang = KuroPrefs.getLanguage(this)
-            langButtons.forEach { (code, tv) ->
-                if (code == curLang) {
-                    tv.setTextColor(0xFF0B0E15.toInt())
-                    tv.background = roundedBg(0xFFC8F538.toInt(), 10)
-                } else {
-                    tv.setTextColor(0xFFD1DAEB.toInt())
-                    tv.background = roundedBg(0x14FFFFFF, 10)
-                }
-            }
 
             val pct = (KuroPrefs.getScale(this) * 100).roundToInt()
             scaleValueText.text = "$pct%"

@@ -1294,7 +1294,7 @@ export class DesktopPianoController {
     return {
       stageKind: this.stageKind,
       breedId: this.callbacks.getCurrentBreedId(),
-      locale: getActiveLocale(),
+      locale: 'en-US',
       pieceKey: this.perf.activePieceKey,
       mode: this.perf.mode,
       playOrder: this.playOrder,

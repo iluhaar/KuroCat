@@ -313,17 +313,6 @@ html.win7-ulw-mode .context-menu {
   transition: all 0.12s ease;
 }
 
-.lang-pills {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 4px;
-}
-
-.lang-pills .kb-pill {
-  padding: 3.5px 2px;
-  font-size: 10.5px;
-}
-
 .kb-pill:hover {
   background: rgba(200, 245, 56, 0.18);
   border-color: rgba(200, 245, 56, 0.45);

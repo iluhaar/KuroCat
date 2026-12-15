@@ -91,20 +91,17 @@ object KuroPrefs {
     }
 
     val SKINS = listOf(
-        KuroSkinOption("black", "🐈‍⬛", "小黑猫", 0xFFC8F538.toInt()),
-        KuroSkinOption("ragdoll", "🐱", "布偶猫", 0xFF7AC7FF.toInt()),
-        KuroSkinOption("orange-tabby", "🍊", "大橘猫", 0xFFFFAE42.toInt()),
-        KuroSkinOption("calico", "🌸", "三花猫", 0xFFFF88B5.toInt()),
-        KuroSkinOption("tuxedo", "🐄", "奶牛猫", 0xFFD8E2F0.toInt()),
-        KuroSkinOption("siamese", "🤎", "暹罗猫", 0xFFD4A373.toInt()),
-        KuroSkinOption("dafeiyu", "🐳", "大肥鱼", 0xFF5CC8FF.toInt()),
-        KuroSkinOption("naiwa", "", "奶蛙", 0xFFFFE14D.toInt()),
+        KuroSkinOption("black", "🐈‍⬛", "Black Cat", 0xFFC8F538.toInt()),
+        KuroSkinOption("ragdoll", "🐱", "Ragdoll", 0xFF7AC7FF.toInt()),
+        KuroSkinOption("orange-tabby", "🍊", "Orange Tabby", 0xFFFFAE42.toInt()),
+        KuroSkinOption("calico", "🌸", "Calico", 0xFFFF88B5.toInt()),
+        KuroSkinOption("tuxedo", "🐄", "Tuxedo", 0xFFD8E2F0.toInt()),
+        KuroSkinOption("siamese", "🤎", "Siamese", 0xFFD4A373.toInt()),
+        KuroSkinOption("dafeiyu", "🐳", "BigFish", 0xFF5CC8FF.toInt()),
+        KuroSkinOption("naiwa", "", "Naiwa Frog", 0xFFFFE14D.toInt()),
     )
 
     private fun sp(ctx: Context) = ctx.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
-
-    fun getLanguage(ctx: Context): String = sp(ctx).getString("language", "auto") ?: "auto"
-    fun setLanguage(ctx: Context, v: String) = sp(ctx).edit().putString("language", v).apply()
 
     fun getBreed(ctx: Context): String = sp(ctx).getString("breed", "black") ?: "black"
     fun setBreed(ctx: Context, v: String) = sp(ctx).edit().putString("breed", v).apply()
@@ -1307,8 +1304,8 @@ object KuroPrefs {
             put("tailKeyMode", getTailKeyMode(ctx))
             put("fpsCap", getFpsCap(ctx))
             put("showMouse", isShowMouse(ctx))
-            put("language", getLanguage(ctx))
-            put("resolvedLocale", KuroI18n.resolveLocale(ctx))
+            put("language", KuroI18n.ENGLISH_LOCALE)
+            put("resolvedLocale", KuroI18n.ENGLISH_LOCALE)
             put("hostRole", hostRole)
             put("countTypingKeys", countTypingKeys)
             put("fishingState", fishingStateToJson(getFishingState(ctx), forceInactive = true))

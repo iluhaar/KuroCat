@@ -332,40 +332,21 @@ pub fn normalize_collar_color(raw: &str) -> String {
     }
 }
 
-pub fn default_cat_tag_name_for_locale(cat_id: &str, locale: &str) -> &'static str {
-    let is_zh = locale
-        .trim()
-        .replace('_', "-")
-        .to_ascii_lowercase()
-        .split('-')
-        .next()
-        .is_some_and(|primary| primary == "zh");
-    if is_zh {
-        match cat_id {
-            "black" => "Kuro",
-            "ragdoll" => "朵朵",
-            "orange-tabby" => "大橘",
-            "calico" => "花卷",
-            "tuxedo" => "奥利奥",
-            "siamese" => "煤球",
-            _ => "",
-        }
-    } else {
-        match cat_id {
-            "black" => "Kuro",
-            "ragdoll" => "Latte",
-            "orange-tabby" => "Mango",
-            "calico" => "Mochi",
-            "tuxedo" => "Oreo",
-            "siamese" => "Mocha",
-            _ => "",
-        }
+pub fn default_cat_tag_name_for_locale(cat_id: &str, _locale: &str) -> &'static str {
+    match cat_id {
+        "black" => "Kuro",
+        "ragdoll" => "Latte",
+        "orange-tabby" => "Mango",
+        "calico" => "Mochi",
+        "tuxedo" => "Oreo",
+        "siamese" => "Mocha",
+        _ => "",
     }
 }
 
 #[allow(dead_code)]
 pub fn default_cat_tag_name(cat_id: &str) -> &'static str {
-    default_cat_tag_name_for_locale(cat_id, "zh-CN")
+    default_cat_tag_name_for_locale(cat_id, "en-US")
 }
 
 pub fn normalize_name_tag_text(raw: &str) -> String {
@@ -532,7 +513,7 @@ pub fn normalize_fps_cap(raw: u16) -> u16 {
 }
 
 pub fn default_language() -> String {
-    "auto".to_string()
+    "en-US".to_string()
 }
 
 pub fn default_treat_flavor() -> String {
@@ -1267,6 +1248,20 @@ mod tests {
     }
 
     #[test]
+    fn language_defaults_and_legacy_settings_resolve_to_english() {
+        assert_eq!(default_language(), "en-US");
+        assert_eq!(normalize_language("auto"), "en-US");
+        assert_eq!(normalize_language("zh-CN"), "en-US");
+        assert_eq!(normalize_language("ja-JP"), "en-US");
+
+        let mut saved = serde_json::to_value(AppSettings::default()).unwrap();
+        saved["language"] = serde_json::Value::String("auto".to_string());
+        let parsed: AppSettings = serde_json::from_value(saved).expect("settings should parse");
+        assert_eq!(normalize_language(&parsed.language), "en-US");
+        assert_eq!(AppSettings::default().language, "en-US");
+    }
+
+    #[test]
     fn typing_sound_enabled_round_trips_camel_case() {
         let raw = r#"{
             "x": null,
@@ -1647,11 +1642,11 @@ mod tests {
         assert_eq!(default_collar_color(), "none");
         assert_eq!(default_name_tag_material(), "silver");
         assert_eq!(default_cat_tag_name("black"), "Kuro");
-        assert_eq!(default_cat_tag_name("ragdoll"), "朵朵");
-        assert_eq!(default_cat_tag_name("orange-tabby"), "大橘");
-        assert_eq!(default_cat_tag_name("calico"), "花卷");
-        assert_eq!(default_cat_tag_name("tuxedo"), "奥利奥");
-        assert_eq!(default_cat_tag_name("siamese"), "煤球");
+        assert_eq!(default_cat_tag_name("ragdoll"), "Latte");
+        assert_eq!(default_cat_tag_name("orange-tabby"), "Mango");
+        assert_eq!(default_cat_tag_name("calico"), "Mochi");
+        assert_eq!(default_cat_tag_name("tuxedo"), "Oreo");
+        assert_eq!(default_cat_tag_name("siamese"), "Mocha");
         assert_eq!(default_cat_tag_name("dafeiyu"), "");
         assert_eq!(default_cat_tag_name_for_locale("black", "en-US"), "Kuro");
         assert_eq!(default_cat_tag_name_for_locale("ragdoll", "en-US"), "Latte");
@@ -1659,7 +1654,7 @@ mod tests {
         assert_eq!(default_cat_tag_name_for_locale("calico", "en-US"), "Mochi");
         assert_eq!(default_cat_tag_name_for_locale("tuxedo", "ja-JP"), "Oreo");
         assert_eq!(default_cat_tag_name_for_locale("siamese", "de-DE"), "Mocha");
-        assert_eq!(default_cat_tag_name_for_locale("ragdoll", "zh-TW"), "朵朵");
+        assert_eq!(default_cat_tag_name_for_locale("ragdoll", "zh-TW"), "Latte");
         assert_eq!(default_cat_tag_name_for_locale("dafeiyu", "en-US"), "");
         assert_eq!(normalize_name_tag_text("  小煤球  "), "小煤球");
         assert_eq!(normalize_name_tag_text("  Kuro   Cat  "), "Kuro Cat");

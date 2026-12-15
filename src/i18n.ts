@@ -1,62 +1,8 @@
 import enUS from '../locales/en-US.json';
 
-export type ShippedLocale =
-  | 'zh-CN'
-  | 'zh-TW'
-  | 'en-US'
-  | 'ja-JP'
-  | 'ko-KR'
-  | 'es-ES'
-  | 'pt-BR'
-  | 'ru-RU'
-  | 'de-DE'
-  | 'ar-EG';
-export type LanguageSetting = 'auto' | ShippedLocale;
-
-export const SHIPPED_LOCALES: readonly ShippedLocale[] = [
-  'zh-CN',
-  'zh-TW',
-  'en-US',
-  'ja-JP',
-  'ko-KR',
-  'es-ES',
-  'pt-BR',
-  'ru-RU',
-  'de-DE',
-  'ar-EG',
-];
-
-const LOCALE_LOADERS: Partial<
-  Record<ShippedLocale, () => Promise<{ default: Record<string, unknown> }>>
-> = {
-  'zh-CN': () => import('../locales/zh-CN.json'),
-  'zh-TW': () => import('../locales/zh-TW.json'),
-  'ja-JP': () => import('../locales/ja-JP.json'),
-  'ko-KR': () => import('../locales/ko-KR.json'),
-  'es-ES': () => import('../locales/es-ES.json'),
-  'pt-BR': () => import('../locales/pt-BR.json'),
-  'ru-RU': () => import('../locales/ru-RU.json'),
-  'de-DE': () => import('../locales/de-DE.json'),
-  'ar-EG': () => import('../locales/ar-EG.json'),
-};
-
-const FLAT_CATALOGS: Partial<Record<ShippedLocale, Record<string, string>>> = {
-  'en-US': {},
-};
-
-const inflightLoads = new Map<ShippedLocale, Promise<void>>();
-const localeLoadedListeners = new Set<(locale: ShippedLocale) => void>();
-const localeChangeListeners = new Set<(locale: ShippedLocale) => void>();
-
-function notifyLocaleChange(locale: ShippedLocale): void {
-  for (const cb of localeChangeListeners) {
-    try {
-      cb(locale);
-    } catch {
-      /* ignore listener error */
-    }
-  }
-}
+export type ShippedLocale = 'en-US';
+export const SHIPPED_LOCALES: readonly ShippedLocale[] = ['en-US'];
+const catalog: Record<string, string> = {};
 
 function flatten(prefix: string, obj: Record<string, unknown>, out: Record<string, string>): void {
   for (const [k, v] of Object.entries(obj)) {
@@ -70,109 +16,19 @@ function flatten(prefix: string, obj: Record<string, unknown>, out: Record<strin
   }
 }
 
-flatten('', enUS as Record<string, unknown>, FLAT_CATALOGS['en-US']!);
+flatten('', enUS, catalog);
 
-function pruneInactiveCatalogs(keep: ShippedLocale): void {
-  for (const key of Object.keys(FLAT_CATALOGS) as ShippedLocale[]) {
-    if (key !== 'en-US' && key !== keep) {
-      delete FLAT_CATALOGS[key];
-    }
-  }
+// English is loaded synchronously and never changes. Keep the subscription
+// interface for components that register and dispose locale callbacks.
+export function onLocaleChange(_cb: (locale: ShippedLocale) => void): () => void {
+  return () => {};
 }
 
-export function onLocaleLoaded(cb: (locale: ShippedLocale) => void): () => void {
-  localeLoadedListeners.add(cb);
-  return () => {
-    localeLoadedListeners.delete(cb);
-  };
-}
+export const onLocaleLoaded = onLocaleChange;
 
-export function onLocaleChange(cb: (locale: ShippedLocale) => void): () => void {
-  localeChangeListeners.add(cb);
-  return () => {
-    localeChangeListeners.delete(cb);
-  };
+export function localeDirection(_locale: ShippedLocale): 'ltr' {
+  return 'ltr';
 }
-
-export function ensureLocaleLoaded(locale: ShippedLocale): Promise<void> {
-  if (FLAT_CATALOGS[locale]) {
-    pruneInactiveCatalogs(locale);
-    return Promise.resolve();
-  }
-  const existing = inflightLoads.get(locale);
-  if (existing) return existing;
-  const loader = LOCALE_LOADERS[locale];
-  if (!loader) return Promise.resolve();
-  const promise = loader()
-    .then((mod) => {
-      const flat: Record<string, string> = {};
-      flatten('', (mod.default ?? mod) as Record<string, unknown>, flat);
-      FLAT_CATALOGS[locale] = flat;
-      pruneInactiveCatalogs(activeLocale);
-      if (activeLocale === locale) {
-        for (const cb of localeLoadedListeners) {
-          try {
-            cb(locale);
-          } catch {
-            /* ignore listener error */
-          }
-        }
-        notifyLocaleChange(locale);
-      }
-    })
-    .catch(() => {
-      /* keep en-US fallback */
-    })
-    .finally(() => {
-      inflightLoads.delete(locale);
-    });
-  inflightLoads.set(locale, promise);
-  return promise;
-}
-
-function isSimplifiedChinese(normalized: string): boolean {
-  const parts = normalized.split('-');
-  return !parts.some((p) => p === 'hant' || p === 'tw' || p === 'hk' || p === 'mo');
-}
-
-export function resolveLocaleTag(raw?: string | null): ShippedLocale {
-  const clean = (raw || '').trim().split('.')[0].split('@')[0];
-  if (!clean) return 'en-US';
-  const normalized = clean.replace(/_/g, '-').toLowerCase();
-  const primary = normalized.split('-')[0];
-  if (primary === 'zh') {
-    return isSimplifiedChinese(normalized) ? 'zh-CN' : 'zh-TW';
-  }
-  if (primary === 'ja') return 'ja-JP';
-  if (primary === 'ko') return 'ko-KR';
-  if (primary === 'es') return 'es-ES';
-  if (primary === 'pt') return 'pt-BR';
-  if (primary === 'ru') return 'ru-RU';
-  if (primary === 'de') return 'de-DE';
-  if (primary === 'ar') return 'ar-EG';
-  if (primary === 'en') return 'en-US';
-  return 'en-US';
-}
-
-export function localeDirection(locale: ShippedLocale): 'rtl' | 'ltr' {
-  return locale === 'ar-EG' ? 'rtl' : 'ltr';
-}
-
-export function detectBrowserLocale(): ShippedLocale {
-  const navLang =
-    (typeof navigator !== 'undefined' && (navigator.languages?.[0] || navigator.language)) ||
-    'zh-CN';
-  return resolveLocaleTag(navLang);
-}
-
-export function normalizeLanguageSetting(raw?: string | null): LanguageSetting {
-  const clean = (raw || '').trim();
-  if (!clean || clean.toLowerCase() === 'auto') return 'auto';
-  return resolveLocaleTag(clean);
-}
-
-let activeLocale: ShippedLocale = detectBrowserLocale();
-void ensureLocaleLoaded(activeLocale);
 
 export function isMacPlatform(): boolean {
   return typeof navigator !== 'undefined' && /Mac/i.test(navigator.platform || navigator.userAgent);
@@ -182,42 +38,24 @@ export function isWindowsPlatform(): boolean {
   return typeof navigator !== 'undefined' && /Win/i.test(navigator.platform || navigator.userAgent);
 }
 
-export function setActiveLocale(setting?: string | null, backendResolved?: string | null): ShippedLocale {
-  const prevLocale = activeLocale;
-  const norm = normalizeLanguageSetting(setting);
-  if (norm === 'auto') {
-    activeLocale = backendResolved ? resolveLocaleTag(backendResolved) : detectBrowserLocale();
-  } else {
-    activeLocale = norm;
-  }
-  if (typeof document !== 'undefined') {
-    document.documentElement.lang = activeLocale;
-  }
-  void ensureLocaleLoaded(activeLocale);
-  if (activeLocale !== prevLocale) {
-    notifyLocaleChange(activeLocale);
-  }
-  return activeLocale;
+export function setActiveLocale(_setting?: string | null, _backendResolved?: string | null): ShippedLocale {
+  if (typeof document !== 'undefined') document.documentElement.lang = 'en-US';
+  return 'en-US';
 }
 
 export async function setActiveLocaleAsync(
   setting?: string | null,
   backendResolved?: string | null,
 ): Promise<ShippedLocale> {
-  const loc = setActiveLocale(setting, backendResolved);
-  await ensureLocaleLoaded(loc);
-  return loc;
+  return setActiveLocale(setting, backendResolved);
 }
 
 export function getActiveLocale(): ShippedLocale {
-  return activeLocale;
+  return 'en-US';
 }
 
 export function t(key: string, vars?: Record<string, string | number>): string {
-  const raw =
-    FLAT_CATALOGS[activeLocale]?.[key] ??
-    FLAT_CATALOGS['en-US']?.[key] ??
-    key;
+  const raw = catalog[key] ?? key;
   if (!vars) return raw;
   let out = raw;
   for (const [k, v] of Object.entries(vars)) {
@@ -229,7 +67,7 @@ export function t(key: string, vars?: Record<string, string | number>): string {
 export function localizeBreedName(id: string, fallbackName: string, builtin?: boolean): string {
   if (builtin !== false) {
     const key = `breeds.${id}`;
-    const localized = FLAT_CATALOGS[activeLocale]?.[key];
+    const localized = catalog[key];
     if (localized) return localized;
   }
   return fallbackName;

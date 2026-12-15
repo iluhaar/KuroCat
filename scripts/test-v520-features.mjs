@@ -295,7 +295,7 @@ test('wardrobeCodec & plazaSeedPresets: 2D/3D accessory & preset dimension separ
 });
 
 // =============================================================================
-// 3. 9-Locale parity (desktop locales/*.json + Android KuroI18n.kt / KuroPrefs.kt)
+// 3. English localization (desktop locales/*.json + Android KuroI18n.kt / KuroPrefs.kt)
 // =============================================================================
 
 function flattenJson(obj, prefix = '') {
@@ -312,29 +312,12 @@ function flattenJson(obj, prefix = '') {
   return out;
 }
 
-test('10-locale parity: all locales/*.json have complete non-empty knitting, wardrobe/plaza, and naiwa keys', () => {
-  const expectedLocales = [
-    'zh-CN',
-    'zh-TW',
-    'en-US',
-    'ja-JP',
-    'ko-KR',
-    'es-ES',
-    'pt-BR',
-    'ru-RU',
-    'de-DE',
-    'ar-EG',
-  ];
+test('English is the only catalog and has complete knitting, wardrobe/plaza, and naiwa keys', () => {
   const localesDir = path.join(repoRoot, 'locales');
-  const flatByLocale = {};
-  const referenceKeys = new Set();
-
-  for (const loc of expectedLocales) {
-    const file = path.join(localesDir, `${loc}.json`);
-    assert.ok(fs.existsSync(file), `Missing locale file: ${loc}.json`);
-    const parsed = JSON.parse(fs.readFileSync(file, 'utf8'));
-    flatByLocale[loc] = flattenJson(parsed);
-    for (const k of Object.keys(flatByLocale[loc])) referenceKeys.add(k);
+  assert.deepEqual(fs.readdirSync(localesDir).filter(name => name.endsWith('.json')), ['en-US.json']);
+  const catalog = flattenJson(JSON.parse(fs.readFileSync(path.join(localesDir, 'en-US.json'), 'utf8')));
+  for (const [key, val] of Object.entries(catalog)) {
+    assert.ok(typeof val === 'string' && val.trim(), `missing/empty key: ${key}`);
   }
 
   const requiredKeys = [
@@ -358,57 +341,21 @@ test('10-locale parity: all locales/*.json have complete non-empty knitting, war
     'fishing.toast_naiwa_auto_crown',
   ];
 
-  const nonCjkLocales = new Set(['en-US', 'ko-KR', 'es-ES', 'pt-BR', 'ru-RU', 'de-DE', 'ar-EG']);
-
-  for (const loc of expectedLocales) {
-    const catalog = flatByLocale[loc];
-    assert.equal(
-      Object.keys(catalog).length,
-      referenceKeys.size,
-      `${loc}.json key count mismatch (${Object.keys(catalog).length} vs ${referenceKeys.size})`,
-    );
-    for (const key of referenceKeys) {
-      const val = catalog[key];
-      assert.ok(typeof val === 'string' && val.trim().length > 0, `${loc}.json missing/empty key: ${key}`);
-    }
-    for (const key of requiredKeys) {
-      const val = catalog[key];
-      assert.ok(typeof val === 'string' && val.trim().length > 0, `${loc}.json missing required key: ${key}`);
-      if (nonCjkLocales.has(loc)) {
-        assert.equal(
-          /[\u4e00-\u9fff]/.test(val),
-          false,
-          `${loc}.json has untranslated Han characters in ${key}: ${val}`,
-        );
-      }
-    }
+  for (const key of requiredKeys) {
+    assert.ok(catalog[key], `missing required key: ${key}`);
+    assert.doesNotMatch(catalog[key], /[\u4e00-\u9fff]/, `untranslated key: ${key}`);
   }
 });
 
-test('Android KuroI18n.kt & KuroPrefs.kt: 9-locale skins_badge(8), sw_santa_hat_*, skin.naiwa & 5400s parity', () => {
+test('Android KuroI18n.kt & KuroPrefs.kt: English skins_badge(8), sw_santa_hat_*, skin.naiwa & 5400s parity', () => {
   const i18nKt = fs.readFileSync(
     path.join(repoRoot, 'android/app/src/main/java/com/kurocat/pet/KuroI18n.kt'),
     'utf8',
   );
-  const blocks = ['ZH_CN', 'ZH_TW', 'EN_US', 'JA_JP', 'KO_KR', 'ES_ES', 'PT_BR', 'RU_RU', 'DE_DE'];
-
-  for (let i = 0; i < blocks.length; i++) {
-    const name = blocks[i];
-    const startRe = new RegExp(`private val ${name}\\s*=`);
-    const startMatch = startRe.exec(i18nKt);
-    assert.ok(startMatch, `Missing ${name} map in KuroI18n.kt`);
-    const nextStart =
-      i + 1 < blocks.length
-        ? new RegExp(`private val ${blocks[i + 1]}\\s*=`).exec(i18nKt)?.index ?? i18nKt.length
-        : i18nKt.indexOf('private val STRINGS');
-    const slice = i18nKt.slice(startMatch.index, nextStart);
-
-    const badgeMatch = slice.match(/"skins_badge"\s+to\s+"([^"]+)"/);
-    assert.ok(badgeMatch && badgeMatch[1].includes('8'), `${name} skins_badge must mention 8`);
-    assert.match(slice, /"sw_santa_hat_title"\s+to\s+"[^"]+"/, `${name} missing sw_santa_hat_title`);
-    assert.match(slice, /"sw_santa_hat_desc"\s+to\s+"[^"]+"/, `${name} missing sw_santa_hat_desc`);
-    assert.match(slice, /"skin\.naiwa"\s+to\s+"[^"]+"/, `${name} missing skin.naiwa`);
-  }
+  assert.match(i18nKt, /"skins_badge"\s+to\s+"[^"]*8[^"]*"/);
+  assert.match(i18nKt, /"sw_santa_hat_title"\s+to\s+"[^"]+"/);
+  assert.match(i18nKt, /"sw_santa_hat_desc"\s+to\s+"[^"]+"/);
+  assert.match(i18nKt, /"skin\.naiwa"\s+to\s+"[^"]+"/);
 
   const prefsKt = fs.readFileSync(
     path.join(repoRoot, 'android/app/src/main/java/com/kurocat/pet/KuroPrefs.kt'),

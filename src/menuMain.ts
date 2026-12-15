@@ -71,7 +71,6 @@ import {
   isMacPlatform,
   isWindowsPlatform,
   localizeBreedName,
-  normalizeLanguageSetting,
   onLocaleLoaded,
   localeDirection,
   setActiveLocale,
@@ -418,7 +417,6 @@ const tailModeBadgeEl = document.getElementById('tail-mode-badge') as HTMLSpanEl
 const tailKeysCountEl = document.getElementById('tail-keys-count') as HTMLSpanElement;
 const treatFedBadgeEl = document.getElementById('treat-fed-badge') as HTMLSpanElement | null;
 const btnOpenTailPickerEl = document.getElementById('btn-open-tail-picker') as HTMLButtonElement | null;
-const langSelectEl = document.getElementById('lang-select') as HTMLSelectElement | null;
 const petStatusBannerEl = document.getElementById('pet-status-banner') as HTMLDivElement | null;
 const petStatusTextEl = document.getElementById('pet-status-text') as HTMLSpanElement | null;
 const btnPetStatusRestoreEl = document.getElementById('btn-pet-status-restore') as HTMLButtonElement | null;
@@ -1957,11 +1955,6 @@ function syncUI(): void {
     btn.classList.toggle('active', btn.dataset.fpscap === fpsCap);
   });
 
-  const langSetting = normalizeLanguageSetting(settings.language);
-  if (langSelectEl) {
-    langSelectEl.value = langSetting;
-  }
-
   const tailMode: TailKeyMode =
     settings.tailKeyMode === 'custom' ||
     settings.tailKeyMode === 'edge' ||
@@ -2982,14 +2975,6 @@ async function bootstrap(): Promise<void> {
       }
     });
   });
-
-  if (langSelectEl) {
-    langSelectEl.addEventListener('change', () => {
-      void initReadyPromise.then(() => {
-        void applySettingsPatch({ language: normalizeLanguageSetting(langSelectEl.value) });
-      });
-    });
-  }
 
   document.querySelectorAll<HTMLSelectElement>('[data-obs-eye-anchor-select]').forEach((sel) => {
     sel.addEventListener('change', () => {

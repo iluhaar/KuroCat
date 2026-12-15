@@ -54,7 +54,7 @@ export function buildSchool(
   scene: T.Scene,
   makeShadow: ReturnType<typeof makeShadows>,
   labels: HTMLElement = document.getElementById('labels')!,
-  locale: () => string = () => 'zh-CN',
+  locale: () => string = () => 'en-US',
 ) {
   const animals = routes.map(({ id, basic, all, pace, right }, idx) => {
     const spec = AQUARIUM_SPECIES_MAP[id];

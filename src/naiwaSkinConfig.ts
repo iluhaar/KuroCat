@@ -42,19 +42,3 @@ export const NAIWA_SKIN_CONFIG: CatSkinConfig = {
   accentSideColor: '#d99f18',
   spots: [],
 };
-
-/**
- * Localized display names for Naiwa across all 10 shipped KuroCat locales.
- */
-export const NAIWA_LOCALE_NAMES: Record<string, string> = {
-  'zh-CN': '奶蛙',
-  'zh-TW': '奶蛙',
-  'en-US': 'Naiwa Frog',
-  'ja-JP': 'ミルクガエル',
-  'ko-KR': '나이와 개구리',
-  'es-ES': 'Rana Naiwa',
-  'pt-BR': 'Sapo Naiwa',
-  'ru-RU': 'Лягушка Найва',
-  'de-DE': 'Naiwa-Frosch',
-  'ar-EG': 'ضفدع Naiwa',
-};

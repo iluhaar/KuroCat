@@ -102,12 +102,12 @@ let activeSkillId = '';
 let activePermissions = new Set<string>();
 let activeNonce = '';
 let activePkg: SkillPackage | null = null;
-let resolvedLocale = 'zh-CN';
+let resolvedLocale = 'en-US';
 let currentPetMeta = {
   breed: 'black',
   name: 'KuroCat',
   renderMode: '3d',
-  locale: 'zh-CN',
+  locale: 'en-US',
 };
 
 function generateNonce(): string {
@@ -273,7 +273,7 @@ async function refreshPetMeta(): Promise<void> {
   try {
     const [settings, loc] = await Promise.all([
       invoke<Record<string, unknown>>('get_settings').catch(() => null),
-      invoke<string>('get_resolved_locale').catch(() => 'zh-CN'),
+      invoke<string>('get_resolved_locale').catch(() => 'en-US'),
     ]);
     if (typeof loc === 'string' && loc) {
       resolvedLocale = loc;

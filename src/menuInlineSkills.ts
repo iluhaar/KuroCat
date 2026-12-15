@@ -263,7 +263,7 @@ function pickLocalizedText(map: Record<string, string> | undefined, fallback: st
   for (const [k, v] of Object.entries(map)) {
     if (k.toLowerCase().startsWith(short.toLowerCase()) && v) return v;
   }
-  return map['zh-CN'] || map['en-US'] || Object.values(map)[0] || fallback;
+  return fallback || Object.values(map)[0] || '';
 }
 
 function setStatus(msg: string, kind: 'info' | 'ok' | 'err' = 'info', autoClearMs = 0): void {

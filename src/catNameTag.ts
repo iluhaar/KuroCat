@@ -23,15 +23,6 @@ export interface CatNameTagEntry {
 
 export type CatNameTagMap = Record<string, CatNameTagEntry>;
 
-export const DEFAULT_CAT_TAG_NAMES: Record<string, string> = {
-  black: 'Kuro',
-  ragdoll: '朵朵',
-  'orange-tabby': '大橘',
-  calico: '花卷',
-  tuxedo: '奥利奥',
-  siamese: '煤球',
-};
-
 export const DEFAULT_CAT_TAG_NAMES_EN: Record<string, string> = {
   black: 'Kuro',
   ragdoll: 'Latte',
@@ -40,19 +31,6 @@ export const DEFAULT_CAT_TAG_NAMES_EN: Record<string, string> = {
   tuxedo: 'Oreo',
   siamese: 'Mocha',
 };
-
-export function isChineseTagLocale(locale?: string | null): boolean {
-  let raw = (locale || '').trim();
-  if (!raw || raw.toLowerCase() === 'auto') {
-    if (typeof document !== 'undefined' && document.documentElement?.lang) {
-      raw = document.documentElement.lang;
-    } else if (typeof navigator !== 'undefined') {
-      raw = navigator.languages?.[0] || navigator.language || '';
-    }
-  }
-  const primary = raw.replace(/_/g, '-').toLowerCase().split('-')[0];
-  return primary === 'zh';
-}
 
 export const DEFAULT_CAT_NAME_TAG: CatNameTagConfig = {
   enabled: false,
@@ -294,7 +272,7 @@ export function getDefaultCatTagName(
 ): string {
   const id = (catId || 'black').trim();
   if (id === 'dafeiyu') return '';
-  const table = isChineseTagLocale(locale) ? DEFAULT_CAT_TAG_NAMES : DEFAULT_CAT_TAG_NAMES_EN;
+  const table = DEFAULT_CAT_TAG_NAMES_EN;
   if (Object.prototype.hasOwnProperty.call(table, id)) {
     return table[id];
   }

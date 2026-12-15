@@ -53,7 +53,7 @@ const catalog: BuiltinPieceEntry[] = getBuiltinPieceCatalog();
 let state: PianoPanelStatePayload = {
   stageKind: '3d',
   breedId: 'black',
-  locale: navigator.language || 'zh-CN',
+  locale: 'en-US',
   pieceKey: catalog[0]?.id ?? 'fur-elise',
   mode: 'listen',
   playOrder: 'shuffle',
@@ -226,7 +226,7 @@ const footModeBtnEl = document.getElementById('pm-foot-mode') as HTMLButtonEleme
 const footVolSliderEl = document.getElementById('pm-foot-vol-slider') as HTMLInputElement;
 
 function curLocale(): string {
-  return resolvePianoLocale(state.locale || navigator.language || 'en-US');
+  return resolvePianoLocale(state.locale);
 }
 
 function formatDurationMMSS(sec: number): string {
@@ -741,10 +741,7 @@ function renderRhythmRow(): void {
     rhythmKeymapBtnEl.classList.add('hidden');
   } else {
     rhythmKeymapBtnEl.classList.remove('hidden');
-    rhythmKeymapBtnEl.textContent =
-      loc === 'zh-CN' || loc === 'zh-TW'
-        ? getKeymapLabel(r.keymap, loc)
-        : shortKeymapChip(r.keymap);
+    rhythmKeymapBtnEl.textContent = shortKeymapChip(r.keymap);
     rhythmKeymapBtnEl.title = pt('kmSwitchTip', loc, { keymap: getKeymapLabel(r.keymap, loc) });
   }
 
@@ -1158,6 +1155,7 @@ function applyIncomingState(payload: PianoPanelStatePayload): void {
 
   state = {
     ...payload,
+    locale: 'en-US',
     customPieces: Array.isArray(payload.customPieces) ? payload.customPieces : [],
     importHint: payload.importHint || '',
     importHintIsErr: Boolean(payload.importHintIsErr),

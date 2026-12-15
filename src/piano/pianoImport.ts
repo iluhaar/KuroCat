@@ -60,65 +60,6 @@ export interface ImportedPianoPiece extends ClassicalPiece {
   audit?: PianoScoreAudit;
 }
 
-export const AGENT_AUTOTEACH_PROMPT = `请帮我用 KuroCat 内置 MCP（http://127.0.0.1:27420/mcp）给我的桌面宠物小猫教一首新钢琴曲。
-
-【以后只要我对你说「让小猫学会弹《歌名》」，请严格按以下流程后台推送，全程控制在 60 秒内】
-1. 推送方式（免繁琐握手）：
-   - 若已挂载 KuroCat MCP 工具，直接调用 learn_piano_song；若未挂载，直接向 http://127.0.0.1:27420/mcp 发 JSON-RPC 2.0 POST（method="tools/call"，无需反复 initialize/tools/list），Windows 直接用 Python/PowerShell 即可。
-2. 知名歌曲（已有歌名）只走路径 A · 真实钢琴 .mid（纯 API 快查，单次请求 timeout ≤ 8s）：
-   - 统一优先走 \`https://api.github.com\`（加 User-Agent 头，免 Token，Contents API 直接返回 Base64，**不要走易断连的 raw.githubusercontent.com**，也**不要靠网页搜 site:github.com**）：
-   - ① **华语流行歌**：优先查开源学术集 POP909：请求 \`https://api.github.com/repos/music-x-lab/POP909-Dataset/contents/POP909/index.xlsx\` 解 Base64 查歌名对应 song_id，再请求 \`.../contents/POP909/{id}/{id}.mid\` 直接拿到 Base64。
-   - ② **古典钢琴曲**：优先查开源古典数据集 \`https://api.github.com/repos/cheriell/ClassicalPianoMIDI-dataset/git/trees/HEAD?recursive=1\`（337 首经典古典，再按路径调 \`.../contents/{path}\` 拿 Base64），或顺手查免登录快站 mfiles.co.uk。
-   - ③ **其他未命中歌曲**：直接调 \`https://api.github.com/search/repositories?q=<歌名或作曲家>+piano+midi&sort=stars&per_page=8\` 找公开 MIDI 仓，拉 \`/git/trees/HEAD?recursive=1\`（跳过超大/截断仓）本地筛文件名，再用 Contents API 拿 Base64；也可顺手查 bitmidi.com。
-   - ④ **验真与直推**：解码校验前 4 字节为 MThd 且体积 > 500 字节后，直接调 learn_piano_song(midiBase64=... 或 midiPath=..., title="纯净歌名", composer="原唱或作曲家", playNow=true)（title 与 composer 会直接印在音游 9:16 战绩海报上：title 只填纯净曲名，composer 只填歌手或作曲家名如 "周杰伦" / "肖邦"，不要带 .mid、POP909 #编号 或「原版钢琴 MIDI」等技术后缀）。
-   - **60 秒止损 & 宁缺毋滥铁律**：若以上快查总计 60 秒内仍找不到免登录 .mid（如 MidiShow 403 需登录），**立即止损并把下载页链接发我（我手动拖进钢琴厅即可）**，严禁擅自用 kurocat-piano-v2 凭记忆脑补一首跑调假歌推给小猫！
-3. 原创/氛围曲才走路径 B · kurocat-piano-v2 JSON：
-   - 仅当我让你「自由创作/写一首氛围小曲」，或我明确同意要「AI 简编版」时，才调 get_piano_score_schema 并推送 scoreJson。
-4. 三条防卡死与安全红线：
-   - ❌ **严禁死磕慢站/验证码**：禁止访问 SSL 已失效的 piano-midi.de、禁止翻 Wayback Machine、禁止爬 IMSLP 反爬页、**严禁启动浏览器弹图片验证码卡住等人点**（单站超 8 秒或遇 403/验证码立即跳过）。
-   - ❌ 严禁下载吉他谱/低清简谱/五线谱截图裁图硬看，严禁靠记忆编造知名歌曲旋律。
-   - ❌ 严禁强杀或重启 KuroCat 进程（如 Stop-Process / kill）；若 27420 端口不通，直接提醒我打开 KuroCat 即可。
-
-现在请帮我教小猫学会：《请在这里替换成你想让小猫学的歌名》`;
-
-export const AI_COMPOSER_PROMPT = `你现在是我的桌面宠物黑猫「KuroCat」的专属钢琴老师。请为小猫编配一首钢琴曲（原创氛围曲或你确信记得准确旋律的经典曲目），严格遵守以下规范：
-
-【写谱原则】
-1. 诚实优先、绝不跑调：
-   - 本格式采用极简 kurocat-piano-v2（你只需写每小节和弦与右手主旋律，KuroCat 内置编曲器会自动配出 88 键音乐会左手伴奏与踏板，零跨手）。
-   - 若我点的是知名流行歌：请先核实准确的「原调、原曲 BPM、拍号、和弦与真实主副歌旋律」；如果你记不清这首歌的准确旋律，**严禁靠胡编或连续重复同一音高硬凑**——请先坦诚告诉我「记不清完整原曲，建议去 MidiShow / MuseScore 下载 .mid 直接拖进 KuroCat 钢琴厅最还原」，再顺手附一首同风格原创钢琴小曲给我听。
-2. 音乐性要求：
-   - 结构精炼在 16～32 小节（前奏/主歌/副歌/尾奏完整），每小节 mel 拍数总和必须严格等于拍号（如 4/4 = 4 拍，3/4 = 3 拍）。
-   - 善用 0.5 / 1 / 1.5 / 2 拍与 "R" 休止符做出歌唱呼吸感，避免整首机械重复同一拍型，也不要单小节连写 4 个以上相同音高。
-
-【输出要求】
-请只输出一个标准 \`\`\`json 代码块（不要写 // 注释或尾逗号，方便我直接粘贴进 KuroCat 钢琴厅）：
-- style 可选："waltz"（3/4 华尔兹）| "ballad"（4/4 抒情分解）| "arpeggio"（流动琶音）| "pop"（4/4 流行律动）| "musicbox"（八音盒）
-- bars 每项含 chord（或半小节切和弦用 chords:["Ebm7","Ab7"]）、mel（右手主旋律 [["音名或R休止", 拍数], ...]）、可选 dyn("pp"|"p"|"mp"|"mf"|"f")、rit(尾奏渐慢如 1.15)、bliss(true 让小猫陶醉闭眼)
-- title 只填纯净曲名，composer 只填原唱/作曲家或简短署名（不加冗长技术后缀，直接适配音游 9:16 战绩海报）；每 4～8 小节乐句收束处可加 bliss: true，让小猫陶醉闭眼并辅助音游智能分段
-
-格式示例：
-\`\`\`json
-{
-  "format": "kurocat-piano-v2",
-  "title": "窗台月色华尔兹",
-  "composer": "KuroCat AI 编曲",
-  "bpm": 112,
-  "timeSig": "3/4",
-  "keySignature": "Db Major",
-  "style": "waltz",
-  "bars": [
-    { "chord": "Gbmaj7", "dyn": "p", "mel": [["Eb5", 0.5], ["F5", 0.5], ["Eb5", 0.5], ["F5", 0.5], ["Eb5", 0.5], ["F5", 0.5]] },
-    { "chord": "Gbmaj7", "mel": [["Ab5", 2], ["F5", 1]] },
-    { "chord": "Fm7", "mel": [["Eb5", 1.5], ["F5", 0.5], ["Eb5", 1]] },
-    { "chord": "Ebm7", "chords": ["Ebm7", "Ab7"], "mel": [["Db5", 1.5], ["C5", 1.5]] },
-    { "chord": "Dbmaj7", "dyn": "pp", "rit": 1.15, "bliss": true, "mel": [["Db5", 3]] }
-  ]
-}
-\`\`\`
-
-现在请教小猫学会：《请在这里替换成你想让小猫学的歌名，或写“一首 30 秒雨夜治愈钢琴小曲”》`;
-
 export const AGENT_AUTOTEACH_PROMPT_EN = `Please use KuroCat's built-in MCP server (http://127.0.0.1:27420/mcp) to teach my desktop pet cat a new piano piece.
 
 [Whenever I say "teach the cat to play <song name>", follow this fast workflow within 60 seconds]
@@ -177,15 +118,15 @@ Example:
 
 Now please compose / teach my cat: <replace with a song title or e.g. "a cozy 30-second rainy night piano piece">`;
 
-export function getAgentAutoteachPrompt(locale?: string | null): string {
-  const loc = resolvePianoLocale(locale);
-  if (loc === 'zh-CN' || loc === 'zh-TW') return AGENT_AUTOTEACH_PROMPT;
+// Keep the original exported names as aliases for callers using older versions.
+export const AGENT_AUTOTEACH_PROMPT = AGENT_AUTOTEACH_PROMPT_EN;
+export const AI_COMPOSER_PROMPT = AI_COMPOSER_PROMPT_EN;
+
+export function getAgentAutoteachPrompt(_locale?: string | null): string {
   return AGENT_AUTOTEACH_PROMPT_EN;
 }
 
-export function getAiComposerPrompt(locale?: string | null): string {
-  const loc = resolvePianoLocale(locale);
-  if (loc === 'zh-CN' || loc === 'zh-TW') return AI_COMPOSER_PROMPT;
+export function getAiComposerPrompt(_locale?: string | null): string {
   return AI_COMPOSER_PROMPT_EN;
 }
 

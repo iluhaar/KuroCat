@@ -365,8 +365,7 @@ class KuroOverlayService : Service(), KuroPetListener {
     private fun currentNotifKey(): String {
         val locked = KuroPrefs.isTouchThroughLocked(this)
         val breed = KuroPrefs.getBreed(this)
-        val lang = KuroI18n.resolveLocale(this)
-        return "$petHidden|$overlayFishingActive|$locked|$breed|$lang"
+        return "$petHidden|$overlayFishingActive|$locked|$breed|${KuroI18n.ENGLISH_LOCALE}"
     }
 
     private fun startForegroundWithNotification() {

@@ -48,12 +48,6 @@ interface AquariumRectPayload {
   baseLogicalH: number;
 }
 
-const FLAVOR_LABEL_ZH: Record<FishingTreatFlavor, string> = {
-  chicken: '🍗 鸡肉猫条',
-  salmon: '🍣 三文鱼猫条',
-  lobster: '🦞 龙虾猫条',
-};
-
 const FLAVOR_LABEL_EN: Record<FishingTreatFlavor, string> = {
   chicken: '🍗 Chicken Treat',
   salmon: '🍣 Salmon Treat',
@@ -66,11 +60,8 @@ const FLAVOR_ICON: Record<FishingTreatFlavor, string> = {
   lobster: '🦞',
 };
 
-const QUALITY_ZH = ['普通', '银星', '金星', '幻彩'];
 const QUALITY_EN = ['Normal', 'Silver', 'Gold', 'Prismatic'];
 
-let currentLocaleTag = typeof navigator !== 'undefined' && navigator.language ? navigator.language : 'zh-CN';
-let currentLocale: 'zh' | 'en' = currentLocaleTag.toLowerCase().startsWith('zh') ? 'zh' : 'en';
 let aquariumState: AquariumState = IS_PREVIEW ? normalizeAquariumState(null) : loadAquariumState();
 let fishingSnapshot: FishingSnapshot = IS_PREVIEW ? normalizeFishingSnapshot(DEFAULT_FISHING_SNAPSHOT) : loadFishingSnapshot();
 let activeDrawerTab: 'tank' | 'dex' = 'tank';
@@ -136,10 +127,6 @@ const treatCntEls: Record<FishingTreatFlavor, HTMLSpanElement> = {
 const channel =
   !IS_PREVIEW && typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel(AQUARIUM_CHANNEL_NAME) : null;
 
-function isEn(): boolean {
-  return currentLocale === 'en';
-}
-
 function showToast(msg: string): void {
   toastEl.textContent = msg;
   toastEl.classList.add('show');
@@ -158,12 +145,8 @@ function syncAqContextMenuLabels(): void {
   if (ctxToggleHudLabelEl) {
     ctxToggleHudLabelEl.textContent =
       desktopHudMode === 'hidden'
-        ? isEn()
-          ? '👁 Show Buttons'
-          : '👁 显示按钮'
-        : isEn()
-          ? '🙈 Hide Buttons'
-          : '🙈 隐藏按钮';
+        ? '👁 Show Buttons'
+        : '🙈 Hide Buttons';
   }
   if (ctxToggleHudKbdEl) {
     const clean = hudHotkey.trim();
@@ -171,10 +154,10 @@ function syncAqContextMenuLabels(): void {
     ctxToggleHudKbdEl.classList.toggle('hidden', !clean);
   }
   if (ctxManageBtn) {
-    ctxManageBtn.textContent = isEn() ? '⚙️ Manage Tank' : '⚙️ 管理鱼缸';
+    ctxManageBtn.textContent = '⚙️ Manage Tank';
   }
   if (ctxCloseBtn) {
-    ctxCloseBtn.textContent = isEn() ? '× Close Tank' : '× 收起鱼缸';
+    ctxCloseBtn.textContent = '× Close Tank';
   }
 }
 
@@ -248,19 +231,11 @@ function setAqHudHovered(hovered: boolean): void {
 function showAqHudToggledToast(mode: string, hotkey?: string): void {
   const hk = (hotkey ?? hudHotkey).trim();
   if (mode === 'hidden') {
-    showToast(
-      isEn()
-        ? hk
-          ? `Buttons hidden · ${hk} to show`
-          : 'Buttons hidden · Right-click to show'
-        : hk
-          ? `已隐藏按钮 · 按 ${hk} 恢复`
-          : '已隐藏按钮 · 右键可恢复',
-    );
+    showToast(hk ? `Buttons hidden · ${hk} to show` : 'Buttons hidden · Right-click to show');
   } else if (mode === 'always') {
-    showToast(isEn() ? 'Buttons: Always Show' : '按钮显示：始终显示');
+    showToast('Buttons: Always Show');
   } else {
-    showToast(isEn() ? 'Buttons: Show on Hover' : '按钮显示：悬停显示');
+    showToast('Buttons: Show on Hover');
   }
 }
 
@@ -348,14 +323,12 @@ function renderStaticChrome(): void {
   const maxSlots = aquariumState.maxSlots || AQUARIUM_MAX_SLOTS;
   const dupTotal = getTotalDuplicates();
 
-  statusTextEl.textContent = isEn()
-    ? `Aquarium · ${count} / ${maxSlots}`
-    : `鱼缸 · ${count} / ${maxSlots}`;
+  statusTextEl.textContent = `Aquarium · ${count} / ${maxSlots}`;
 
   snapBtn.classList.toggle('hidden', aquariumState.docked);
-  snapBtn.textContent = isEn() ? '🧲 Dock' : '🧲 贴靠';
+  snapBtn.textContent = '🧲 Dock';
   labelsBtn.classList.toggle('active', aquariumState.showLabels);
-  labelsBtn.textContent = isEn() ? '🏷️ Names' : '🏷️ 鱼名';
+  labelsBtn.textContent = '🏷️ Names';
 
   const hasCrown = Boolean(
     fishingSnapshot.crownUnlocked ||
@@ -365,19 +338,17 @@ function renderStaticChrome(): void {
   );
   crownBtn.classList.toggle('hidden', !hasCrown);
   crownBtn.classList.toggle('active', aquariumState.showCrownDecor);
-  crownBtn.textContent = isEn() ? '👑 Crown' : '👑 沉宝';
+  crownBtn.textContent = '👑 Crown';
 
   manageBtn.classList.toggle('active', drawerOpen);
   const manageLabel = manageBtn.querySelector('span:first-child');
-  if (manageLabel) manageLabel.textContent = isEn() ? '⚙️ Manage' : '⚙️ 管理';
+  if (manageLabel) manageLabel.textContent = '⚙️ Manage';
 
   dupBadgeEl.classList.toggle('hidden', dupTotal <= 0);
   dupBadgeEl.textContent = String(dupTotal);
 
-  tabTankBtn.textContent = isEn()
-    ? `🐟 Tank (${count}/${maxSlots})`
-    : `🐟 缸内 (${count}/${maxSlots})`;
-  tabDexBtn.textContent = isEn() ? '📖 Fish Dex' : '📖 鱼类图鉴';
+  tabTankBtn.textContent = `🐟 Tank (${count}/${maxSlots})`;
+  tabDexBtn.textContent = '📖 Fish Dex';
   syncAqContextMenuLabels();
 
   engine.update(aquariumState.tankFish, aquariumState.showLabels, hasCrown && aquariumState.showCrownDecor);
@@ -392,9 +363,7 @@ function renderTreatShelf(): void {
     const stock = Math.max(0, Math.floor(fishingSnapshot.treatBag?.[flv] ?? 0));
     treatCntEls[flv].textContent = String(stock);
     treatBtns[flv].disabled = stock <= 0;
-    treatBtns[flv].title = isEn()
-      ? `Feed ${FLAVOR_LABEL_EN[flv]} to KuroCat`
-      : `给小猫喂 ${FLAVOR_LABEL_ZH[flv]}`;
+    treatBtns[flv].title = `Feed ${FLAVOR_LABEL_EN[flv]} to KuroCat`;
   }
 }
 
@@ -446,12 +415,12 @@ function openInspectCard(entry: AquariumFishEntry): void {
   inspectTimerFillEl.style.transform = 'scaleX(1)';
 
   inspectImgEl.src = spec.spriteUrl;
-  inspectImgEl.alt = isEn() ? spec.nameEn : spec.nameZh;
-  inspectNameEl.textContent = isEn() ? spec.nameEn : spec.nameZh;
+  inspectImgEl.alt = spec.nameEn;
+  inspectNameEl.textContent = spec.nameEn;
 
-  const qLabel = isEn() ? QUALITY_EN[entry.quality] : QUALITY_ZH[entry.quality];
-  const rLabel = isEn() ? spec.rarityLabelEn : spec.rarityLabelZh;
-  const caughtText = isEn() ? `Caught ×${dexCount}` : `已钓 ×${dexCount}`;
+  const qLabel = QUALITY_EN[entry.quality];
+  const rLabel = spec.rarityLabelEn;
+  const caughtText = `Caught ×${dexCount}`;
 
   inspectTagsEl.innerHTML = '';
   const rarityTag = document.createElement('span');
@@ -472,11 +441,11 @@ function openInspectCard(entry: AquariumFishEntry): void {
     dupTag.className = 'aq-tag';
     dupTag.style.background = 'rgba(251, 191, 36, 0.22)';
     dupTag.style.color = '#fde68a';
-    dupTag.textContent = isEn() ? `+${entry.extraCount} extra` : `重复 ${entry.extraCount}`;
+    dupTag.textContent = `+${entry.extraCount} extra`;
     inspectTagsEl.appendChild(dupTag);
   }
 
-  inspectBioEl.textContent = isEn() ? spec.bioEn : spec.bioZh;
+  inspectBioEl.textContent = spec.bioEn;
 
   inspectFootEl.innerHTML = '';
   if (entry.extraCount > 0) {
@@ -484,9 +453,7 @@ function openInspectCard(entry: AquariumFishEntry): void {
     extraBtn.className = 'aq-btn-lime';
     extraBtn.type = 'button';
     const extraYield = yieldInfo.count * entry.extraCount;
-    extraBtn.textContent = isEn()
-      ? `Trade Extra → ${FLAVOR_ICON[yieldInfo.flavor]}×${extraYield}`
-      : `换余 → ${FLAVOR_ICON[yieldInfo.flavor]}×${extraYield}`;
+    extraBtn.textContent = `Trade Extra → ${FLAVOR_ICON[yieldInfo.flavor]}×${extraYield}`;
     extraBtn.addEventListener('click', () => {
       exchangeExtrasForSpecies(entry.speciesId);
       closeInspectCard();
@@ -496,9 +463,7 @@ function openInspectCard(entry: AquariumFishEntry): void {
     const tradeBtn = document.createElement('button');
     tradeBtn.className = 'aq-btn-lime';
     tradeBtn.type = 'button';
-    tradeBtn.textContent = isEn()
-      ? `Trade ${FLAVOR_ICON[yieldInfo.flavor]}×${yieldInfo.count}`
-      : `🍖 换 ${FLAVOR_ICON[yieldInfo.flavor]}×${yieldInfo.count}`;
+    tradeBtn.textContent = `Trade ${FLAVOR_ICON[yieldInfo.flavor]}×${yieldInfo.count}`;
     tradeBtn.addEventListener('click', () => {
       exchangeSpecimenFromTank(entry.speciesId);
       closeInspectCard();
@@ -520,9 +485,7 @@ function exchangeExtrasForSpecies(speciesId: AquariumFishEntry['speciesId']): vo
   emitTreatDelta({ [yieldInfo.flavor]: totalCount });
   renderStaticChrome();
   showToast(
-    isEn()
-      ? `Traded extras → ${FLAVOR_LABEL_EN[yieldInfo.flavor]} ×${totalCount}`
-      : `已换余 → ${FLAVOR_LABEL_ZH[yieldInfo.flavor]} ×${totalCount}`,
+    `Traded extras → ${FLAVOR_LABEL_EN[yieldInfo.flavor]} ×${totalCount}`,
   );
 }
 
@@ -543,9 +506,7 @@ function exchangeAllDuplicates(): void {
   renderStaticChrome();
   const totalTreats = deltas.chicken + deltas.salmon + deltas.lobster;
   showToast(
-    isEn()
-      ? `Traded ${cleared} duplicates → ${totalTreats} treats!`
-      : `已将 ${cleared} 条重复鱼换成 ${totalTreats} 根猫条！`,
+    `Traded ${cleared} duplicates → ${totalTreats} treats!`,
   );
 }
 
@@ -561,9 +522,7 @@ function exchangeSpecimenFromTank(speciesId: AquariumFishEntry['speciesId']): vo
   emitTreatDelta({ [yieldInfo.flavor]: totalTreats });
   renderStaticChrome();
   showToast(
-    isEn()
-      ? `Exchanged → ${FLAVOR_LABEL_EN[yieldInfo.flavor]} ×${totalTreats}`
-      : `已换取 ${FLAVOR_LABEL_ZH[yieldInfo.flavor]} ×${totalTreats}`,
+    `Exchanged → ${FLAVOR_LABEL_EN[yieldInfo.flavor]} ×${totalTreats}`,
   );
 }
 
@@ -576,11 +535,11 @@ function renderDrawerBody(): void {
       const banner = document.createElement('div');
       banner.className = 'aq-dup-banner';
       const txt = document.createElement('span');
-      txt.textContent = isEn() ? `${dupTotal} duplicate(s) stored` : `重复暂存 ${dupTotal} 条`;
+      txt.textContent = `${dupTotal} duplicate(s) stored`;
       const btn = document.createElement('button');
       btn.className = 'aq-mini-btn accent';
       btn.type = 'button';
-      btn.textContent = isEn() ? 'Trade All Extra' : '重复全换猫条';
+      btn.textContent = 'Trade All Extra';
       btn.addEventListener('click', () => exchangeAllDuplicates());
       banner.append(txt, btn);
       drawerBodyEl.appendChild(banner);
@@ -597,7 +556,7 @@ function renderDrawerBody(): void {
       persistAquariumState(true);
     });
     const span = document.createElement('span');
-    span.textContent = isEn() ? 'Auto-trade duplicate fish to treats' : '重复鱼自动换猫条';
+    span.textContent = 'Auto-trade duplicate fish to treats';
     label.append(cb, span);
     optRow.appendChild(label);
     drawerBodyEl.appendChild(optRow);
@@ -605,9 +564,7 @@ function renderDrawerBody(): void {
     if (aquariumState.tankFish.length === 0) {
       const empty = document.createElement('div');
       empty.style.cssText = 'text-align:center;padding:24px 10px;font-size:11px;color:rgba(203,213,225,0.72);';
-      empty.textContent = isEn()
-        ? 'No fish swimming yet — go fishing to fill your aquarium!'
-        : '鱼缸里还是空的，去钓鱼就会自动游进来啦 🎣';
+      empty.textContent = 'No fish swimming yet — go fishing to fill your aquarium!';
       drawerBodyEl.appendChild(empty);
       return;
     }
@@ -621,7 +578,7 @@ function renderDrawerBody(): void {
       const img = document.createElement('img');
       img.className = 'aq-fish-row-img';
       img.src = spec.spriteUrl;
-      img.alt = isEn() ? spec.nameEn : spec.nameZh;
+      img.alt = spec.nameEn;
 
       const meta = document.createElement('div');
       meta.className = 'aq-fish-row-meta';
@@ -629,7 +586,7 @@ function renderDrawerBody(): void {
       const nameLine = document.createElement('div');
       nameLine.className = 'aq-fish-row-name';
       const nm = document.createElement('span');
-      nm.textContent = isEn() ? spec.nameEn : spec.nameZh;
+      nm.textContent = spec.nameEn;
       nameLine.appendChild(nm);
 
       const totalOwned = 1 + Math.max(0, entry.extraCount);
@@ -642,14 +599,12 @@ function renderDrawerBody(): void {
 
       const sub = document.createElement('div');
       sub.className = 'aq-fish-row-sub';
-      const qTxt = isEn() ? QUALITY_EN[entry.quality] : QUALITY_ZH[entry.quality];
+      const qTxt = QUALITY_EN[entry.quality];
       const dupTxt =
         entry.extraCount > 0
-          ? isEn()
-            ? ` · ${entry.extraCount} extra`
-            : ` · 重复 ${entry.extraCount}`
+          ? ` · ${entry.extraCount} extra`
           : '';
-      sub.textContent = `${isEn() ? spec.rarityLabelEn : spec.rarityLabelZh} · ${qTxt} · ${entry.cm}cm${dupTxt}`;
+      sub.textContent = `${spec.rarityLabelEn} · ${qTxt} · ${entry.cm}cm${dupTxt}`;
 
       meta.append(nameLine, sub);
 
@@ -659,10 +614,8 @@ function renderDrawerBody(): void {
         const extraBtn = document.createElement('button');
         extraBtn.className = 'aq-mini-btn accent';
         extraBtn.type = 'button';
-        extraBtn.textContent = isEn() ? 'Extra' : '换余';
-        extraBtn.title = isEn()
-          ? `Trade ${entry.extraCount} duplicate(s) for treats`
-          : `仅将 ${entry.extraCount} 条重复鱼换成猫条，保留鱼缸里这条`;
+        extraBtn.textContent = 'Extra';
+        extraBtn.title = `Trade ${entry.extraCount} duplicate(s) for treats`;
         extraBtn.addEventListener('click', () => exchangeExtrasForSpecies(entry.speciesId));
         actions.appendChild(extraBtn);
       }
@@ -670,7 +623,7 @@ function renderDrawerBody(): void {
       tradeBtn.className = 'aq-mini-btn';
       tradeBtn.type = 'button';
       tradeBtn.textContent = `${FLAVOR_ICON[yieldInfo.flavor]}×${yieldInfo.count * totalOwned}`;
-      tradeBtn.title = isEn() ? 'Trade for treats' : '换取猫条';
+      tradeBtn.title = 'Trade for treats';
       tradeBtn.addEventListener('click', () => exchangeSpecimenFromTank(entry.speciesId));
       actions.appendChild(tradeBtn);
 
@@ -695,24 +648,20 @@ function renderDrawerBody(): void {
       const img = document.createElement('img');
       img.className = 'aq-dex-thumb';
       img.src = spec.spriteUrl;
-      img.alt = isEn() ? spec.nameEn : spec.nameZh;
+      img.alt = spec.nameEn;
 
       const info = document.createElement('div');
       info.className = 'aq-dex-info';
       const name = document.createElement('div');
       name.className = 'aq-dex-name';
       name.style.color = unlocked ? spec.rarityColor : '#94a3b8';
-      name.textContent = unlocked ? (isEn() ? spec.nameEn : spec.nameZh) : '???';
+      name.textContent = unlocked ? spec.nameEn : '???';
 
       const cnt = document.createElement('div');
       cnt.className = 'aq-dex-count';
       cnt.textContent = unlocked
-        ? isEn()
-          ? `Caught ×${dexCnt}`
-          : `已钓 ×${dexCnt}`
-        : isEn()
-          ? spec.rarityLabelEn
-          : spec.rarityLabelZh;
+        ? `Caught ×${dexCnt}`
+        : spec.rarityLabelEn;
 
       info.append(name, cnt);
       card.append(img, info);
@@ -749,17 +698,13 @@ function renderDrawerBody(): void {
       const name = document.createElement('div');
       name.className = 'aq-dex-name';
       name.style.color = unlocked ? sp.color : '#94a3b8';
-      name.textContent = unlocked ? (isEn() ? sp.nameEn : sp.nameZh) : '???';
+      name.textContent = unlocked ? sp.nameEn : '???';
 
       const cnt = document.createElement('div');
       cnt.className = 'aq-dex-count';
       cnt.textContent = unlocked
-        ? isEn()
-          ? `Caught ×${Math.max(1, cntVal)}`
-          : `已钓 ×${Math.max(1, cntVal)}`
-        : isEn()
-          ? 'Special'
-          : '奇珍';
+        ? `Caught ×${Math.max(1, cntVal)}`
+        : 'Special';
 
       info.append(name, cnt);
       card.append(em, info);
@@ -772,7 +717,7 @@ function renderDrawerBody(): void {
 
 const engine = mountAquariumView({
   preview: IS_PREVIEW,
-  locale: () => currentLocaleTag,
+  locale: () => 'en-US',
   toast: showToast,
   inspect: (entry) => {
     if (drawerOpen) return;
@@ -1016,7 +961,7 @@ closeTankBtn.addEventListener('click', () => {
       lastAppliedScale = 1.0;
       persistAquariumState(true);
       invoke('aquarium_resize_proportional', { userScale: 1.0, freeX: null, freeY: null }).catch(() => {});
-      showToast(isEn() ? 'Reset aquarium size' : '已恢复默认鱼缸大小');
+      showToast('Reset aquarium size');
     });
   });
 })();
@@ -1028,7 +973,7 @@ for (const flv of ['chicken', 'salmon', 'lobster'] as const) {
     if (IS_TAURI) {
       invoke('aquarium_feed_treat_from_tank', { flavor: flv }).catch(() => {});
     }
-    showToast(isEn() ? `Feeding ${FLAVOR_LABEL_EN[flv]}!` : `递出 ${FLAVOR_LABEL_ZH[flv]} 给小猫！`);
+    showToast(`Feeding ${FLAVOR_LABEL_EN[flv]}!`);
   });
 }
 
@@ -1059,15 +1004,13 @@ function handleIncomingCatchSplash(p: AquariumCatchEventPayload): void {
   // Splash the fish into the water without auto-opening the inspect card!
   engine.splashInFish(entry, p.fromSide ?? aquariumState.dockSide);
   const spec = AQUARIUM_SPECIES_MAP[p.speciesId];
-  const nm = isEn() ? spec.nameEn : spec.nameZh;
+  const nm = spec.nameEn;
   if (p.isDuplicate) {
     showToast(
-      isEn()
-        ? `${nm} duplicate +1${p.justUpgraded ? ' (New Record!)' : ''}`
-        : `${nm} 重复 +1${p.justUpgraded ? '（刷新纪录！）' : ''}`,
+      `${nm} duplicate +1${p.justUpgraded ? ' (New Record!)' : ''}`,
     );
   } else {
-    showToast(isEn() ? `${nm} splashed into tank!` : `${nm} 噗通游进鱼缸啦！`);
+    showToast(`${nm} splashed into tank!`);
   }
 }
 
@@ -1119,15 +1062,6 @@ async function bootstrap(): Promise<void> {
       // keep default auto
     }
     legacy = await invoke<boolean>('is_win7_ulw_mode').catch(() => false);
-    try {
-      const loc = await invoke<string>('get_resolved_locale');
-      currentLocaleTag = loc && loc.trim() ? loc.trim() : navigator.language || 'zh-CN';
-      currentLocale = currentLocaleTag.toLowerCase().startsWith('zh') ? 'zh' : 'en';
-    } catch {
-      currentLocaleTag = navigator.language || 'zh-CN';
-      currentLocale = currentLocaleTag.toLowerCase().startsWith('zh') ? 'zh' : 'en';
-    }
-
     try {
       const rawAq = await invoke<unknown>('aquarium_get_state');
       if (rawAq) {
@@ -1196,13 +1130,7 @@ async function bootstrap(): Promise<void> {
     }
 
     try {
-      await listen<{ language?: string; desktopHudMode?: string; hudHotkey?: string }>('kuro-settings', (ev) => {
-        const lang = ev.payload?.language;
-        if (lang) {
-          currentLocaleTag = lang === 'auto' ? (navigator.language || 'zh-CN') : lang;
-          currentLocale = currentLocaleTag.toLowerCase().startsWith('zh') ? 'zh' : 'en';
-          renderStaticChrome();
-        }
+      await listen<{ desktopHudMode?: string; hudHotkey?: string }>('kuro-settings', (ev) => {
         if (ev.payload?.desktopHudMode !== undefined || ev.payload?.hudHotkey !== undefined) {
           applyAqHudMode(
             normalizeHudMode(ev.payload?.desktopHudMode ?? desktopHudMode),
