@@ -25,7 +25,7 @@
     <a href="https://github.com/qianyiai/KuroCat/stargazers"><img src="https://img.shields.io/github/stars/qianyiai/KuroCat?style=flat-square&color=eab308" alt="GitHub Stars" /></a>
     <a href="https://github.com/qianyiai/KuroCat/releases/latest"><img src="https://img.shields.io/github/v/release/qianyiai/KuroCat?style=flat-square&color=38bdf8" alt="Latest Release" /></a>
     <a href="https://github.com/qianyiai/KuroCat/blob/main/LICENSE"><img src="https://img.shields.io/github/license/qianyiai/KuroCat?style=flat-square&color=22c55e" alt="MIT License" /></a>
-    <img src="https://img.shields.io/badge/Platform-Win%20%C2%B7%20Mac%20%C2%B7%20Linux%20%C2%B7%20Android-818cf8?style=flat-square" alt="Cross Platform" />
+    <img src="https://img.shields.io/badge/Platform-Win%20%C2%B7%20Mac%20%C2%B7%20Linux-818cf8?style=flat-square" alt="Cross Platform" />
   </p>
 
   <p>
@@ -194,7 +194,7 @@
     <td width="50%" valign="top"><strong>⌨️ Раскладки 65% / 98 / 108 / MacBook</strong><br />Мгновенное переключение раскладок, трекпада Mac, геймпада и ракурсов с раздельной подсветкой мыши.</td>
   </tr>
   <tr>
-    <td width="50%" valign="top"><strong>🙈 Системная защита паролей</strong><br />Определяет поля паролей в Win / Mac / Linux / Android и закрывает глаза лапками без передачи нажатий.</td>
+    <td width="50%" valign="top"><strong>🙈 Системная защита паролей</strong><br />Определяет поля паролей в Win / Mac / Linux и закрывает глаза лапками без передачи нажатий.</td>
     <td width="50%" valign="top"><strong>🎥 Прозрачный OBS и окно Live</strong><br />Встроенный альфа-источник <code>27421/obs</code> без хромакея и режим «только для OBS».</td>
   </tr>
   <tr>
@@ -209,7 +209,7 @@
 
 ## 📥 Быстрая Загрузка (`v5.2.5`)
 
-> ✨ **Главное в v5.2.5**: **Режимы плавающих кнопок и хоткей (`Alt+Shift+H`)** ([#299](https://github.com/qianyiai/KuroCat/issues/299), по умолчанию показ при наведении) · **Масштаб до 200%** и **Вязаный красный шарф (2D/3D)** · **Арабский (`ar-EG`) RTL (10 языков)** ([#285](https://github.com/qianyiai/KuroCat/issues/285)) и перевод пианино на 10 языков · **Skill API v2** и перетаскиваемый Skill Dock · Исправлены частая запись на диск/Корзина ([#295](https://github.com/qianyiai/KuroCat/issues/295)), выбор Naiwa в 2D ([#292](https://github.com/qianyiai/KuroCat/issues/292)), клавиши/компактная панель/чёткость нот 3D в пианино ([#293](https://github.com/qianyiai/KuroCat/issues/293)/[#294](https://github.com/qianyiai/KuroCat/issues/294)/[#298](https://github.com/qianyiai/KuroCat/issues/298)), обрезка пузырей ([#291](https://github.com/qianyiai/KuroCat/issues/291)/[#297](https://github.com/qianyiai/KuroCat/issues/297)), разрывы на Linux Wayland и 3D на Win7 · Обновлены все 15 десктопных сборок (Android остаётся на `v5.2.3`).
+> ✨ **Главное в v5.2.5**: **Режимы плавающих кнопок и хоткей (`Alt+Shift+H`)** ([#299](https://github.com/qianyiai/KuroCat/issues/299), по умолчанию показ при наведении) · **Масштаб до 200%** и **Вязаный красный шарф (2D/3D)** · **Арабский (`ar-EG`) RTL (10 языков)** ([#285](https://github.com/qianyiai/KuroCat/issues/285)) и перевод пианино на 10 языков · **Skill API v2** и перетаскиваемый Skill Dock · Исправлены частая запись на диск/Корзина ([#295](https://github.com/qianyiai/KuroCat/issues/295)), выбор Naiwa в 2D ([#292](https://github.com/qianyiai/KuroCat/issues/292)), клавиши/компактная панель/чёткость нот 3D в пианино ([#293](https://github.com/qianyiai/KuroCat/issues/293)/[#294](https://github.com/qianyiai/KuroCat/issues/294)/[#298](https://github.com/qianyiai/KuroCat/issues/298)), обрезка пузырей ([#291](https://github.com/qianyiai/KuroCat/issues/291)/[#297](https://github.com/qianyiai/KuroCat/issues/297)), разрывы на Linux Wayland и 3D на Win7 · Обновлены все 15 десктопных сборок.
 
 | Платформа | Сборка | Размер | Скачать |
 | --- | --- | :---: | --- |
@@ -221,7 +221,6 @@
 | **🐉 KylinOS V10** | GTK3 + WebKitGTK (GLIBC 2.28) | 5.11&nbsp;MB | [**☁️ Quark**](https://pan.quark.cn/s/673684ea4103) · [**x64 .deb**](https://github.com/qianyiai/KuroCat/releases/download/v5.2.5/KuroCat-v5.2.5-kylin-v10-amd64.deb) · [**ARM64 .deb**](https://github.com/qianyiai/KuroCat/releases/download/v5.2.5/KuroCat-v5.2.5-kylin-v10-arm64.deb) |
 | **🖥️ Win7 x64** | Портативная x64 (с WebView2) | 183.4&nbsp;MB | [**☁️ Quark**](https://pan.quark.cn/s/673684ea4103) · [**GitHub**](https://github.com/qianyiai/KuroCat/releases/download/v5.2.5/KuroCat-v5.2.5-win7-x64-portable.zip) · [**kurocat.org**](https://kurocat.org/releases/v5.2.5/KuroCat-v5.2.5-win7-x64-portable.zip) |
 | **🖥️ Win7 x86** | Портативная x86 (с WebView2) | 163.6&nbsp;MB | [**☁️ Quark**](https://pan.quark.cn/s/673684ea4103) · [**GitHub**](https://github.com/qianyiai/KuroCat/releases/download/v5.2.5/KuroCat-v5.2.5-win7-x86-portable.zip) · [**kurocat.org**](https://kurocat.org/releases/v5.2.5/KuroCat-v5.2.5-win7-x86-portable.zip) |
-| **📱 Android** | APK для Android | 7.22&nbsp;MB | [**☁️ Quark**](https://pan.quark.cn/s/673684ea4103) · [**GitHub**](https://github.com/qianyiai/KuroCat/releases/download/v5.2.3/KuroCat-v5.2.3-android.apk) · [**kurocat.org**](https://kurocat.org/releases/v5.2.3/KuroCat-v5.2.3-android.apk) |
 
 **🍺 Установка в 1 строку на macOS через Homebrew** (рекомендуется — автоматически снимает карантин без `xattr`):
 

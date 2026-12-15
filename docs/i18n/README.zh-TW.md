@@ -25,7 +25,7 @@
     <a href="https://github.com/qianyiai/KuroCat/stargazers"><img src="https://img.shields.io/github/stars/qianyiai/KuroCat?style=flat-square&color=eab308" alt="GitHub Stars" /></a>
     <a href="https://github.com/qianyiai/KuroCat/releases/latest"><img src="https://img.shields.io/github/v/release/qianyiai/KuroCat?style=flat-square&color=38bdf8" alt="Latest Release" /></a>
     <a href="https://github.com/qianyiai/KuroCat/blob/main/LICENSE"><img src="https://img.shields.io/github/license/qianyiai/KuroCat?style=flat-square&color=22c55e" alt="MIT License" /></a>
-    <img src="https://img.shields.io/badge/Platform-Win%20%C2%B7%20Mac%20%C2%B7%20Linux%20%C2%B7%20Android-818cf8?style=flat-square" alt="Cross Platform" />
+    <img src="https://img.shields.io/badge/Platform-Win%20%C2%B7%20Mac%20%C2%B7%20Linux-818cf8?style=flat-square" alt="Cross Platform" />
   </p>
 
   <p>
@@ -211,7 +211,7 @@
     <td width="50%" valign="top"><strong>⌨️ 65% / 98 / 108 / Mac 全配列</strong><br />一鍵切換數字鍵、MacBook 觸控板、手把與正反視角，鍵鼠左中右獨立分色高亮。</td>
   </tr>
   <tr>
-    <td width="50%" valign="top"><strong>🙈 系統級輸入密碼自動防偷窺</strong><br />底層自動偵測 Win / Mac / Linux / Android 密碼欄，直接攔截按鍵不外傳並雙手遮眼。</td>
+    <td width="50%" valign="top"><strong>🙈 系統級輸入密碼自動防偷窺</strong><br />底層自動偵測 Win / Mac / Linux 密碼欄，直接攔截按鍵不外傳並雙手遮眼。</td>
     <td width="50%" valign="top"><strong>🎥 OBS 原生透明源 &amp; 綠幕窗</strong><br />內建 <code>27421/obs</code> Alpha 透明源（免去背），支援僅 OBS 顯示、純色綠幕窗與 OBS 虛擬攝影機中轉。</td>
   </tr>
   <tr>
@@ -226,7 +226,7 @@
 
 ## 📥 快速下載（`v5.2.5`）
 
-> ✨ **v5.2.5 亮點**：**桌面懸浮按鈕三態控顯與全域快速鍵（`Alt+Shift+H`）**（[#299](https://github.com/qianyiai/KuroCat/issues/299)，預設懸停顯示、平時零遮擋）· **200% 大尺寸縮放上限**與 **手織聖誕紅圍巾 2D/3D 彩蛋** · **阿拉伯語（`ar-EG`）RTL 鏡像（10 語種）**（[#285](https://github.com/qianyiai/KuroCat/issues/285)）與古典鋼琴廳 10 語種在地化 · **Skill API v2** 與可拖曳 Skill Dock · 修復 10s 寫檔進資源回收筒（[#295](https://github.com/qianyiai/KuroCat/issues/295)）、2D 模式奶娃入口（[#292](https://github.com/qianyiai/KuroCat/issues/292)）、鋼琴音遊鍵控與小尺寸工具列/3D 琴譜（[#293](https://github.com/qianyiai/KuroCat/issues/293)/[#294](https://github.com/qianyiai/KuroCat/issues/294)/[#298](https://github.com/qianyiai/KuroCat/issues/298)）、多氣泡裁切（[#291](https://github.com/qianyiai/KuroCat/issues/291)/[#297](https://github.com/qianyiai/KuroCat/issues/297)）、Linux Wayland 撕裂與 Win7 可選 3D · 全桌面端 15 包同步發佈（Android 暫保留 `v5.2.3`）。
+> ✨ **v5.2.5 亮點**：**桌面懸浮按鈕三態控顯與全域快速鍵（`Alt+Shift+H`）**（[#299](https://github.com/qianyiai/KuroCat/issues/299)，預設懸停顯示、平時零遮擋）· **200% 大尺寸縮放上限**與 **手織聖誕紅圍巾 2D/3D 彩蛋** · **阿拉伯語（`ar-EG`）RTL 鏡像（10 語種）**（[#285](https://github.com/qianyiai/KuroCat/issues/285)）與古典鋼琴廳 10 語種在地化 · **Skill API v2** 與可拖曳 Skill Dock · 修復 10s 寫檔進資源回收筒（[#295](https://github.com/qianyiai/KuroCat/issues/295)）、2D 模式奶娃入口（[#292](https://github.com/qianyiai/KuroCat/issues/292)）、鋼琴音遊鍵控與小尺寸工具列/3D 琴譜（[#293](https://github.com/qianyiai/KuroCat/issues/293)/[#294](https://github.com/qianyiai/KuroCat/issues/294)/[#298](https://github.com/qianyiai/KuroCat/issues/298)）、多氣泡裁切（[#291](https://github.com/qianyiai/KuroCat/issues/291)/[#297](https://github.com/qianyiai/KuroCat/issues/297)）、Linux Wayland 撕裂與 Win7 可選 3D · 全桌面端 15 包同步發佈。
 
 | 平台 | 版本說明 | 體積 | 下載連結 |
 | --- | --- | :---: | --- |
@@ -238,7 +238,6 @@
 | **🐉 麒麟 V10 SP1** | GTK3 + WebKitGTK (GLIBC 2.28) | 5.11&nbsp;MB | [**☁️ 夸克**](https://pan.quark.cn/s/673684ea4103) · [**x64 .deb**](https://github.com/qianyiai/KuroCat/releases/download/v5.2.5/KuroCat-v5.2.5-kylin-v10-amd64.deb) · [**ARM64 .deb**](https://github.com/qianyiai/KuroCat/releases/download/v5.2.5/KuroCat-v5.2.5-kylin-v10-arm64.deb) |
 | **🖥️ Win7 x64** | 64 位元離線免安裝（含 WebView2） | 183.4&nbsp;MB | [**☁️ 夸克**](https://pan.quark.cn/s/673684ea4103) · [**官網直鏈**](https://kurocat.org/releases/v5.2.5/KuroCat-v5.2.5-win7-x64-portable.zip) · [**GitHub**](https://github.com/qianyiai/KuroCat/releases/download/v5.2.5/KuroCat-v5.2.5-win7-x64-portable.zip) |
 | **🖥️ Win7 x86** | 32 位元離線免安裝（含 WebView2） | 163.6&nbsp;MB | [**☁️ 夸克**](https://pan.quark.cn/s/673684ea4103) · [**官網直鏈**](https://kurocat.org/releases/v5.2.5/KuroCat-v5.2.5-win7-x86-portable.zip) · [**GitHub**](https://github.com/qianyiai/KuroCat/releases/download/v5.2.5/KuroCat-v5.2.5-win7-x86-portable.zip) |
-| **📱 Android** | Android 客戶端 APK | 7.22&nbsp;MB | [**☁️ 夸克**](https://pan.quark.cn/s/673684ea4103) · [**官網直鏈**](https://kurocat.org/releases/v5.2.3/KuroCat-v5.2.3-android.apk) · [**GitHub**](https://github.com/qianyiai/KuroCat/releases/download/v5.2.3/KuroCat-v5.2.3-android.apk) |
 
 **🍺 macOS Homebrew 一鍵安裝**（推薦，自動清除隔離屬性、免手動 `xattr`）：
 

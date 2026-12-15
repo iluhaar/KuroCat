@@ -25,7 +25,7 @@
     <a href="https://github.com/qianyiai/KuroCat/stargazers"><img src="https://img.shields.io/github/stars/qianyiai/KuroCat?style=flat-square&color=eab308" alt="GitHub Stars" /></a>
     <a href="https://github.com/qianyiai/KuroCat/releases/latest"><img src="https://img.shields.io/github/v/release/qianyiai/KuroCat?style=flat-square&color=38bdf8" alt="Latest Release" /></a>
     <a href="https://github.com/qianyiai/KuroCat/blob/main/LICENSE"><img src="https://img.shields.io/github/license/qianyiai/KuroCat?style=flat-square&color=22c55e" alt="MIT License" /></a>
-    <img src="https://img.shields.io/badge/Platform-Win%20%C2%B7%20Mac%20%C2%B7%20Linux%20%C2%B7%20Android-818cf8?style=flat-square" alt="Cross Platform" />
+    <img src="https://img.shields.io/badge/Platform-Win%20%C2%B7%20Mac%20%C2%B7%20Linux-818cf8?style=flat-square" alt="Cross Platform" />
   </p>
 
   <p>
@@ -40,7 +40,7 @@
   </p>
 </div>
 
-**KuroCat** is a free, open-source **3D / 2D desktop typing black cat pet & AI coding companion** (official website: **[kurocat.org](https://kurocat.org/en/)**, a modern Bongo Cat alternative). Built with lightweight Rust + Tauri v2, it sits on a transparent keyboard mirroring every keystroke and mouse action in real time, with 7 built-in characters, community Skins & Open Skills Plazas, native OBS transparent overlay, automatic password eye-cover privacy guard, and a built-in MCP server for Claude Code, Cursor, and Codex across Windows, macOS, Linux, and Android.
+**KuroCat** is a free, open-source **3D / 2D desktop typing black cat pet & AI coding companion** (official website: **[kurocat.org](https://kurocat.org/en/)**, a modern Bongo Cat alternative). Built with lightweight Rust + Tauri v2, it sits on a transparent keyboard mirroring every keystroke and mouse action in real time, with 7 built-in characters, community Skins & Open Skills Plazas, native OBS transparent overlay, automatic password eye-cover privacy guard, and a built-in MCP server for Claude Code, Cursor, and Codex across Windows, macOS, and Linux.
 
 > 🚨 **Beware fake malware site `kurocat.net`!** Official only: [**kurocat.org**](https://kurocat.org/en/) · [GitHub](https://github.com/qianyiai/KuroCat) · [**Security**](https://kurocat.org/en/security/) · [`SECURITY.md`](../../.github/SECURITY.md)
 
@@ -211,7 +211,7 @@ Custom skins are stored in `%APPDATA%\kuro-cat-pet\cats.json` (Windows) or `~/Li
     <td width="50%" valign="top"><strong>⌨️ 65% / 98 / 108 / MacBook Layouts</strong><br />Instant layout, perspective, glass trackpad &amp; gamepad switching with independent L/R/M mouse highlights.</td>
   </tr>
   <tr>
-    <td width="50%" valign="top"><strong>🙈 OS-Level Password Privacy Guard</strong><br />Detects password fields on Win / Mac / Linux / Android at the hook level, covering eyes without forwarding keys.</td>
+    <td width="50%" valign="top"><strong>🙈 OS-Level Password Privacy Guard</strong><br />Detects password fields on Win / Mac / Linux at the hook level, covering eyes without forwarding keys.</td>
     <td width="50%" valign="top"><strong>🎥 Native OBS Alpha Overlay &amp; Live Window</strong><br />Built-in <code>27421/obs</code> transparent browser source (no chroma key needed) plus a dedicated chroma-key capture window.</td>
   </tr>
   <tr>
@@ -226,7 +226,7 @@ Custom skins are stored in `%APPDATA%\kuro-cat-pet\cats.json` (Windows) or `~/Li
 
 ## 📥 Quick Download (`v5.2.5`)
 
-> ✨ **New in v5.2.5**: **Desktop Floating HUD Modes & Global Hotkey (`Alt+Shift+H`)** ([#299](https://github.com/qianyiai/KuroCat/issues/299), Show-on-Hover default for a clutter-free desktop) · **Up to 200% Pet Scale** & **Handmade Red Christmas Scarf (2D/3D)** · **Arabic (`ar-EG`) RTL UI (10 Locales)** ([#285](https://github.com/qianyiai/KuroCat/issues/285)) & 10-locale Piano i18n · **Skill API v2** & draggable Skill Dock · Fixes 10s disk writes / Recycle Bin spam ([#295](https://github.com/qianyiai/KuroCat/issues/295)), 2D Naiwa entry ([#292](https://github.com/qianyiai/KuroCat/issues/292)), Piano Rhythm key capture / compact bar / crisp 3D sheet music ([#293](https://github.com/qianyiai/KuroCat/issues/293)/[#294](https://github.com/qianyiai/KuroCat/issues/294)/[#298](https://github.com/qianyiai/KuroCat/issues/298)), stacked bubble clipping ([#291](https://github.com/qianyiai/KuroCat/issues/291)/[#297](https://github.com/qianyiai/KuroCat/issues/297)), Linux Wayland maximize/tearing, and optional 3D on Win7 · All 15 official desktop packages updated (Android stays on `v5.2.3`).
+> ✨ **New in v5.2.5**: **Desktop Floating HUD Modes & Global Hotkey (`Alt+Shift+H`)** ([#299](https://github.com/qianyiai/KuroCat/issues/299), Show-on-Hover default for a clutter-free desktop) · **Up to 200% Pet Scale** & **Handmade Red Christmas Scarf (2D/3D)** · **Arabic (`ar-EG`) RTL UI (10 Locales)** ([#285](https://github.com/qianyiai/KuroCat/issues/285)) & 10-locale Piano i18n · **Skill API v2** & draggable Skill Dock · Fixes 10s disk writes / Recycle Bin spam ([#295](https://github.com/qianyiai/KuroCat/issues/295)), 2D Naiwa entry ([#292](https://github.com/qianyiai/KuroCat/issues/292)), Piano Rhythm key capture / compact bar / crisp 3D sheet music ([#293](https://github.com/qianyiai/KuroCat/issues/293)/[#294](https://github.com/qianyiai/KuroCat/issues/294)/[#298](https://github.com/qianyiai/KuroCat/issues/298)), stacked bubble clipping ([#291](https://github.com/qianyiai/KuroCat/issues/291)/[#297](https://github.com/qianyiai/KuroCat/issues/297)), Linux Wayland maximize/tearing, and optional 3D on Win7 · All 15 official desktop packages updated.
 
 | Platform | Build | Size | Download |
 | --- | --- | :---: | --- |
@@ -238,7 +238,6 @@ Custom skins are stored in `%APPDATA%\kuro-cat-pet\cats.json` (Windows) or `~/Li
 | **🐉 KylinOS V10** | GTK3 + WebKitGTK (GLIBC 2.28) | 5.11&nbsp;MB | [**☁️ Quark**](https://pan.quark.cn/s/673684ea4103) · [**x64 .deb**](https://github.com/qianyiai/KuroCat/releases/download/v5.2.5/KuroCat-v5.2.5-kylin-v10-amd64.deb) · [**ARM64 .deb**](https://github.com/qianyiai/KuroCat/releases/download/v5.2.5/KuroCat-v5.2.5-kylin-v10-arm64.deb) |
 | **🖥️ Win7 x64** | x64 Portable (offline WebView2) | 183.4&nbsp;MB | [**☁️ Quark**](https://pan.quark.cn/s/673684ea4103) · [**GitHub**](https://github.com/qianyiai/KuroCat/releases/download/v5.2.5/KuroCat-v5.2.5-win7-x64-portable.zip) · [**kurocat.org**](https://kurocat.org/releases/v5.2.5/KuroCat-v5.2.5-win7-x64-portable.zip) |
 | **🖥️ Win7 x86** | x86 Portable (offline WebView2) | 163.6&nbsp;MB | [**☁️ Quark**](https://pan.quark.cn/s/673684ea4103) · [**GitHub**](https://github.com/qianyiai/KuroCat/releases/download/v5.2.5/KuroCat-v5.2.5-win7-x86-portable.zip) · [**kurocat.org**](https://kurocat.org/releases/v5.2.5/KuroCat-v5.2.5-win7-x86-portable.zip) |
-| **📱 Android** | Android APK | 7.22&nbsp;MB | [**☁️ Quark**](https://pan.quark.cn/s/673684ea4103) · [**GitHub**](https://github.com/qianyiai/KuroCat/releases/download/v5.2.3/KuroCat-v5.2.3-android.apk) · [**kurocat.org**](https://kurocat.org/releases/v5.2.3/KuroCat-v5.2.3-android.apk) |
 
 **🍺 macOS Homebrew One-Line Install** (recommended — clears quarantine automatically, no manual `xattr`):
 

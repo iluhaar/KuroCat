@@ -25,7 +25,7 @@
     <a href="https://github.com/qianyiai/KuroCat/stargazers"><img src="https://img.shields.io/github/stars/qianyiai/KuroCat?style=flat-square&color=eab308" alt="GitHub Stars" /></a>
     <a href="https://github.com/qianyiai/KuroCat/releases/latest"><img src="https://img.shields.io/github/v/release/qianyiai/KuroCat?style=flat-square&color=38bdf8" alt="Latest Release" /></a>
     <a href="https://github.com/qianyiai/KuroCat/blob/main/LICENSE"><img src="https://img.shields.io/github/license/qianyiai/KuroCat?style=flat-square&color=22c55e" alt="MIT License" /></a>
-    <img src="https://img.shields.io/badge/Platform-Win%20%C2%B7%20Mac%20%C2%B7%20Linux%20%C2%B7%20Android-818cf8?style=flat-square" alt="Cross Platform" />
+    <img src="https://img.shields.io/badge/Platform-Win%20%C2%B7%20Mac%20%C2%B7%20Linux-818cf8?style=flat-square" alt="Cross Platform" />
   </p>
 
   <p>
@@ -194,7 +194,7 @@ Olhe esta foto do meu pet e crie um pet de área de trabalho KuroCat personaliza
     <td width="50%" valign="top"><strong>⌨️ Layouts 65% / 98 / 108 / MacBook</strong><br />Troca instantânea de teclado, trackpad Mac, controle e perspectiva com destaque independente do mouse.</td>
   </tr>
   <tr>
-    <td width="50%" valign="top"><strong>🙈 Proteção de Senhas no Nível do SO</strong><br />Detecta campos de senha no Win / Mac / Linux / Android e cobre os olhos sem repassar teclas.</td>
+    <td width="50%" valign="top"><strong>🙈 Proteção de Senhas no Nível do SO</strong><br />Detecta campos de senha no Win / Mac / Linux e cobre os olhos sem repassar teclas.</td>
     <td width="50%" valign="top"><strong>🎥 Overlay OBS Alpha e Janela Live</strong><br />Fonte transparente <code>27421/obs</code> nativa sem tela verde e modo somente OBS.</td>
   </tr>
   <tr>
@@ -209,7 +209,7 @@ Olhe esta foto do meu pet e crie um pet de área de trabalho KuroCat personaliza
 
 ## 📥 Download Rápido (`v5.2.5`)
 
-> ✨ **Novidades na v5.2.5**: **Modos de HUD flutuante e atalho global (`Alt+Shift+H`)** ([#299](https://github.com/qianyiai/KuroCat/issues/299), exibir ao passar o mouse por padrão) · **Escala até 200%** e **Cachecol Vermelho Natalino (2D/3D)** · **Árabe (`ar-EG`) RTL (10 idiomas)** ([#285](https://github.com/qianyiai/KuroCat/issues/285)) e piano em 10 idiomas · **Skill API v2** e Skill Dock arrastável · Corrige gravações em disco/lixeira a cada 10s ([#295](https://github.com/qianyiai/KuroCat/issues/295)), entrada Naiwa em 2D ([#292](https://github.com/qianyiai/KuroCat/issues/292)), teclas/barra compacta/partitura 3D no Piano ([#293](https://github.com/qianyiai/KuroCat/issues/293)/[#294](https://github.com/qianyiai/KuroCat/issues/294)/[#298](https://github.com/qianyiai/KuroCat/issues/298)), corte de bolhas ([#291](https://github.com/qianyiai/KuroCat/issues/291)/[#297](https://github.com/qianyiai/KuroCat/issues/297)), tearing no Linux Wayland e 3D opcional no Win7 · 15 pacotes desktop sincronizados (Android permanece na `v5.2.3`).
+> ✨ **Novidades na v5.2.5**: **Modos de HUD flutuante e atalho global (`Alt+Shift+H`)** ([#299](https://github.com/qianyiai/KuroCat/issues/299), exibir ao passar o mouse por padrão) · **Escala até 200%** e **Cachecol Vermelho Natalino (2D/3D)** · **Árabe (`ar-EG`) RTL (10 idiomas)** ([#285](https://github.com/qianyiai/KuroCat/issues/285)) e piano em 10 idiomas · **Skill API v2** e Skill Dock arrastável · Corrige gravações em disco/lixeira a cada 10s ([#295](https://github.com/qianyiai/KuroCat/issues/295)), entrada Naiwa em 2D ([#292](https://github.com/qianyiai/KuroCat/issues/292)), teclas/barra compacta/partitura 3D no Piano ([#293](https://github.com/qianyiai/KuroCat/issues/293)/[#294](https://github.com/qianyiai/KuroCat/issues/294)/[#298](https://github.com/qianyiai/KuroCat/issues/298)), corte de bolhas ([#291](https://github.com/qianyiai/KuroCat/issues/291)/[#297](https://github.com/qianyiai/KuroCat/issues/297)), tearing no Linux Wayland e 3D opcional no Win7 · 15 pacotes desktop sincronizados.
 
 | Plataforma | Pacote | Tamanho | Download |
 | --- | --- | :---: | --- |
@@ -221,7 +221,6 @@ Olhe esta foto do meu pet e crie um pet de área de trabalho KuroCat personaliza
 | **🐉 KylinOS V10** | GTK3 + WebKitGTK (GLIBC 2.28) | 5.11&nbsp;MB | [**☁️ Quark**](https://pan.quark.cn/s/673684ea4103) · [**x64 .deb**](https://github.com/qianyiai/KuroCat/releases/download/v5.2.5/KuroCat-v5.2.5-kylin-v10-amd64.deb) · [**ARM64 .deb**](https://github.com/qianyiai/KuroCat/releases/download/v5.2.5/KuroCat-v5.2.5-kylin-v10-arm64.deb) |
 | **🖥️ Win7 x64** | Portátil x64 (WebView2 incluso) | 183.4&nbsp;MB | [**☁️ Quark**](https://pan.quark.cn/s/673684ea4103) · [**GitHub**](https://github.com/qianyiai/KuroCat/releases/download/v5.2.5/KuroCat-v5.2.5-win7-x64-portable.zip) · [**kurocat.org**](https://kurocat.org/releases/v5.2.5/KuroCat-v5.2.5-win7-x64-portable.zip) |
 | **🖥️ Win7 x86** | Portátil x86 (WebView2 incluso) | 163.6&nbsp;MB | [**☁️ Quark**](https://pan.quark.cn/s/673684ea4103) · [**GitHub**](https://github.com/qianyiai/KuroCat/releases/download/v5.2.5/KuroCat-v5.2.5-win7-x86-portable.zip) · [**kurocat.org**](https://kurocat.org/releases/v5.2.5/KuroCat-v5.2.5-win7-x86-portable.zip) |
-| **📱 Android** | APK Android | 7.22&nbsp;MB | [**☁️ Quark**](https://pan.quark.cn/s/673684ea4103) · [**GitHub**](https://github.com/qianyiai/KuroCat/releases/download/v5.2.3/KuroCat-v5.2.3-android.apk) · [**kurocat.org**](https://kurocat.org/releases/v5.2.3/KuroCat-v5.2.3-android.apk) |
 
 **🍺 Instalação em 1 linha no macOS via Homebrew** (recomendado — remove a quarentena automaticamente sem `xattr`):
 

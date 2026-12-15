@@ -2126,7 +2126,7 @@ export class DesktopPianoController {
       void (async () => {
         try {
           const url = await this.ensureResultPosterDataUrl(snap);
-          const ok = await copyPianoResultPoster(url, resolvedMeta.title);
+          const ok = await copyPianoResultPoster(url);
           this.resultStatusText = ok
             ? pt('resultCopied', curLocale())
             : pt('resultCopyFailed', curLocale());

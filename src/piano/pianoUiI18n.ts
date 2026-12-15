@@ -273,7 +273,6 @@ export interface PianoUiMessages {
   resultNextPiece: string;
   resultNotInLibrary: string;
   posterPngOnlyErr: string;
-  posterAlbumErr: string;
 
   // Right-click menu tile
   tileUnsupported: string;
@@ -546,7 +545,6 @@ const EN_US: PianoUiMessages = {
   resultNextPiece: '⏭ Next Piece',
   resultNotInLibrary: 'This piece is no longer in your library',
   posterPngOnlyErr: 'Only PNG images are supported',
-  posterAlbumErr: 'Could not save to gallery. Please check storage permission.',
 
   tileUnsupported: 'Open skins unsupported',
   tilePlaying: 'Playing · {title}',

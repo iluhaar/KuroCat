@@ -25,7 +25,7 @@
     <a href="https://github.com/qianyiai/KuroCat/stargazers"><img src="https://img.shields.io/github/stars/qianyiai/KuroCat?style=flat-square&color=eab308" alt="GitHub Stars" /></a>
     <a href="https://github.com/qianyiai/KuroCat/releases/latest"><img src="https://img.shields.io/github/v/release/qianyiai/KuroCat?style=flat-square&color=38bdf8" alt="Latest Release" /></a>
     <a href="https://github.com/qianyiai/KuroCat/blob/main/LICENSE"><img src="https://img.shields.io/github/license/qianyiai/KuroCat?style=flat-square&color=22c55e" alt="MIT License" /></a>
-    <img src="https://img.shields.io/badge/Platform-Win%20%C2%B7%20Mac%20%C2%B7%20Linux%20%C2%B7%20Android-818cf8?style=flat-square" alt="Cross Platform" />
+    <img src="https://img.shields.io/badge/Platform-Win%20%C2%B7%20Mac%20%C2%B7%20Linux-818cf8?style=flat-square" alt="Cross Platform" />
   </p>
 
   <p>
@@ -41,7 +41,7 @@
   </p>
 </div>
 
-**KuroCat** 是一款免费开源的 **3D / 2D 桌面打字小黑猫 & AI 编程伴侣**（唯一官网：[**kurocat.org**](https://kurocat.org/)，开源免费 Bongo Cat 替代），坐在桌面透明键盘上实时同步你的每一次敲击与鼠标操作，内置 7 款免费角色、开源技能与皮肤广场、OBS 免抠像透明直播源、系统级密码框自动闭眼防偷窥及原生 MCP 任务联动，支持 Windows（含 Win7）、macOS、Linux（含麒麟/龙芯）与 Android 全平台。
+**KuroCat** 是一款免费开源的 **3D / 2D 桌面打字小黑猫 & AI 编程伴侣**（唯一官网：[**kurocat.org**](https://kurocat.org/)，开源免费 Bongo Cat 替代），坐在桌面透明键盘上实时同步你的每一次敲击与鼠标操作，内置 7 款免费角色、开源技能与皮肤广场、OBS 免抠像透明直播源、系统级密码框自动闭眼防偷窥及原生 MCP 任务联动，支持 Windows（含 Win7）、macOS、Linux（含麒麟/龙芯） 桌面平台。
 
 **KuroCat** is a free, open-source 3D/2D desktop typing black cat pet & AI companion (**[kurocat.org](https://kurocat.org/)**). Built with lightweight Rust + Tauri v2, it mirrors your keyboard and mouse in real time with transparent OBS overlay, privacy password eye-cover, community skins & skills plaza, and a built-in MCP server for Claude Code, Cursor, and Codex.
 
@@ -227,7 +227,7 @@
     <td width="50%" valign="top"><strong>⌨️ 65% / 98 / 108 / Mac 全配列</strong><br />一键切换小键盘、MacBook 触控板、手柄与正反视角，键鼠左中右独立分色高亮。</td>
   </tr>
   <tr>
-    <td width="50%" valign="top"><strong>🙈 系统级输密码自动防偷窥</strong><br />底层自动感知 Win / Mac / Linux / Android 密码框，直接拦截按键不外传并双手捂眼。</td>
+    <td width="50%" valign="top"><strong>🙈 系统级输密码自动防偷窥</strong><br />底层自动感知 Win / Mac / Linux 密码框，直接拦截按键不外传并双手捂眼。</td>
     <td width="50%" valign="top"><strong>🎥 OBS 原生透明源 &amp; 绿幕窗</strong><br />内置 <code>27421/obs</code> Alpha 透明源（免抠像），支持仅 OBS 显示、纯色绿幕窗与 OBS 虚拟摄像机中转。</td>
   </tr>
   <tr>
@@ -242,7 +242,7 @@
 
 ## 📥 快速下载（`v5.2.5`）
 
-> ✨ **v5.2.5 亮点**：**桌面悬浮按钮三态控显与全局热键（`Alt+Shift+H`）**（[#299](https://github.com/qianyiai/KuroCat/issues/299)，默认悬停柔和浮现、平时零遮挡）· **200% 大尺寸缩放上限**与 **手织圣诞红围巾 2D/3D 彩蛋** · **阿拉伯语（`ar-EG`）RTL 镜像（10 语种）**（[#285](https://github.com/qianyiai/KuroCat/issues/285)）与古典钢琴厅 10 语种本地化 · **Skill API v2** 与可拖拽 Skill Dock · 重点修复状态文件 10s 写盘进回收站（[#295](https://github.com/qianyiai/KuroCat/issues/295)）、2D 模式奶娃入口（[#292](https://github.com/qianyiai/KuroCat/issues/292)）、钢琴音游键控与小尺寸工具栏/3D 琴谱（[#293](https://github.com/qianyiai/KuroCat/issues/293)/[#294](https://github.com/qianyiai/KuroCat/issues/294)/[#298](https://github.com/qianyiai/KuroCat/issues/298)）、多气泡顶部裁切（[#291](https://github.com/qianyiai/KuroCat/issues/291)/[#297](https://github.com/qianyiai/KuroCat/issues/297)）、Linux Wayland 异常最大化与撕裂及 Win7 可选 3D · 全桌面端 15 包同步发版（Android 暂保持 `v5.2.3`）。
+> ✨ **v5.2.5 亮点**：**桌面悬浮按钮三态控显与全局热键（`Alt+Shift+H`）**（[#299](https://github.com/qianyiai/KuroCat/issues/299)，默认悬停柔和浮现、平时零遮挡）· **200% 大尺寸缩放上限**与 **手织圣诞红围巾 2D/3D 彩蛋** · **阿拉伯语（`ar-EG`）RTL 镜像（10 语种）**（[#285](https://github.com/qianyiai/KuroCat/issues/285)）与古典钢琴厅 10 语种本地化 · **Skill API v2** 与可拖拽 Skill Dock · 重点修复状态文件 10s 写盘进回收站（[#295](https://github.com/qianyiai/KuroCat/issues/295)）、2D 模式奶娃入口（[#292](https://github.com/qianyiai/KuroCat/issues/292)）、钢琴音游键控与小尺寸工具栏/3D 琴谱（[#293](https://github.com/qianyiai/KuroCat/issues/293)/[#294](https://github.com/qianyiai/KuroCat/issues/294)/[#298](https://github.com/qianyiai/KuroCat/issues/298)）、多气泡顶部裁切（[#291](https://github.com/qianyiai/KuroCat/issues/291)/[#297](https://github.com/qianyiai/KuroCat/issues/297)）、Linux Wayland 异常最大化与撕裂及 Win7 可选 3D · 全桌面端 15 包同步发版。
 
 | 平台 | 版本说明 | 体积 | 下载链接 |
 | --- | --- | :---: | --- |
@@ -254,7 +254,6 @@
 | **🐉 麒麟 V10 SP1** | GTK3 + WebKitGTK (GLIBC 2.28) | 5.11&nbsp;MB | [**☁️ 夸克**](https://pan.quark.cn/s/673684ea4103) · [**x64 .deb**](https://github.com/qianyiai/KuroCat/releases/download/v5.2.5/KuroCat-v5.2.5-kylin-v10-amd64.deb) · [**ARM64 .deb**](https://github.com/qianyiai/KuroCat/releases/download/v5.2.5/KuroCat-v5.2.5-kylin-v10-arm64.deb) |
 | **🖥️ Win7 x64** | 64 位离线绿包（含 WebView2） | 183.4&nbsp;MB | [**☁️ 夸克**](https://pan.quark.cn/s/673684ea4103) · [**官网直链**](https://kurocat.org/releases/v5.2.5/KuroCat-v5.2.5-win7-x64-portable.zip) · [**GitHub**](https://github.com/qianyiai/KuroCat/releases/download/v5.2.5/KuroCat-v5.2.5-win7-x64-portable.zip) |
 | **🖥️ Win7 x86** | 32 位离线绿包（含 WebView2） | 163.6&nbsp;MB | [**☁️ 夸克**](https://pan.quark.cn/s/673684ea4103) · [**官网直链**](https://kurocat.org/releases/v5.2.5/KuroCat-v5.2.5-win7-x86-portable.zip) · [**GitHub**](https://github.com/qianyiai/KuroCat/releases/download/v5.2.5/KuroCat-v5.2.5-win7-x86-portable.zip) |
-| **📱 Android** | Android 客户端 APK | 7.22&nbsp;MB | [**☁️ 夸克**](https://pan.quark.cn/s/673684ea4103) · [**官网直链**](https://kurocat.org/releases/v5.2.3/KuroCat-v5.2.3-android.apk) · [**GitHub**](https://github.com/qianyiai/KuroCat/releases/download/v5.2.3/KuroCat-v5.2.3-android.apk) |
 
 **🍺 macOS Homebrew 一键安装**（推荐，自动清理隔离属性、免手动 `xattr`）：
 

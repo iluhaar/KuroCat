@@ -295,7 +295,7 @@ test('wardrobeCodec & plazaSeedPresets: 2D/3D accessory & preset dimension separ
 });
 
 // =============================================================================
-// 3. English localization (desktop locales/*.json + Android KuroI18n.kt / KuroPrefs.kt)
+// 3. English localization
 // =============================================================================
 
 function flattenJson(obj, prefix = '') {
@@ -347,26 +347,8 @@ test('English is the only catalog and has complete knitting, wardrobe/plaza, and
   }
 });
 
-test('Android KuroI18n.kt & KuroPrefs.kt: English skins_badge(8), sw_santa_hat_*, skin.naiwa & 5400s parity', () => {
-  const i18nKt = fs.readFileSync(
-    path.join(repoRoot, 'android/app/src/main/java/com/kurocat/pet/KuroI18n.kt'),
-    'utf8',
-  );
-  assert.match(i18nKt, /"skins_badge"\s+to\s+"[^"]*8[^"]*"/);
-  assert.match(i18nKt, /"sw_santa_hat_title"\s+to\s+"[^"]+"/);
-  assert.match(i18nKt, /"sw_santa_hat_desc"\s+to\s+"[^"]+"/);
-  assert.match(i18nKt, /"skin\.naiwa"\s+to\s+"[^"]+"/);
-
-  const prefsKt = fs.readFileSync(
-    path.join(repoRoot, 'android/app/src/main/java/com/kurocat/pet/KuroPrefs.kt'),
-    'utf8',
-  );
-  assert.match(prefsKt, /KNITTING_TARGET_SECONDS\s*=\s*5400\.0/);
-  assert.match(prefsKt, /KuroSkinOption\("naiwa"/);
-});
-
 // =============================================================================
-// 4. Static compatibility, phase-drift, dev-leftover & ProGuard checks
+// 4. Static compatibility, phase-drift & dev-leftover checks
 // =============================================================================
 
 test('Static compatibility: zero Safari <15.4 / WebKitGTK 2.28 APIs in production modules', () => {
@@ -390,7 +372,6 @@ test('Static compatibility: zero Safari <15.4 / WebKitGTK 2.28 APIs in productio
     'glbCharacter3d.ts',
     'customCharacterTypes.ts',
     'plazaSeedPresets.ts',
-    'androidEntry.ts',
     'menuMain.ts',
     'main.ts',
     'obsMain.ts',
@@ -466,11 +447,4 @@ test('Static hygiene: zero 127.0.0.1:5189 fetches, zero __kc_dev_ seeds, zero dy
     });
   }
   assert.deepEqual(dynamicSinViolations, [], `Dynamic Math.sin(elapsed * var) detected:\n${dynamicSinViolations.join('\n')}`);
-});
-
-test('Android ProGuard rules preserve all @JavascriptInterface bridge methods', () => {
-  const pro = fs.readFileSync(path.join(repoRoot, 'android/app/proguard-rules.pro'), 'utf8');
-  assert.match(pro, /-keep\s+class\s+com\.kurocat\.pet\.\*\*\s*\{\s*\*\s*;\s*\}/);
-  assert.match(pro, /-keepattributes\s+\*Annotation\*/);
-  assert.match(pro, /@android\.webkit\.JavascriptInterface\s+<methods>;/);
 });

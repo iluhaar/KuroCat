@@ -3932,14 +3932,6 @@ html.piano-rhythm-active .kc-piano-topbar-inner {
   flex-shrink: 0;
 }
 
-body.kuro-android-root .pet-stage {
-  position: relative;
-  left: auto;
-  bottom: auto;
-  width: 100vw;
-  height: 100vh;
-}
-
 body.kuro-rhythm-fullscreen .kc-piano-topbar {
   top: var(--kuro-fs-bar-h, 54px);
   bottom: auto;

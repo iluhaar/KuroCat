@@ -10,7 +10,6 @@ import { pt } from './pianoUiI18n';
 
 // =============================================================================
 // KuroCat Standalone Concert Grand Auto-Arranger ("kurocat-piano-v2")
-// 100% Standalone — zero edits to production desktop/Android code!
 //
 // Why v2 exists:
 // Asking an LLM to hand-write 1,500+ raw two-hand MIDI notes often burns tokens,

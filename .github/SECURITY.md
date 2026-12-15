@@ -5,7 +5,7 @@
 KuroCat is developed and maintained exclusively by **Qianyi (`@qianyiai`)**. Only the following distribution channels are official:
 
 1. **Official Website & Verified CDN**: `https://kurocat.org/` (Downloads & SHA-256: `https://kurocat.org/download/`)
-2. **Official Quark Cloud Mirror (China — Win / macOS / Android)**: `https://pan.quark.cn/s/673684ea4103` (folder `KuroCat 谦一_官方`, share code `/~f3813cZv6O~:/`)
+2. **Official Quark Cloud Mirror (China — Win / macOS)**: `https://pan.quark.cn/s/673684ea4103` (folder `KuroCat 谦一_官方`, share code `/~f3813cZv6O~:/`)
 3. **Official GitHub Repository & Releases**: `https://github.com/qianyiai/KuroCat`
 4. **Official macOS Homebrew Tap**: `https://github.com/qianyiai/homebrew-tap` (`brew install --cask qianyiai/tap/kurocat`)
 

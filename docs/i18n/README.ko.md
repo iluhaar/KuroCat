@@ -25,7 +25,7 @@
     <a href="https://github.com/qianyiai/KuroCat/stargazers"><img src="https://img.shields.io/github/stars/qianyiai/KuroCat?style=flat-square&color=eab308" alt="GitHub Stars" /></a>
     <a href="https://github.com/qianyiai/KuroCat/releases/latest"><img src="https://img.shields.io/github/v/release/qianyiai/KuroCat?style=flat-square&color=38bdf8" alt="Latest Release" /></a>
     <a href="https://github.com/qianyiai/KuroCat/blob/main/LICENSE"><img src="https://img.shields.io/github/license/qianyiai/KuroCat?style=flat-square&color=22c55e" alt="MIT License" /></a>
-    <img src="https://img.shields.io/badge/Platform-Win%20%C2%B7%20Mac%20%C2%B7%20Linux%20%C2%B7%20Android-818cf8?style=flat-square" alt="Cross Platform" />
+    <img src="https://img.shields.io/badge/Platform-Win%20%C2%B7%20Mac%20%C2%B7%20Linux-818cf8?style=flat-square" alt="Cross Platform" />
   </p>
 
   <p>
@@ -194,7 +194,7 @@ JSON 설정 파일 없이 Windows / macOS / Linux 공통으로 동작합니다. 
     <td width="50%" valign="top"><strong>⌨️ 65% / 98 / 108 / MacBook 배열</strong><br />풀사이즈·Mac 트랙패드·게임패드 및 시점 전환, 좌/우/휠 클릭 개별 색상 강조.</td>
   </tr>
   <tr>
-    <td width="50%" valign="top"><strong>🙈 OS 수준 비밀번호 자동 보호</strong><br />Win / Mac / Linux / Android 비밀번호 입력란 감지 시 키 전송을 차단하고 두 손으로 눈을 가립니다.</td>
+    <td width="50%" valign="top"><strong>🙈 OS 수준 비밀번호 자동 보호</strong><br />Win / Mac / Linux 비밀번호 입력란 감지 시 키 전송을 차단하고 두 손으로 눈을 가립니다.</td>
     <td width="50%" valign="top"><strong>🎥 OBS Alpha 투명 소스 &amp; 방송 창</strong><br />크로마키 없는 <code>27421/obs</code> 투명 브라우저 소스 및 OBS 전용 모드 기본 내장.</td>
   </tr>
   <tr>
@@ -209,7 +209,7 @@ JSON 설정 파일 없이 Windows / macOS / Linux 공통으로 동작합니다. 
 
 ## 📥 빠른 다운로드 (`v5.2.5`)
 
-> ✨ **v5.2.5 하이라이트**: **데스크톱 플로팅 버튼 표시 모드 & 전역 단축키(`Alt+Shift+H`)**([#299](https://github.com/qianyiai/KuroCat/issues/299), 호버 시 표시 기본값) · **최대 200% 크기 확대** & **손뜨개 빨간 목도리(2D/3D)** · **아랍어(`ar-EG`) RTL 지원(10개 언어)**([#285](https://github.com/qianyiai/KuroCat/issues/285)) 및 피아노 10개 언어 현지화 · **Skill API v2** & 드래그 가능한 Skill Dock · 10초 디스크 쓰기/휴지통 문제([#295](https://github.com/qianyiai/KuroCat/issues/295)), 2D 나이와 진입([#292](https://github.com/qianyiai/KuroCat/issues/292)), 피아노 리듬 키 입력·최소 배율 툴바·3D 악보 선명도([#293](https://github.com/qianyiai/KuroCat/issues/293)/[#294](https://github.com/qianyiai/KuroCat/issues/294)/[#298](https://github.com/qianyiai/KuroCat/issues/298)), 상태 말풍선 잘림([#291](https://github.com/qianyiai/KuroCat/issues/291)/[#297](https://github.com/qianyiai/KuroCat/issues/297)), Linux Wayland 티어링 & Win7 선택적 3D 수정 · 데스크톱 15종 공식 패키지 동기화(Android는 `v5.2.3` 유지).
+> ✨ **v5.2.5 하이라이트**: **데스크톱 플로팅 버튼 표시 모드 & 전역 단축키(`Alt+Shift+H`)**([#299](https://github.com/qianyiai/KuroCat/issues/299), 호버 시 표시 기본값) · **최대 200% 크기 확대** & **손뜨개 빨간 목도리(2D/3D)** · **아랍어(`ar-EG`) RTL 지원(10개 언어)**([#285](https://github.com/qianyiai/KuroCat/issues/285)) 및 피아노 10개 언어 현지화 · **Skill API v2** & 드래그 가능한 Skill Dock · 10초 디스크 쓰기/휴지통 문제([#295](https://github.com/qianyiai/KuroCat/issues/295)), 2D 나이와 진입([#292](https://github.com/qianyiai/KuroCat/issues/292)), 피아노 리듬 키 입력·최소 배율 툴바·3D 악보 선명도([#293](https://github.com/qianyiai/KuroCat/issues/293)/[#294](https://github.com/qianyiai/KuroCat/issues/294)/[#298](https://github.com/qianyiai/KuroCat/issues/298)), 상태 말풍선 잘림([#291](https://github.com/qianyiai/KuroCat/issues/291)/[#297](https://github.com/qianyiai/KuroCat/issues/297)), Linux Wayland 티어링 & Win7 선택적 3D 수정 · 데스크톱 15종 공식 패키지 동기화.
 
 | 플랫폼 | 패키지 | 용량 | 다운로드 |
 | --- | --- | :---: | --- |
@@ -221,7 +221,6 @@ JSON 설정 파일 없이 Windows / macOS / Linux 공통으로 동작합니다. 
 | **🐉 KylinOS V10** | GTK3 + WebKitGTK (GLIBC 2.28) | 5.11&nbsp;MB | [**☁️ Quark**](https://pan.quark.cn/s/673684ea4103) · [**x64 .deb**](https://github.com/qianyiai/KuroCat/releases/download/v5.2.5/KuroCat-v5.2.5-kylin-v10-amd64.deb) · [**ARM64 .deb**](https://github.com/qianyiai/KuroCat/releases/download/v5.2.5/KuroCat-v5.2.5-kylin-v10-arm64.deb) |
 | **🖥️ Win7 x64** | x64 포터블 (WebView2 내장) | 183.4&nbsp;MB | [**☁️ Quark**](https://pan.quark.cn/s/673684ea4103) · [**GitHub**](https://github.com/qianyiai/KuroCat/releases/download/v5.2.5/KuroCat-v5.2.5-win7-x64-portable.zip) · [**kurocat.org**](https://kurocat.org/releases/v5.2.5/KuroCat-v5.2.5-win7-x64-portable.zip) |
 | **🖥️ Win7 x86** | x86 포터블 (WebView2 내장) | 163.6&nbsp;MB | [**☁️ Quark**](https://pan.quark.cn/s/673684ea4103) · [**GitHub**](https://github.com/qianyiai/KuroCat/releases/download/v5.2.5/KuroCat-v5.2.5-win7-x86-portable.zip) · [**kurocat.org**](https://kurocat.org/releases/v5.2.5/KuroCat-v5.2.5-win7-x86-portable.zip) |
-| **📱 Android** | Android APK | 7.22&nbsp;MB | [**☁️ Quark**](https://pan.quark.cn/s/673684ea4103) · [**GitHub**](https://github.com/qianyiai/KuroCat/releases/download/v5.2.3/KuroCat-v5.2.3-android.apk) · [**kurocat.org**](https://kurocat.org/releases/v5.2.3/KuroCat-v5.2.3-android.apk) |
 
 **🍺 macOS Homebrew 한 줄 설치** (권장 — 격리 속성을 자동 해제하여 별도 `xattr` 불필요):
 

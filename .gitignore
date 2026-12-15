@@ -1,7 +1,6 @@
 node_modules/
 .cache/
 dist/
-dist-web/
 src-tauri/target/
 src-tauri/target-win7/
 src-kylin/target/
@@ -11,13 +10,5 @@ src-kylin/target/
 .DS_Store
 Thumbs.db
 __pycache__/
-android/.gradle/
-android/.kotlin/
-android/build/
-android/app/build/
-android/local.properties
-android/app/src/main/assets/web/
 *.jks
 *.keystore
-*.apk
-*.aab

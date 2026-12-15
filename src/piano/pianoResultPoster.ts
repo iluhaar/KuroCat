@@ -1229,19 +1229,6 @@ function pngDataUrlToBlob(dataUrl: string): Blob {
  * (using `skill_save_png` with `{ dataUrl, filename }`), or triggers a clean
  * browser download in web preview mode.
  */
-interface AndroidPosterBridge {
-  savePosterPngBase64?: (filename: string, dataUrl: string) => string;
-  sharePosterPngBase64?: (filename: string, dataUrl: string) => boolean;
-}
-
-function getAndroidPosterBridge(): AndroidPosterBridge | null {
-  if (typeof window === 'undefined') return null;
-  const host = (window as unknown as { KuroAndroidHost?: AndroidPosterBridge }).KuroAndroidHost;
-  return host && (typeof host.savePosterPngBase64 === 'function' || typeof host.sharePosterPngBase64 === 'function')
-    ? host
-    : null;
-}
-
 export async function savePianoResultPosterToDesktop(
   dataUrl: string,
   pieceTitle: string,
@@ -1249,34 +1236,6 @@ export async function savePianoResultPosterToDesktop(
   const safeTitle = sanitizePieceTitleForFilename(pieceTitle);
   const stamp = formatFilenameStamp(new Date());
   const filename = `KuroCat-${pt('resultFilenamePrefix')}-${safeTitle}-${stamp}.png`;
-
-  const androidHost = getAndroidPosterBridge();
-  if (androidHost?.savePosterPngBase64) {
-    try {
-      const savedPath = androidHost.savePosterPngBase64(filename, dataUrl);
-      if (savedPath) {
-        return {
-          ok: true,
-          path: savedPath,
-          filename,
-          method: 'desktop',
-        };
-      }
-      return {
-        ok: false,
-        filename,
-        method: 'desktop',
-        error: pt('posterAlbumErr'),
-      };
-    } catch (err) {
-      return {
-        ok: false,
-        filename,
-        method: 'desktop',
-        error: err instanceof Error ? err.message : String(err),
-      };
-    }
-  }
 
   if (isTauriRuntime()) {
     const tauriFilename = buildAsciiTauriFilename(safeTitle, stamp);
@@ -1330,20 +1289,9 @@ export async function savePianoResultPosterToDesktop(
  * Copies the rendered PNG poster to the system clipboard via Tauri `skill_copy_png`
  * (`{ dataUrl }`), or via Web Clipboard API (`ClipboardItem`) in browser preview.
  */
-export async function copyPianoResultPoster(dataUrl: string, pieceTitle = 'recital'): Promise<boolean> {
+export async function copyPianoResultPoster(dataUrl: string): Promise<boolean> {
   if (!dataUrl || !dataUrl.trim().startsWith('data:image/png;base64,')) {
     return false;
-  }
-
-  const androidHost = getAndroidPosterBridge();
-  if (androidHost?.sharePosterPngBase64) {
-    try {
-      const safeTitle = sanitizePieceTitleForFilename(pieceTitle);
-      const stamp = formatFilenameStamp(new Date());
-      return Boolean(androidHost.sharePosterPngBase64(`KuroCat-${pt('resultFilenamePrefix')}-${safeTitle}-${stamp}.png`, dataUrl));
-    } catch {
-      return false;
-    }
   }
 
   if (isTauriRuntime()) {

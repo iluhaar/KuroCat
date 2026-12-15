@@ -383,8 +383,7 @@ export async function loadClassicalPiece(id: ClassicalPieceId): Promise<Classica
 //    stereo anchors (C1..C7, warm lyrical v9 layer, LAME V0 audiophile VBR) +
 //    velvet felt damper release (~1.09 MB total) with:
 //    - Click-free zero-initialized envelopes & WebKit-safe smooth release
-//    - Strict onended AudioNode disconnection (zero graph leaks) & adaptive
-//      mobile polyphony cap for glitch-free WeChat/iOS/Android playback
+//    - Strict onended AudioNode disconnection (zero graph leaks) & bounded polyphony
 //    - Nearest-anchor pitch-shifting & round-robin neighbor borrowing
 //    - Velocity-mapped dynamic lowpass tone filter & touch-sensitive felt attack
 //    - Band-limited, deterministically normalized wooden recital-hall IR reverb
@@ -478,10 +477,8 @@ export class ClassicalPianoSynth {
   private decodePromise: Promise<void> | null = null;
   private decodedCtx: AudioContext | null = null;
 
-  private readonly isMobileDevice: boolean;
-  private readonly maxPolyphony: number;
-  private readonly maxLiveVoices: number;
-
+  private readonly maxPolyphony = 24;
+  private readonly maxLiveVoices = 34;
   private volume = 0.84;
   private muted = false;
   private sustainPedal = true;
@@ -490,16 +487,6 @@ export class ClassicalPianoSynth {
   private readonly sustainedVoices = new Map<number, ActiveVoice[]>();
   private readonly lastStrikeByMidi = new Map<number, { at: number; seq: number }>();
   public onStateChange?: (state: AudioContextState) => void;
-
-  constructor() {
-    const ua = typeof navigator !== 'undefined' ? navigator.userAgent : '';
-    this.isMobileDevice = /Mobi|Android|iPhone|iPad|iPod|MicroMessenger/i.test(ua);
-    // Keep audio render thread ultra-relaxed alongside 60fps 3D across both desktop & mobile
-    this.maxPolyphony = this.isMobileDevice ? 16 : 24;
-    // Hard cap on ALL live WebAudio voices (including releasing tails) so fast passages never pile up
-    this.maxLiveVoices = this.isMobileDevice ? 22 : 34;
-    // Zero eager network fetch or PCM allocation in constructor — decoded lazily on unlock/piece load!
-  }
 
   private nearestAnchorSlugForMidi(midi: number): string {
     let best = PIANO_ANCHORS[0];
@@ -690,12 +677,12 @@ export class ClassicalPianoSynth {
       try {
         // Native 44.1 kHz matches the Salamander MP3 recordings 1:1 (saves ~9% PCM RAM & zero upsampling!)
         c = new AC({
-          latencyHint: this.isMobileDevice ? 'playback' : 'interactive',
+          latencyHint: 'interactive',
           sampleRate: 44100,
         });
       } catch {
         try {
-          c = new AC({ latencyHint: this.isMobileDevice ? 'playback' : 'interactive' });
+          c = new AC({ latencyHint: 'interactive' });
         } catch {
           c = new AC();
         }
@@ -724,7 +711,7 @@ export class ClassicalPianoSynth {
 
       const conv = c.createConvolver();
       conv.normalize = false; // deterministic unit-energy IR normalization inside buildConcertHallIR
-      conv.buffer = this.buildConcertHallIR(c, this.isMobileDevice ? 1.12 : 1.28);
+      conv.buffer = this.buildConcertHallIR(c, 1.28);
 
       const wet = c.createGain();
       wet.gain.value = this.sustainPedal ? 0.28 : 0.19;
@@ -1217,8 +1204,8 @@ export class ClassicalPianoSynth {
   ): void {
     if (c.state !== 'running' || !this.dryGain || !this.reverbSend || this.muted) return;
     const now = c.currentTime;
-    // Crisp 3ms desktop lookahead for razor-sharp rhythm game responsiveness; 8ms on mobile for render-quantum safety
-    const t0 = now + (this.isMobileDevice ? 0.008 : 0.003);
+    // Crisp 3ms desktop lookahead for razor-sharp rhythm game responsiveness
+    const t0 = now + 0.003;
     const picked = prePicked ?? this.pickAnchor(midi, now);
     if (!picked) return;
 
@@ -1226,7 +1213,7 @@ export class ClassicalPianoSynth {
     const freq = midiToFreq(midi);
     const pitchNorm = (midi - PIANO_AUDIO_MIN_MIDI) / (PIANO_AUDIO_MAX_MIDI - PIANO_AUDIO_MIN_MIDI);
 
-    // 1) Adaptive active polyphony cap (16 mobile / 24 desktop) with crisp oldest-voice steal
+    // 1) Active polyphony cap with crisp oldest-voice steal
     while (this.voices.length >= this.maxPolyphony) {
       const oldest = this.voices.shift();
       oldest?.stop(0.075, false);
