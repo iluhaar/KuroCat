@@ -253,13 +253,13 @@ pub fn builtin_cats() -> Vec<CatSkinConfig> {
     vec![
         CatSkinConfig {
             id: "black".to_string(),
-            name: "Люцік".to_string(),
+            name: "Люцик".to_string(),
             emoji: Some("🐈‍⬛".to_string()),
             builtin: true,
-            fur_color: "#141314".to_string(),
+            fur_color: "#141112".to_string(),
             fur_secondary_color: None,
             outline_color: None,
-            leg_line_color: Some("rgba(210, 212, 216, 0.64)".to_string()),
+            leg_line_color: Some("rgba(173, 158, 150, 0.38)".to_string()),
             pattern: Some("solid".to_string()),
             mask_color: None,
             forehead_bridge_color: None,
@@ -267,31 +267,35 @@ pub fn builtin_cats() -> Vec<CatSkinConfig> {
             belly_bib_color: None,
             stripe_color: None,
             calico_patch_color: None,
-            ear_outer_color: Some("#141314".to_string()),
+            ear_outer_color: Some("#141112".to_string()),
+            ear_scale: Some(1.1),
             ear_tip_color: None,
-            ear_inner_color: None,
+            ear_inner_color: Some("#302124".to_string()),
             ear_tuft_color: None,
-            tail_color: Some("#141314".to_string()),
+            tail_color: Some("#141112".to_string()),
             tail_tip_color: None,
             tail_fluffy: Some(false),
             tail_stripes: Some(false),
-            eye_color_top: "#d4f044".to_string(),
-            eye_color_bottom: Some("#d4f044".to_string()),
-            pupil_color: Some("#0e0e10".to_string()),
-            eye_catchlight: Some(false),
+            eye_color_top: "#786337".to_string(),
+            eye_color_bottom: Some("#dfd999".to_string()),
+            eye_scale: Some(1.06),
+            pupil_shape: Some("round".to_string()),
+            pupil_scale: Some(1.24),
+            pupil_color: Some("#09080a".to_string()),
+            eye_catchlight: Some(true),
             eye_rim_color: None,
-            squint_color: Some("#d4f044".to_string()),
+            squint_color: Some("#c4b878".to_string()),
             squint_glow_color: None,
-            nose_color: None,
+            nose_color: Some("#30282a".to_string()),
             mouth_color: None,
             blush_color: None,
-            whisker_color: Some("rgba(205, 208, 214, 0.54)".to_string()),
-            arm_color: Some("#141314".to_string()),
-            paw_color: Some("#141314".to_string()),
+            whisker_color: Some("rgba(177, 158, 143, 0.4)".to_string()),
+            arm_color: Some("#141112".to_string()),
+            paw_color: Some("#141112".to_string()),
             paw_outline_color: None,
-            arm_crease_color: Some("rgba(216, 218, 222, 0.64)".to_string()),
-            accent_color: Some("#d2f244".to_string()),
-            accent_side_color: Some("#8cb014".to_string()),
+            arm_crease_color: Some("rgba(173, 158, 150, 0.38)".to_string()),
+            accent_color: Some("#526cb0".to_string()),
+            accent_side_color: Some("#1d2d59".to_string()),
             ..Default::default()
         },
         CatSkinConfig {
@@ -902,7 +906,7 @@ mod tests {
     fn builtin_models_match_the_default_name_tags() {
         let cats = builtin_cats();
         assert_eq!(cats.len(), 2);
-        for (cat, (id, name)) in cats.iter().zip([("black", "Люцік"), ("tuxedo", "Мія")]) {
+        for (cat, (id, name)) in cats.iter().zip([("black", "Люцик"), ("tuxedo", "Мія")]) {
             assert_eq!(cat.id, id);
             assert_eq!(cat.name, name);
             assert_eq!(crate::config::default_cat_tag_name(id), name);

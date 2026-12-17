@@ -155,7 +155,7 @@ let settings: WardrobeAppSettings = {
   catBreed: 'black',
   laoWuHandover: true,
   renderMode: '3d',
-  collarColor: 'none',
+  collarColor: 'blue',
   catNameTags: {},
   headphoneMode: 'off',
 };

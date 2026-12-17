@@ -2277,6 +2277,13 @@ async fn update_settings(app: AppHandle, mut patch: AppSettings) -> Result<AppSe
                     patch.y = s.y;
                 }
             }
+            // The UI sends the previous collar with a breed-only change.
+            let collar_changed = patch.collar_color != s.collar_color;
+            s.switch_cat(patch.cat_breed.clone());
+            if !collar_changed {
+                patch.collar_color.clone_from(&s.collar_color);
+            }
+            patch.inactive_collar_color.clone_from(&s.inactive_collar_color);
             *s = patch.clone();
             s.clone()
         };
@@ -3582,7 +3589,7 @@ async fn import_wardrobe_skin(
 
         let updated_settings = {
             let mut s = state.settings.lock().unwrap();
-            s.cat_breed = result.skin.id.clone();
+            s.switch_cat(result.skin.id.clone());
             if result.skin.has_sprite_2d
                 || (result.skin.has_custom_parts_2d && !result.skin.has_custom_parts_3d)
                 || result.skin.preferred_mode == "2d"
@@ -3635,7 +3642,7 @@ async fn apply_wardrobe_skin(
         let (updated_settings, render_mode_changed) = {
             let mut s = state.settings.lock().unwrap();
             let prev_rm = s.render_mode.clone();
-            s.cat_breed = clean_id;
+            s.switch_cat(clean_id);
             if let Some(m) = force_mode {
                 s.render_mode = m;
             }
@@ -3670,7 +3677,7 @@ async fn delete_wardrobe_skin(
             let mut s = state.settings.lock().unwrap();
             let was_active = s.cat_breed == clean_id;
             if was_active {
-                s.cat_breed = "black".to_string();
+                s.switch_cat("black".to_string());
                 save_settings(&s);
             }
             (s.clone(), was_active)
@@ -6859,7 +6866,7 @@ pub fn apply_breed_and_save(app: &AppHandle, breed: &str) {
     let (updated, render_mode_changed) = {
         let mut s = state.settings.lock().unwrap();
         let prev_rm = s.render_mode.clone();
-        s.cat_breed = normalized;
+        s.switch_cat(normalized);
         if let Some(m) = force_mode {
             s.render_mode = m;
         } else if s.cat_breed == "naiwa" && s.render_mode == "2d" {

@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import {
+  DEFAULT_BUILTIN_CATS,
   isNonCatBreedId,
   resolveCatContour,
   type CatContourResolved,
@@ -2023,12 +2024,7 @@ export class KuroCatEngine3D {
     thinkAmt: 0,
     thinkPhase: 0,
     renderStyle: '3d',
-    skin: {
-      id: 'black',
-      name: '小黑猫',
-      furColor: '#141314',
-      eyeColorTop: '#d4f044',
-    },
+    skin: DEFAULT_BUILTIN_CATS[0],
   };
   private treatActive = false;
   private treatFlavor: TreatFlavor = 'tuna';

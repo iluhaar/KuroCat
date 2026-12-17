@@ -24,7 +24,7 @@ export interface CatNameTagEntry {
 export type CatNameTagMap = Record<string, CatNameTagEntry>;
 
 export const DEFAULT_CAT_TAG_NAMES_EN: Record<string, string> = {
-  black: 'Люцік',
+  black: 'Люцик',
   tuxedo: 'Мія',
 };
 

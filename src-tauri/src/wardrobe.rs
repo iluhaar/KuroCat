@@ -1662,7 +1662,7 @@ pub fn ingest_dropin_packs(
         match import_skin_package(state, payload) {
             Ok(imported) => {
                 if activate_on_import {
-                    settings.cat_breed = imported.skin.id.clone();
+                    settings.switch_cat(imported.skin.id.clone());
                     if imported.skin.preferred_mode == "2d" || imported.skin.preferred_mode == "3d" {
                         settings.render_mode = imported.skin.preferred_mode.clone();
                     }

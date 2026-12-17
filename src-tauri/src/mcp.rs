@@ -2726,7 +2726,7 @@ fn execute_tool(
                         .unwrap_or(true);
                     if activate {
                         let mut s = load_settings();
-                        s.cat_breed = saved.id.clone();
+                        s.switch_cat(saved.id.clone());
                         save_settings(&s);
                     }
                     on_change();
@@ -2754,7 +2754,7 @@ fn execute_tool(
                         .unwrap_or(true);
                     if activate {
                         let mut s = load_settings();
-                        s.cat_breed = saved.id.clone();
+                        s.switch_cat(saved.id.clone());
                         save_settings(&s);
                     }
                     on_change();
@@ -2780,7 +2780,7 @@ fn execute_tool(
                 ));
             }
             let mut s = load_settings();
-            s.cat_breed = id.clone();
+            s.switch_cat(id.clone());
             if id == "naiwa" && s.render_mode == "2d" {
                 s.render_mode = "3d".to_string();
             }
@@ -2801,7 +2801,7 @@ fn execute_tool(
                     if removed {
                         let mut s = load_settings();
                         if s.cat_breed == id && !cat_exists(&id) {
-                            s.cat_breed = "black".to_string();
+                            s.switch_cat("black".to_string());
                             save_settings(&s);
                         }
                         on_change();
@@ -2843,7 +2843,7 @@ fn execute_tool(
             if let Some(breed) = args.get("catBreed").and_then(|v| v.as_str()) {
                 let clean = sanitize_cat_id(breed);
                 if cat_exists(&clean) {
-                    s.cat_breed = clean;
+                    s.switch_cat(clean);
                 } else {
                     return err_text(&format!("Unknown catBreed '{}'.", clean));
                 }
@@ -2864,7 +2864,7 @@ fn execute_tool(
             }
             if s.render_mode == "2d" && s.cat_breed == "naiwa" {
                 if explicit_render_mode {
-                    s.cat_breed = "black".to_string();
+                    s.switch_cat("black".to_string());
                 } else {
                     s.render_mode = "3d".to_string();
                 }

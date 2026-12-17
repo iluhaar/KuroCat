@@ -312,7 +312,7 @@ let settings: AppSettings = {
   liveChromaColor: 'blue',
   liveHidePet: false,
   renderMode: '3d',
-  collarColor: 'none',
+  collarColor: 'blue',
   catNameTags: {},
   headphoneMode: 'off',
   tabletMode: 'auto',

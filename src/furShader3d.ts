@@ -116,47 +116,6 @@ export function resolveFurPalette3D(skin: CatSkinConfig, style: RenderStyle3D): 
   // Only untouched built-in skins use hand-tuned presets; customized built-ins (`builtin === false`)
   // fall through to the dynamic custom palette so MCP overrides take effect immediately in 3D!
   if (skin.builtin !== false) switch (skin.id) {
-    case 'black':
-      return {
-        id: 'black',
-        // Pure deep velvety obsidian black matching original KuroCat (#141314) & app icon
-        fur: '#0d0d0f',
-        light: '#0d0d0f',
-        dark: '#0d0d0f',
-        patchA: '#0d0d0f',
-        patchB: '#0d0d0f',
-        point: '#0d0d0f',
-        earOuter: null,
-        tailBase: null,
-        inner: '#1a1b22',
-        stripes: 0,
-        muzzle: 0,
-        bib: 0,
-        calico: 0,
-        tuxedo: 0,
-        points: 0,
-        // Subtle dark slate inner ear scoop in 3D mode (like kurocat-icon.png), pure black in 2D flat mode
-        innerAmt: is3D ? 0.42 : 0,
-        shade: is3D ? 1.0 : 0,
-        paw: '#0e0e11',
-        pawTuckLine: null,
-        toe: '#23252d',
-        whisker: '#d4d8e0',
-        whiskerOpacity: 0.56,
-        nose: null,
-        mouth: null,
-        eyeTop: '#d7f346',
-        eyeBottom: '#bde62c',
-        pupil: '#0c0d0f',
-        lid: '#d4f044',
-        squintLine: '#d4f044',
-        eyeCatchlight: false,
-        isDarkFur: true,
-        lightContour: null,
-        accent,
-        accentRight,
-        accentSide,
-      };
     case 'ragdoll':
       return {
         id: 'ragdoll',

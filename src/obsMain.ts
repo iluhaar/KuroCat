@@ -830,7 +830,7 @@ let currentSettings: ObsAppSettings = {
   tailKeyMode: 'smart',
   tailKeyIds: [...DEFAULT_TAIL_KEY_IDS],
   renderMode: '3d',
-  collarColor: 'none',
+  collarColor: 'blue',
   catNameTags: {},
   headphoneMode: 'off',
   tabletMode: 'auto',

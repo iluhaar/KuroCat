@@ -2033,7 +2033,7 @@ export class KuroCatEngine {
       // Naiwa is strictly 3D-only; if WebGL fallback forces the 2D engine, fall back cleanly to black cat.
       return { breed: 'black', customSkin: null, species: 'cat' };
     }
-    if ((breedId === 'black' || breedId === 'ragdoll') && (!skin || skin.builtin)) {
+    if (breedId === 'ragdoll' && (!skin || skin.builtin)) {
       return { breed: breedId, customSkin: null, species: 'cat' };
     }
     if (skin) {

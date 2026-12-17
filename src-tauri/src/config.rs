@@ -319,7 +319,7 @@ pub fn normalize_render_mode(raw: &str) -> String {
 }
 
 pub fn default_collar_color() -> String {
-    "none".to_string()
+    "blue".to_string()
 }
 
 pub fn normalize_collar_color(raw: &str) -> String {
@@ -334,7 +334,7 @@ pub fn normalize_collar_color(raw: &str) -> String {
 
 pub fn default_cat_tag_name_for_locale(cat_id: &str, _locale: &str) -> &'static str {
     match cat_id {
-        "black" => "Люцік",
+        "black" => "Люцик",
         "tuxedo" => "Мія",
         _ => "",
     }
@@ -710,8 +710,11 @@ pub struct AppSettings {
     pub live_hide_pet: bool,
     #[serde(default = "default_render_mode")]
     pub render_mode: String,
-    #[serde(default = "default_collar_color")]
+    #[serde(default)]
     pub collar_color: String,
+    // Люцик has a separate collar; all other pets keep the shared wardrobe choice.
+    #[serde(default)]
+    pub inactive_collar_color: String,
     #[serde(default)]
     pub cat_name_tags: BTreeMap<String, CatNameTagEntry>,
     #[serde(default = "default_headphone_mode")]
@@ -738,6 +741,32 @@ pub struct AppSettings {
     pub companion_bubble_style: String,
     #[serde(default = "default_companion_night_lamp")]
     pub companion_night_lamp: bool,
+}
+
+impl AppSettings {
+    fn normalize_collars(&mut self) {
+        self.collar_color = normalize_collar_color(&self.collar_color);
+        if self.inactive_collar_color.is_empty() {
+            // Older settings had one shared color, with "none" as the default.
+            self.inactive_collar_color = self.collar_color.clone();
+            if self.cat_breed == "black" {
+                if self.collar_color == "none" {
+                    self.collar_color = default_collar_color();
+                }
+            } else {
+                self.inactive_collar_color = default_collar_color();
+            }
+        } else {
+            self.inactive_collar_color = normalize_collar_color(&self.inactive_collar_color);
+        }
+    }
+
+    pub fn switch_cat(&mut self, breed: String) {
+        if (self.cat_breed == "black") != (breed == "black") {
+            std::mem::swap(&mut self.collar_color, &mut self.inactive_collar_color);
+        }
+        self.cat_breed = breed;
+    }
 }
 
 impl Default for AppSettings {
@@ -790,6 +819,7 @@ impl Default for AppSettings {
             live_hide_pet: false,
             render_mode: default_render_mode(),
             collar_color: default_collar_color(),
+            inactive_collar_color: "none".to_string(),
             cat_name_tags: BTreeMap::new(),
             headphone_mode: default_headphone_mode(),
             tablet_mode: default_tablet_mode(),
@@ -863,7 +893,7 @@ pub fn load_settings() -> AppSettings {
                 parsed.cat_breed = default_cat_breed();
             }
             parsed.live_chroma_color = normalize_live_chroma_color(&parsed.live_chroma_color);
-            parsed.collar_color = normalize_collar_color(&parsed.collar_color);
+            parsed.normalize_collars();
             parsed.cat_name_tags = normalize_cat_name_tags(parsed.cat_name_tags);
             parsed.headphone_mode = normalize_headphone_mode(&parsed.headphone_mode);
             parsed.tablet_mode = normalize_tablet_mode(&parsed.tablet_mode);
@@ -1636,10 +1666,30 @@ mod tests {
     }
 
     #[test]
+    fn lucik_collar_survives_switches_and_explicit_removal() {
+        let mut s = AppSettings::default();
+        assert_eq!(s.collar_color, "blue");
+        s.switch_cat("tuxedo".into());
+        assert_eq!(s.collar_color, "none");
+        s.collar_color = "green".into();
+        s.switch_cat("black".into());
+        assert_eq!(s.collar_color, "blue");
+        s.collar_color = "none".into();
+        s.normalize_collars();
+        s.switch_cat("tuxedo".into());
+        assert_eq!(s.collar_color, "green");
+        s.switch_cat("black".into());
+        assert_eq!(s.collar_color, "none");
+        s.inactive_collar_color.clear();
+        s.normalize_collars();
+        assert_eq!(s.collar_color, "blue");
+    }
+
+    #[test]
     fn name_tag_normalizes_and_round_trips() {
-        assert_eq!(default_collar_color(), "none");
+        assert_eq!(default_collar_color(), "blue");
         assert_eq!(default_name_tag_material(), "silver");
-        assert_eq!(default_cat_tag_name("black"), "Люцік");
+        assert_eq!(default_cat_tag_name("black"), "Люцик");
         assert_eq!(default_cat_tag_name("tuxedo"), "Мія");
         assert_eq!(default_cat_tag_name("ragdoll"), "");
         assert_eq!(normalize_name_tag_text("  小煤球  "), "小煤球");
@@ -1650,7 +1700,7 @@ mod tests {
         assert_eq!(normalize_name_tag_material("unknown"), "silver");
 
         let mut s = AppSettings::default();
-        assert_eq!(s.collar_color, "none");
+        assert_eq!(s.collar_color, "blue");
         assert!(s.cat_name_tags.is_empty());
         s.cat_name_tags.insert(
             "black".to_string(),
