@@ -55,14 +55,7 @@
         "installMode": "currentUser",
         "languages": [
           "English",
-          "SimpChinese",
-          "TradChinese",
-          "Japanese",
-          "Korean",
-          "Spanish",
-          "PortugueseBR",
-          "Russian",
-          "German"
+          "Ukrainian"
         ],
         "displayLanguageSelector": true,
         "installerIcon": "icons/icon.ico",
