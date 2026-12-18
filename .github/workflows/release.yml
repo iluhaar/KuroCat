@@ -101,7 +101,8 @@ jobs:
 
   build-macos:
     if: ${{ !(inputs.linux_only || inputs.windows_only) }}
-    runs-on: ${{ inputs.macos_runner || 'macos-latest' }}
+    # Avoid the ARM runner queue for tag builds. The app still targets both architectures.
+    runs-on: ${{ inputs.macos_runner || 'macos-26-intel' }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4

@@ -1,6 +1,6 @@
 [package]
 name = "kuro-cat-pet"
-version = "0.0.1"
+version = "0.0.2"
 description = "Cross-platform desktop cat typing & mouse companion for Windows and macOS"
 authors = ["Illia <17234051+iluhaar@users.noreply.github.com>"]
 repository = "https://github.com/iluhaar/KuroCat"

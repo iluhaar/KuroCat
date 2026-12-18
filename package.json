@@ -8,6 +8,7 @@
   "description": "Adorable transparent black cat desktop typing & mouse companion for Windows, macOS, and Linux",
   "type": "module",
   "scripts": {
+    "version": "node scripts/sync-version.mjs",
     "dev": "vite",
     "build": "tsc && vite build",
     "build:linux": "tsc && vite build --config src-kylin/vite.linux.config.ts",
