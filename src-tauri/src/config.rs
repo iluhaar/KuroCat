@@ -712,9 +712,12 @@ pub struct AppSettings {
     pub render_mode: String,
     #[serde(default)]
     pub collar_color: String,
-    // Люцик has a separate collar; all other pets keep the shared wardrobe choice.
+    // The inactive built-in collar is Люцик's when Мія or a custom pet is active.
     #[serde(default)]
     pub inactive_collar_color: String,
+    // Holds Мія's collar while a custom pet uses the shared wardrobe choice.
+    #[serde(default)]
+    pub other_collar_color: String,
     #[serde(default)]
     pub cat_name_tags: BTreeMap<String, CatNameTagEntry>,
     #[serde(default = "default_headphone_mode")]
@@ -759,11 +762,40 @@ impl AppSettings {
         } else {
             self.inactive_collar_color = normalize_collar_color(&self.inactive_collar_color);
         }
+        if self.other_collar_color.is_empty() {
+            // Migrate the former shared collar. Keep existing colors; replace
+            // the old default only once so later explicit removals persist.
+            let shared = if self.cat_breed == "black" {
+                &mut self.inactive_collar_color
+            } else {
+                &mut self.collar_color
+            };
+            self.other_collar_color = shared.clone();
+            let mia = if matches!(self.cat_breed.as_str(), "black" | "tuxedo") {
+                shared
+            } else {
+                &mut self.other_collar_color
+            };
+            if mia == "none" {
+                *mia = "pink".into();
+            }
+        } else {
+            self.other_collar_color = normalize_collar_color(&self.other_collar_color);
+        }
     }
 
     pub fn switch_cat(&mut self, breed: String) {
+        if self.cat_breed == breed {
+            return;
+        }
+        if !matches!(self.cat_breed.as_str(), "black" | "tuxedo") {
+            std::mem::swap(&mut self.collar_color, &mut self.other_collar_color);
+        }
         if (self.cat_breed == "black") != (breed == "black") {
             std::mem::swap(&mut self.collar_color, &mut self.inactive_collar_color);
+        }
+        if !matches!(breed.as_str(), "black" | "tuxedo") {
+            std::mem::swap(&mut self.collar_color, &mut self.other_collar_color);
         }
         self.cat_breed = breed;
     }
@@ -819,7 +851,8 @@ impl Default for AppSettings {
             live_hide_pet: false,
             render_mode: default_render_mode(),
             collar_color: default_collar_color(),
-            inactive_collar_color: "none".to_string(),
+            inactive_collar_color: "pink".to_string(),
+            other_collar_color: "none".to_string(),
             cat_name_tags: BTreeMap::new(),
             headphone_mode: default_headphone_mode(),
             tablet_mode: default_tablet_mode(),
@@ -1666,11 +1699,32 @@ mod tests {
     }
 
     #[test]
+    fn mia_collar_migrates_once_and_stays_separate_from_custom_pets() {
+        let mut s = AppSettings::default();
+        s.inactive_collar_color = "none".into();
+        s.other_collar_color.clear();
+        s.normalize_collars();
+        s.switch_cat("custom".into());
+        assert_eq!(s.collar_color, "none");
+        s.collar_color = "red".into();
+        s.switch_cat("tuxedo".into());
+        assert_eq!(s.collar_color, "pink");
+        s.collar_color = "none".into();
+        s.normalize_collars();
+        s.switch_cat("custom".into());
+        assert_eq!(s.collar_color, "red");
+        s.switch_cat("black".into());
+        assert_eq!(s.collar_color, "blue");
+        s.switch_cat("tuxedo".into());
+        assert_eq!(s.collar_color, "none");
+    }
+
+    #[test]
     fn lucik_collar_survives_switches_and_explicit_removal() {
         let mut s = AppSettings::default();
         assert_eq!(s.collar_color, "blue");
         s.switch_cat("tuxedo".into());
-        assert_eq!(s.collar_color, "none");
+        assert_eq!(s.collar_color, "pink");
         s.collar_color = "green".into();
         s.switch_cat("black".into());
         assert_eq!(s.collar_color, "blue");

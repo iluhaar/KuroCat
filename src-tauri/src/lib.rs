@@ -2284,6 +2284,7 @@ async fn update_settings(app: AppHandle, mut patch: AppSettings) -> Result<AppSe
                 patch.collar_color.clone_from(&s.collar_color);
             }
             patch.inactive_collar_color.clone_from(&s.inactive_collar_color);
+            patch.other_collar_color.clone_from(&s.other_collar_color);
             *s = patch.clone();
             s.clone()
         };

@@ -11945,6 +11945,23 @@ export class KuroCatEngine {
       ctx.closePath();
       ctx.fill();
       ctx.restore();
+    } else if (s.miaMarkings && s.bellyBibColor) {
+      ctx.save();
+      ctx.translate(maskShift, 0);
+      ctx.fillStyle = s.bellyBibColor;
+      ctx.beginPath();
+      ctx.moveTo(-2, -29);
+      ctx.bezierCurveTo(-10, -14, -3, 5, -24, 9);
+      ctx.quadraticCurveTo(-34, 13, -46, 7);
+      ctx.bezierCurveTo(-40, 45, 37, 48, 47, 6);
+      ctx.bezierCurveTo(32, 13, 11, 12, 8, 0);
+      ctx.quadraticCurveTo(2, -31, -2, -29);
+      ctx.fill();
+      ctx.fillStyle = s.furColor;
+      ctx.beginPath();
+      ctx.ellipse(3, 26, 11, 5.5, -0.18, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
     } else if (s.pattern === 'tuxedo' && s.bellyBibColor) {
       ctx.fillStyle = s.bellyBibColor;
       ctx.beginPath();
@@ -12836,6 +12853,17 @@ export class KuroCatEngine {
         [0.45, colorWithAlpha(s.armColor, 0.0)],
         [0.75, colorWithAlpha(s.armColor, 0.56)],
         [1.0, colorWithAlpha(s.pawColor, 0.84)],
+      ];
+    } else if (s.miaMarkings && side === 'left') {
+      armKey = `mia:arm:${s.armColor}|${s.pawColor}`;
+      armStops = [
+        [0, colorWithAlpha(s.pawColor, 0)],
+        [0.14, s.pawColor],
+        [0.37, s.pawColor],
+        [0.42, s.armColor],
+        [0.67, s.armColor],
+        [0.72, s.pawColor],
+        [1, s.pawColor],
       ];
     } else if (calicoPatchTone) {
       // Calico: upper shoulder flows seamlessly out of the side patch (orange left / charcoal right) into cute white kitten mittens!

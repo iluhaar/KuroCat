@@ -38,6 +38,7 @@ export function withArmRootPush<T extends THREE.Material>(mat: T): T {
 
 export interface FurPalette3D {
   id: string;
+  miaMarkings?: boolean;
   fur: string;
   light: string;
   dark: string;
@@ -235,45 +236,6 @@ export function resolveFurPalette3D(skin: CatSkinConfig, style: RenderStyle3D): 
         accentRight,
         accentSide,
       };
-    case 'tuxedo':
-      return {
-        id: 'tuxedo',
-        fur: '#191a1f',
-        light: '#faf9f5',
-        dark: '#191a1f',
-        patchA: '#191a1f',
-        patchB: '#191a1f',
-        point: '#191a1f',
-        earOuter: null,
-        tailBase: null,
-        inner: '#dfb1b8',
-        stripes: 0,
-        muzzle: 1,
-        bib: 1,
-        calico: 0,
-        tuxedo: 1,
-        points: 0,
-        innerAmt: 0.82,
-        shade: is3D ? 0.96 : 0,
-        paw: '#faf9f5',
-        pawTuckLine: 'rgba(92, 96, 108, 0.28)',
-        toe: '#c7c5bd',
-        whisker: '#e6e9f0',
-        whiskerOpacity: 0.64,
-        nose: '#ee9aa6',
-        mouth: '#6b6f7a',
-        eyeTop: '#6ab83d',
-        eyeBottom: '#daf66a',
-        pupil: '#0d1014',
-        lid: '#c8f052',
-        squintLine: '#c8f052',
-        eyeCatchlight: true,
-        isDarkFur: true,
-        lightContour: null,
-        accent,
-        accentRight,
-        accentSide,
-      };
     case 'siamese':
       return {
         id: 'siamese',
@@ -363,6 +325,7 @@ export function resolveFurPalette3D(skin: CatSkinConfig, style: RenderStyle3D): 
           : null;
       return {
         id: skin.id || 'custom',
+        miaMarkings: skin.id === 'tuxedo' && skin.builtin === true,
         fur: furHex,
         light: pat === 'bicolor' ? furHex : parseRgbOrHexColor(skin.bellyBibColor, '#faf8f2').hex,
         dark: parseRgbOrHexColor(skin.stripeColor || skin.furSecondaryColor || furHex, '#664422').hex,
@@ -470,6 +433,7 @@ export class FurShaderSystem {
       uBib: { value: 0 },
       uCalico: { value: 0 },
       uTuxedo: { value: 0 },
+      uMiaMarkings: { value: false },
       uPoints: { value: 0 },
       uInnerAmt: { value: 0.5 },
       uShade: { value: 1.0 },
@@ -638,6 +602,7 @@ export class FurShaderSystem {
     `;
 
     const fragmentShader = `
+      uniform bool uMiaMarkings;
       uniform vec3 uFur, uLight, uDark, uPatchA, uPatchB, uPoint, uInner, uPawColor, uEarOuter, uEarTip, uArmColor, uTailBase, uTailTip;
       uniform float uStripes, uMuzzle, uBib, uCalico, uTuxedo, uPoints, uInnerAmt, uShade, uIsDarkFur, uEarOuterAmt, uEarTipAmt, uEarInnerStyle, uArmColorAmt, uTailBaseAmt, uTailTipAmt, uTailStripes, uTailGradient;
       uniform float uPlushAmt, uPlushSilver, uPlushGhost, uPlushBelly;
@@ -732,6 +697,16 @@ export class FurShaderSystem {
                 float mFade = clamp(1.0 - smoothstep(0.66, 1.0, dMuz), 0.0, 1.0);
                 float mTabby = mFade * (0.72 + 0.28 * mFade) * smoothstep(1.18, 1.28, p.y) * smoothstep(0.05, 0.30, hp.z);
                 light = max(light, mTabby * uMuzzle);
+              } else if (uMiaMarkings) {
+                // Narrow off-centre blaze, white cheeks and a small black chin patch.
+                float bridge = abs(q.x + 0.045 * q.y);
+                float width = 0.075 + 0.21 * max(0.0, 0.48 - q.y);
+                float blaze = (1.0 - smoothstep(width, width + 0.04, bridge))
+                            * (1.0 - smoothstep(0.48, 0.66, q.y));
+                float cheek = 1.0 - smoothstep(-0.25, -0.17, q.y - 0.16 * q.x * q.x);
+                float chin = length((q - vec2(0.05, -0.39)) / vec2(0.2, 0.115));
+                light = max(blaze, cheek) * smoothstep(0.8, 1.05, chin)
+                      * smoothstep(0.04, 0.3, hp.z) * smoothstep(1.05, 1.22, p.y);
               } else if (uTuxedo > 0.5 && uPoints < 0.5) {
                 // Crisp, gently-curved inverted-V tuxedo face blaze with clean chin contour (no hanging chin bump)
                 float halfW = max(0.0, (0.30 - q.y) * 0.74);
@@ -866,6 +841,10 @@ export class FurShaderSystem {
           // Calico: asymmetrical arm patches — long rounded orange sleeve on viewer-left arm,
           // compact upper-outer black patch on viewer-right arm, keeping paws & lower right arm snow-white!
           #ifdef LEFT
+            if (uMiaMarkings) {
+              float patchDist = length(vec2((vAlong - 0.54) / 0.17, armN.x * 1.15));
+              light = smoothstep(0.84, 1.0, patchDist) * smoothstep(0.02, 0.15, vAlong);
+            }
             float lCut = 0.78 - max(0.0, armN.x) * 0.08;
             pa = 1.0 - smoothstep(lCut - 0.05, lCut, vAlong);
           #else
@@ -1386,6 +1365,7 @@ export class FurShaderSystem {
     this.uniforms.uBib.value = p.bib;
     this.uniforms.uCalico.value = p.calico;
     this.uniforms.uTuxedo.value = p.tuxedo;
+    this.uniforms.uMiaMarkings.value = !!p.miaMarkings;
     this.uniforms.uPoints.value = p.points;
     this.uniforms.uInnerAmt.value = p.innerAmt;
     this.uniforms.uShade.value = p.shade;

@@ -34,6 +34,25 @@ registerHooks({
 });
 
 const knitting = await import('../src/knittingState.ts');
+
+test('Мія uses matching 2D and 3D colors and keeps her markings local to her skin', async () => {
+  const { DEFAULT_BUILTIN_CATS, resolveCustomSkin } = await import('../src/catSkins.ts');
+  const { FurShaderSystem, resolveFurPalette3D } = await import('../src/furShader3d.ts');
+  const mia = DEFAULT_BUILTIN_CATS.find(cat => cat.id === 'tuxedo');
+  const fur = new FurShaderSystem();
+  const material = fur.createMaterial('CAT_BODY');
+  for (const skin of [mia, DEFAULT_BUILTIN_CATS[0], { ...mia, builtin: false }]) {
+    const flat = resolveCustomSkin(skin);
+    const palette = resolveFurPalette3D(skin, '3d');
+    assert.equal(palette.eyeTop, flat.eyeColorTop);
+    assert.equal(palette.eyeBottom, flat.eyeColorBottom);
+    assert.equal(palette.paw, flat.pawColor);
+    assert.equal(flat.miaMarkings, skin === mia);
+    fur.applyPalette(palette, []);
+    assert.equal(material.uniforms.uMiaMarkings.value, skin === mia);
+  }
+  material.dispose();
+});
 const wardrobeCodec = await import('../src/wardrobeCodec.ts');
 const plazaSeeds = await import('../src/plazaSeedPresets.ts');
 const wardrobeTypes = await import('../src/wardrobeTypes.ts');

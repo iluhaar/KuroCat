@@ -138,6 +138,7 @@ export interface CatSkinConfig {
 
 export interface ResolvedSkin {
   id: string;
+  miaMarkings: boolean;
   name: string;
   isDarkBase: boolean;
   furColor: string;
@@ -353,6 +354,7 @@ export function resolveCustomSkin(raw: CatSkinConfig): ResolvedSkin {
 
   return {
     id: raw.id,
+    miaMarkings: raw.id === 'tuxedo' && raw.builtin === true,
     name: raw.name || raw.id,
     isDarkBase: darkBase,
     furColor: fur,
@@ -475,32 +477,33 @@ export const DEFAULT_BUILTIN_CATS: CatSkinConfig[] = [
     name: 'Мія',
     emoji: '🐄',
     builtin: true,
-    furColor: '#1d1f24',
-    furSecondaryColor: '#15171b',
+    furColor: '#171719',
+    furSecondaryColor: '#101012',
     outlineColor: '#141519',
     legLineColor: 'rgba(120, 126, 138, 0.58)',
     pattern: 'tuxedo',
-    bellyBibColor: '#faf9f5',
-    earOuterColor: '#1d1f24',
-    earInnerColor: '#dfb6bc',
-    tailColor: '#1d1f24',
-    tailTipColor: '#faf9f5',
+    bellyBibColor: '#fcf9ef',
+    earOuterColor: '#171719',
+    earInnerColor: '#493937',
+    tailColor: '#171719',
+    tailTipColor: '#fcf9ef',
     tailFluffy: false,
     tailStripes: false,
-    eyeColorTop: '#6db840',
-    eyeColorBottom: '#d8f568',
+    eyeColorTop: '#824610',
+    eyeColorBottom: '#edac38',
+    pupilShape: 'round',
+    pupilScale: 1.08,
     pupilColor: '#0e1012',
     eyeCatchlight: true,
-    squintColor: '#c8f052',
-    noseColor: '#ee9aa6',
+    squintColor: '#dc982e',
+    noseColor: '#e49b94',
     mouthColor: 'rgba(56, 60, 68, 0.78)',
-    blushColor: '#f492a6',
-    whiskerColor: 'rgba(214, 218, 224, 0.62)',
-    armColor: '#1d1f24',
-    pawColor: '#faf9f5',
+    whiskerColor: 'rgba(255, 253, 245, 0.86)',
+    armColor: '#171719',
+    pawColor: '#fcf9ef',
     pawOutlineColor: '#2c2f38',
     armCreaseColor: 'rgba(216, 218, 222, 0.56)',
-    accentColor: '#7ee8a6',
-    accentSideColor: '#3aa666',
+    accentColor: '#ecabb6',
+    accentSideColor: '#ac596b',
   },
 ];
