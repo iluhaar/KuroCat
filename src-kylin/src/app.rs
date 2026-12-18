@@ -3679,7 +3679,10 @@ pub fn dispatch_ipc_command(app: &AppHandle, label: &str, cmd: &str, args: Value
             IpcReply::Json(serde_json::to_string(&cats).unwrap_or_else(|_| "[]".into()))
         }
         "get_app_version" => json_ok(json!(updater::CURRENT_VERSION)),
-        "get_resolved_locale" => json_ok(json!(crate::i18n::detect_system_locale())),
+        "get_resolved_locale" => {
+            let settings = state.settings.lock().unwrap();
+            json_ok(json!(crate::i18n::effective_locale(&settings.language)))
+        }
         "get_admin_status" => IpcReply::Json(
             serde_json::to_string(&AdminStatus {
                 supported: false,
