@@ -306,8 +306,8 @@ Section: utility
 Priority: optional
 Architecture: loongarch64
 Installed-Size: ${installed_kb}
-Maintainer: Kevin Hao <kurocat@kurocat.org>
-Homepage: https://kurocat.org
+Maintainer: Illia <17234051+iluhaar@users.noreply.github.com>
+Homepage: https://github.com/iluhaar/KuroCat
 Depends: libwebkit2gtk-4.0-37, libgtk-3-0
 Recommends: libappindicator3-1 | libayatana-appindicator3-1, libxtst6
 Description: KuroCat desktop cat typing & mouse companion (UOS 20 / KylinOS V10 LoongArch64)
@@ -361,8 +361,8 @@ EOF
   cat > "$dst/README-统信UOS20-龙芯使用说明.txt" <<EOF
 KuroCat ${TAG} — 统信 UOS 20 / 银河麒麟 V10 / Loongnix 20（龙芯 3A5000/3A6000 旧世界 ABI 1.0 版）
 
-官网：https://kurocat.org
-开源仓库：https://github.com/qianyiai/KuroCat
+下载：https://github.com/iluhaar/KuroCat/releases/latest
+开源仓库：https://github.com/iluhaar/KuroCat
 
 一、如何运行（任选一种）
 1. 安装包方式（推荐）：

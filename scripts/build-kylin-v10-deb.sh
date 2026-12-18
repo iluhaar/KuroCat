@@ -115,8 +115,8 @@ Section: utility
 Priority: optional
 Architecture: ${DEB_ARCH}
 Installed-Size: ${INSTALLED_KB}
-Maintainer: Kevin Hao <kurocat@kurocat.org>
-Homepage: https://kurocat.org
+Maintainer: Illia <17234051+iluhaar@users.noreply.github.com>
+Homepage: https://github.com/iluhaar/KuroCat
 Depends: libwebkit2gtk-4.0-37, libgtk-3-0
 Recommends: libappindicator3-1 | libayatana-appindicator3-1, libxtst6
 Description: KuroCat desktop cat typing & mouse companion (UOS 20 / KylinOS V10 SP1 / glibc 2.28+)
@@ -164,8 +164,8 @@ chmod 0755 "$DST_DIR/run.sh"
 cat > "$DST_DIR/README.txt" <<EOF
 KuroCat ${TAG} — 统信 UOS 20 / 银河麒麟 V10 SP1 通用兼容版（${DEB_ARCH} · glibc 2.28+）
 
-官网：https://kurocat.org
-开源仓库：https://github.com/qianyiai/KuroCat
+下载：https://github.com/iluhaar/KuroCat/releases/latest
+开源仓库：https://github.com/iluhaar/KuroCat
 
 一、适用系统
 - 统信 UOS 20 专业版 / 家庭版（含 1070 / 麒麟 9000C ARM64 与 x86_64，glibc 2.28）

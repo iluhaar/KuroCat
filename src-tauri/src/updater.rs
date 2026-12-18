@@ -8,11 +8,11 @@ use tauri::{AppHandle, Emitter};
 const APP_UPDATES_ENABLED: bool = false;
 const OFFICIAL_API_LATEST: &str = "https://kurocat.org/releases/latest.json";
 const CNB_API_LATEST: &str = "https://cnb.cool/kurocat/KuroCat/-/git/raw/main/latest.json";
-const REPO_API_LATEST: &str = "https://api.github.com/repos/qianyiai/KuroCat/releases/latest";
-const REPO_RELEASES_PAGE: &str = "https://github.com/qianyiai/KuroCat/releases/latest";
+const REPO_API_LATEST: &str = "https://api.github.com/repos/iluhaar/KuroCat/releases/latest";
+const REPO_RELEASES_PAGE: &str = "https://github.com/iluhaar/KuroCat/releases/latest";
 const OFFICIAL_RELEASES_BASE: &str = "https://kurocat.org/releases";
 const CNB_RELEASES_BASE: &str = "https://cnb.cool/kurocat/KuroCat/-/releases/download";
-const GH_RELEASES_BASE: &str = "https://github.com/qianyiai/KuroCat/releases/download";
+const GH_RELEASES_BASE: &str = "https://github.com/iluhaar/KuroCat/releases/download";
 const FIRST_RUN_MARKER_FILE: &str = ".first-run-pending";
 
 const DOWNLOAD_MIN_SPEED_BYTES_PER_SEC: u64 = 30 * 1024;
@@ -707,7 +707,7 @@ fn resolve_changelog_url(rel: &GhRelease, latest_clean: &str) -> String {
     if clean.is_empty() {
         REPO_RELEASES_PAGE.to_string()
     } else {
-        format!("https://github.com/qianyiai/KuroCat/releases/tag/v{}", clean)
+        format!("https://github.com/iluhaar/KuroCat/releases/tag/v{}", clean)
     }
 }
 
@@ -2640,11 +2640,11 @@ mod tests {
     #[test]
     fn http_url_parser_handles_github_endpoints() {
         let (https, host, port, path) =
-            parse_http_url("https://api.github.com/repos/qianyiai/KuroCat/releases/latest").unwrap();
+            parse_http_url("https://api.github.com/repos/iluhaar/KuroCat/releases/latest").unwrap();
         assert!(https);
         assert_eq!(host, "api.github.com");
         assert_eq!(port, 443);
-        assert_eq!(path, "/repos/qianyiai/KuroCat/releases/latest");
+        assert_eq!(path, "/repos/iluhaar/KuroCat/releases/latest");
 
         let (https2, host2, port2, path2) =
             parse_http_url("http://127.0.0.1:8080/dl?v=1").unwrap();
@@ -2711,8 +2711,8 @@ mod tests {
   - 修复此前导入皮肤广场 `KC2D-*` / `KC3D-*` 开放角色时退回默认小黑猫的问题。
 - **📂 右键菜单「本地导入」折叠与独立滚动**
   - 右键菜单的「本地导入」皮肤列表支持点击标题一键折叠/展开。
-- **🎀 衣橱饰品按皮肤独立联动 & 级联清理（社区 PR [#242](https://github.com/qianyiai/KuroCat/pull/242)）**
-  - 感谢社区贡献者 [@XunYeVicky](https://github.com/XunYeVicky) 贡献 PR [#242](https://github.com/qianyiai/KuroCat/pull/242)。
+- **🎀 衣橱饰品按皮肤独立联动 & 级联清理（社区 PR [#242](https://github.com/iluhaar/KuroCat/pull/242)）**
+  - 感谢社区贡献者 [@XunYeVicky](https://github.com/XunYeVicky) 贡献 PR [#242](https://github.com/iluhaar/KuroCat/pull/242)。
 - **🛠️ 全平台同步修复（7 大端 14 包齐发）**
   - __Windows 7 SP1__ 与 `银河麒麟 V10` 同步升级。
 - **🧪 第五条更新不应出现在前四条摘要中**
@@ -2758,7 +2758,7 @@ mod tests {
         assert_eq!(info.release_url, "https://kurocat.org/");
         assert_eq!(
             info.changelog_url,
-            "https://github.com/qianyiai/KuroCat/releases/tag/v5.2.1"
+            "https://github.com/iluhaar/KuroCat/releases/tag/v5.2.1"
         );
         assert_eq!(
             info.release_notes,
@@ -2773,7 +2773,7 @@ mod tests {
         let serialized = serde_json::to_value(&info).expect("serialize UpdateInfo");
         assert_eq!(
             serialized["changelogUrl"],
-            "https://github.com/qianyiai/KuroCat/releases/tag/v5.2.1"
+            "https://github.com/iluhaar/KuroCat/releases/tag/v5.2.1"
         );
         assert_eq!(serialized["releaseNotes"].as_array().map(|a| a.len()), Some(4));
     }
@@ -2814,7 +2814,7 @@ mod tests {
         let long_bullet = format!("- **{}**", "更".repeat(90));
         let rel = GhRelease {
             tag_name: "v5.3.0".to_string(),
-            html_url: Some("https://github.com/qianyiai/KuroCat/releases/tag/v5.3.0".to_string()),
+            html_url: Some("https://github.com/iluhaar/KuroCat/releases/tag/v5.3.0".to_string()),
             changelog_url: Some("http://insecure.example.com/notes".to_string()),
             body: Some(long_bullet),
             highlights: Vec::new(),
@@ -2823,7 +2823,7 @@ mod tests {
         let info = build_update_info_from_release(&rel, "5.2.1", "macos-app");
         assert_eq!(
             info.changelog_url,
-            "https://github.com/qianyiai/KuroCat/releases/tag/v5.3.0"
+            "https://github.com/iluhaar/KuroCat/releases/tag/v5.3.0"
         );
         assert_eq!(info.release_notes.len(), 1);
         assert_eq!(info.release_notes[0].chars().count(), MAX_RELEASE_NOTE_CHARS);
@@ -2882,7 +2882,7 @@ mod tests {
                 "https://kurocat.org/releases/v5.2.3/KuroCat-5.2.3-x64-setup.exe",
                 "https://dl.example.cn/releases/v5.2.3/KuroCat-5.2.3-x64-setup.exe",
                 "https://cnb.cool/kurocat/KuroCat/-/releases/download/v5.2.3/KuroCat-5.2.3-x64-setup.exe",
-                "https://github.com/qianyiai/KuroCat/releases/download/v5.2.3/KuroCat-5.2.3-x64-setup.exe",
+                "https://github.com/iluhaar/KuroCat/releases/download/v5.2.3/KuroCat-5.2.3-x64-setup.exe",
             ]
         );
         assert_eq!(info.download_url.as_deref(), Some(info.download_urls[0].as_str()));
@@ -2899,7 +2899,7 @@ mod tests {
                     "browser_download_url": "https://cnb.cool/kurocat/KuroCat/-/releases/download/v5.2.3/KuroCat-5.2.3-x64-setup.exe",
                     "mirror_urls": [
                         "https://kurocat.org/releases/v5.2.3/KuroCat-5.2.3-x64-setup.exe",
-                        "https://github.com/qianyiai/KuroCat/releases/download/v5.2.3/KuroCat-5.2.3-x64-setup.exe"
+                        "https://github.com/iluhaar/KuroCat/releases/download/v5.2.3/KuroCat-5.2.3-x64-setup.exe"
                     ]
                 }
             ]
@@ -2911,7 +2911,7 @@ mod tests {
             vec![
                 "https://cnb.cool/kurocat/KuroCat/-/releases/download/v5.2.3/KuroCat-5.2.3-x64-setup.exe",
                 "https://kurocat.org/releases/v5.2.3/KuroCat-5.2.3-x64-setup.exe",
-                "https://github.com/qianyiai/KuroCat/releases/download/v5.2.3/KuroCat-5.2.3-x64-setup.exe",
+                "https://github.com/iluhaar/KuroCat/releases/download/v5.2.3/KuroCat-5.2.3-x64-setup.exe",
             ]
         );
     }
@@ -2933,7 +2933,7 @@ mod tests {
             info.download_urls,
             vec![
                 "https://kurocat.org/releases/v5.2.3/KuroCat-v5.2.3-win7-x64-portable.zip",
-                "https://github.com/qianyiai/KuroCat/releases/download/v5.2.3/KuroCat-v5.2.3-win7-x64-portable.zip",
+                "https://github.com/iluhaar/KuroCat/releases/download/v5.2.3/KuroCat-v5.2.3-win7-x64-portable.zip",
             ]
         );
     }
@@ -2961,7 +2961,7 @@ mod tests {
             vec![
                 "https://kurocat.org/releases/v5.2.3/KuroCat-5.2.3-x64-setup.exe",
                 "https://cnb.cool/kurocat/KuroCat/-/releases/download/v5.2.3/KuroCat-5.2.3-x64-setup.exe",
-                "https://github.com/qianyiai/KuroCat/releases/download/v5.2.3/KuroCat-5.2.3-x64-setup.exe",
+                "https://github.com/iluhaar/KuroCat/releases/download/v5.2.3/KuroCat-5.2.3-x64-setup.exe",
             ]
         );
         assert_eq!(describe_mirror_label(&urls[0]), "官方主线路");

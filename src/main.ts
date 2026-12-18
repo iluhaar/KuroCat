@@ -7237,7 +7237,7 @@ function openUpdateChangelogUrl(): void {
   const url =
     latestUpdateInfo?.changelogUrl ||
     latestUpdateInfo?.releaseUrl ||
-    'https://github.com/qianyiai/KuroCat/releases/latest';
+    'https://github.com/iluhaar/KuroCat/releases/latest';
   if (isTauriRuntime) {
     void invoke('open_release_page', { url });
   } else {

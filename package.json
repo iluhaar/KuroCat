@@ -2,6 +2,9 @@
   "name": "kuro-cat-pet",
   "version": "0.0.1",
   "private": true,
+  "author": "Illia <17234051+iluhaar@users.noreply.github.com>",
+  "repository": "github:iluhaar/KuroCat",
+  "homepage": "https://github.com/iluhaar/KuroCat",
   "description": "Adorable transparent black cat desktop typing & mouse companion for Windows, macOS, and Linux",
   "type": "module",
   "scripts": {

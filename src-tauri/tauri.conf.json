@@ -35,7 +35,8 @@
   "bundle": {
     "active": true,
     "targets": "all",
-    "publisher": "KuroCat",
+    "publisher": "Illia (iluhaar)",
+    "homepage": "https://github.com/iluhaar/KuroCat",
     "copyright": "Copyright (c) 2026 Kevin Hao (KuroCat Contributors). MIT License.",
     "shortDescription": "Minimalist desktop cat typing & mouse companion",
     "icon": [

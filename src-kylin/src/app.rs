@@ -82,7 +82,7 @@ fn is_allowed_release_url(url: &str) -> bool {
     if u.chars().any(|c| c.is_control() || c.is_whitespace()) {
         return false;
     }
-    u.starts_with("https://github.com/qianyiai/KuroCat/")
+    u.starts_with("https://github.com/iluhaar/KuroCat/")
         || u.starts_with("https://kurocat.org/")
         || u.starts_with("https://cnb.cool/kurocat/KuroCat/")
 }
@@ -90,7 +90,7 @@ fn is_allowed_release_url(url: &str) -> bool {
 fn resolve_safe_release_url(url: Option<&str>) -> &str {
     match url.map(str::trim) {
         Some(u) if is_allowed_release_url(u) => u,
-        _ => "https://github.com/qianyiai/KuroCat/releases/latest",
+        _ => "https://github.com/iluhaar/KuroCat/releases/latest",
     }
 }
 
@@ -5614,8 +5614,8 @@ mod tests {
             "https://kurocat.org/zh/changelog"
         );
         assert_eq!(
-            resolve_safe_release_url(Some("https://github.com/qianyiai/KuroCat/releases/tag/v5.2.2")),
-            "https://github.com/qianyiai/KuroCat/releases/tag/v5.2.2"
+            resolve_safe_release_url(Some("https://github.com/iluhaar/KuroCat/releases/tag/v5.2.2")),
+            "https://github.com/iluhaar/KuroCat/releases/tag/v5.2.2"
         );
         assert_eq!(
             resolve_safe_release_url(Some("https://cnb.cool/kurocat/KuroCat/-/releases")),
@@ -5623,15 +5623,15 @@ mod tests {
         );
         assert_eq!(
             resolve_safe_release_url(Some("https://kurocat.net/evil")),
-            "https://github.com/qianyiai/KuroCat/releases/latest"
+            "https://github.com/iluhaar/KuroCat/releases/latest"
         );
         assert_eq!(
             resolve_safe_release_url(None),
-            "https://github.com/qianyiai/KuroCat/releases/latest"
+            "https://github.com/iluhaar/KuroCat/releases/latest"
         );
         assert_eq!(
             resolve_safe_release_url(Some("")),
-            "https://github.com/qianyiai/KuroCat/releases/latest"
+            "https://github.com/iluhaar/KuroCat/releases/latest"
         );
     }
 }
