@@ -263,7 +263,7 @@ function pickLocalizedText(map: Record<string, string> | undefined, fallback: st
   for (const [k, v] of Object.entries(map)) {
     if (k.toLowerCase().startsWith(short.toLowerCase()) && v) return v;
   }
-  return fallback || Object.values(map)[0] || '';
+  return map['en-US'] || fallback || Object.values(map)[0] || '';
 }
 
 function setStatus(msg: string, kind: 'info' | 'ok' | 'err' = 'info', autoClearMs = 0): void {
@@ -436,7 +436,6 @@ function renderSkillsList(force = false): void {
     let dockPosRow: HTMLDivElement | null = null;
     if (supportsSkillDock(skill)) {
       const pinned = isSkillPinnedToDock(skill.id);
-      const zh = getActiveLocale().toLowerCase().startsWith('zh');
       dockRow = document.createElement('div');
       dockRow.className = 'setting-row inline-skill-drawer-row inline-skill-dock-row';
 
@@ -444,10 +443,10 @@ function renderSkillsList(force = false): void {
       dockMeta.className = 'inline-skill-drawer-meta';
       const dockLabel = document.createElement('span');
       dockLabel.className = 'setting-label';
-      dockLabel.textContent = zh ? '贴猫铭牌常驻' : 'Pin Skill Dock';
+      dockLabel.textContent = t('skills.pin');
       const dockHint = document.createElement('span');
       dockHint.className = 'inline-skill-code-tag';
-      dockHint.textContent = zh ? '可直接按住拖动改位置，自动防遮挡' : 'Drag dock directly · auto-avoids bubbles';
+      dockHint.textContent = t('skills.drag');
       dockMeta.append(dockLabel, dockHint);
 
       const dockToggleBtn = document.createElement('button');
@@ -455,7 +454,7 @@ function renderSkillsList(force = false): void {
       dockToggleBtn.className = 'inline-switch-btn inline-skill-toggle' + (pinned ? ' is-on' : '');
       dockToggleBtn.setAttribute('role', 'switch');
       dockToggleBtn.setAttribute('aria-checked', pinned ? 'true' : 'false');
-      dockToggleBtn.title = zh ? '常驻实时状态铭牌（支持拖动改位置）' : 'Show live Skill Dock (draggable)';
+      dockToggleBtn.title = t('skills.pin_title');
       dockToggleBtn.innerHTML =
         '<span class="toggle-track" aria-hidden="true"><span class="toggle-thumb"></span></span>';
       dockToggleBtn.addEventListener('click', (ev) => {
@@ -478,13 +477,7 @@ function renderSkillsList(force = false): void {
 
         const posLabel = document.createElement('span');
         posLabel.className = 'setting-label';
-        posLabel.textContent = zh
-          ? curPlace.mode === 'custom'
-            ? '铭牌位置（自定义）'
-            : '铭牌默认位置'
-          : curPlace.mode === 'custom'
-            ? 'Dock Pos (Custom)'
-            : 'Dock Position';
+        posLabel.textContent = t(curPlace.mode === 'custom' ? 'skills.custom_position' : 'skills.position');
 
         const pills = document.createElement('div');
         pills.className = 'kb-pills';
@@ -501,7 +494,7 @@ function renderSkillsList(force = false): void {
         const btnBottom = document.createElement('button');
         btnBottom.type = 'button';
         btnBottom.className = 'kb-pill' + (curPlace.mode === 'bottom' ? ' active' : '');
-        btnBottom.textContent = zh ? '下方' : 'Bottom';
+        btnBottom.textContent = t('skills.bottom');
         btnBottom.addEventListener('click', (ev) => {
           ev.stopPropagation();
           applyPos({ mode: 'bottom', rx: 0.5, ry: 0.94 });
@@ -510,7 +503,7 @@ function renderSkillsList(force = false): void {
         const btnTop = document.createElement('button');
         btnTop.type = 'button';
         btnTop.className = 'kb-pill' + (curPlace.mode === 'top' ? ' active' : '');
-        btnTop.textContent = zh ? '上方' : 'Top';
+        btnTop.textContent = t('skills.top');
         btnTop.addEventListener('click', (ev) => {
           ev.stopPropagation();
           applyPos({ mode: 'top', rx: 0.5, ry: 0.12 });
@@ -541,7 +534,7 @@ function renderSkillsList(force = false): void {
     delBtn.type = 'button';
     delBtn.className = 'inline-skill-drawer-del-btn' + (isConfirming ? ' is-confirm' : '');
     delBtn.title = t('menu.skill_uninstall_title');
-    const confirmLabel = getActiveLocale().toLowerCase().startsWith('zh') ? '确认删除?' : 'Confirm?';
+    const confirmLabel = t('skills.confirm');
     delBtn.innerHTML = isConfirming
       ? `<span>${confirmLabel}</span>`
       : `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg><span>${t('menu.skill_uninstall_title')}</span>`;
@@ -668,13 +661,9 @@ function renderSkillsList(force = false): void {
       titleEl.className = 'interact-tile-title';
       titleEl.textContent =
         isCatCafe && cafeActiveNow
-          ? getActiveLocale().toLowerCase().startsWith('zh')
-            ? '退出咖啡厅'
-            : 'Exit Café'
+          ? t('skills.cafe_exit')
           : isCatPiano && pianoActiveNow
-            ? getActiveLocale().toLowerCase().startsWith('zh')
-              ? '退出钢琴厅'
-              : 'Exit Piano'
+            ? t('menu.piano_exit')
             : pickLocalizedText(skill.name, skill.code);
 
       const subEl = document.createElement('span');
@@ -682,17 +671,16 @@ function renderSkillsList(force = false): void {
       const hasActivityPerm = skill.permissions.includes('activity.daily_stats');
       if (isCatCafe) {
         const cups = host?.getCafeTodayCups?.() ?? 0;
-        const isZh = getActiveLocale().toLowerCase().startsWith('zh');
         if (nonCatBlocked) {
-          subEl.textContent = isZh ? '暂不支持当前角色' : 'Character unsupported';
+          subEl.textContent = t('skills.unsupported');
         } else if (!skill.enabled) {
           subEl.textContent = t('menu.skill_sub_paused');
         } else if (cafeActiveNow) {
-          subEl.textContent = isZh ? `营业中 · 今日 ${cups} 杯` : `Brewing · ${cups} cups`;
+          subEl.textContent = t('skills.brewing', { cups });
         } else if (cups > 0) {
-          subEl.textContent = isZh ? `今日 ${cups} 杯 · 进吧台` : `${cups} cups · Open`;
+          subEl.textContent = t('skills.open_cafe', { cups });
         } else {
-          subEl.textContent = isZh ? '3D 手冲拉花吧台' : '3D Barista Counter';
+          subEl.textContent = t('skills.counter');
         }
       } else if (isCatPiano) {
         const loc = getActiveLocale();

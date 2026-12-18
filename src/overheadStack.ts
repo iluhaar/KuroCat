@@ -1,5 +1,5 @@
 import { invoke } from '@tauri-apps/api/core';
-import { getActiveLocale } from './i18n';
+import { t } from './i18n';
 
 export type SkillBubbleAccent = 'violet' | 'sky' | 'amber' | 'lime' | 'rose';
 
@@ -69,9 +69,6 @@ export function normalizeSkillBubbleAccent(raw: unknown): SkillBubbleAccent {
   return 'violet';
 }
 
-function isZhLocale(): boolean {
-  return getActiveLocale().toLowerCase().startsWith('zh');
-}
 
 function clampText(raw: unknown, maxLen: number): string {
   if (typeof raw !== 'string') return '';
@@ -324,7 +321,6 @@ export class OverheadSkillBubbleController {
     const frag = document.createDocumentFragment();
     const visibleItems = this.items.slice(0, MAX_VISIBLE_SKILL_BUBBLES);
     const hiddenCount = Math.max(0, this.items.length - visibleItems.length);
-    const zh = isZhLocale();
 
     for (const item of visibleItems) {
       const el = document.createElement('div');
@@ -368,7 +364,7 @@ export class OverheadSkillBubbleController {
       const closeBtn = document.createElement('button');
       closeBtn.type = 'button';
       closeBtn.className = 'skill-bubble-close';
-      closeBtn.title = zh ? '关闭提示' : 'Dismiss';
+      closeBtn.title = t('knitting.close_title');
       closeBtn.setAttribute('aria-label', closeBtn.title);
       closeBtn.textContent = '×';
       closeBtn.addEventListener('click', (ev) => {
@@ -414,9 +410,7 @@ export class OverheadSkillBubbleController {
       const qBtn = document.createElement('button');
       qBtn.type = 'button';
       qBtn.className = 'skill-queue-pill';
-      qBtn.textContent = zh
-        ? `+${hiddenCount} 条排队提醒（点击轮换）`
-        : `+${hiddenCount} queued (click to cycle)`;
+      qBtn.textContent = t('skills.queue', { count: hiddenCount });
       qBtn.addEventListener('click', (ev) => {
         ev.stopPropagation();
         this.lastDomClickAt = performance.now();

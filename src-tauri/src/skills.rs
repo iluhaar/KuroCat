@@ -443,6 +443,7 @@ fn build_builtin_cat_piano_meta() -> InstalledSkillMeta {
     name.insert("zh-CN".to_string(), "猫猫钢琴厅".to_string());
     name.insert("zh-TW".to_string(), "貓貓鋼琴廳".to_string());
     name.insert("en-US".to_string(), "Cat Concert Piano".to_string());
+    name.insert("uk-UA".to_string(), "Котяче піаніно".to_string());
     name.insert("ja-JP".to_string(), "ねこコンサートピアノ".to_string());
     name.insert("ko-KR".to_string(), "고양이 콘서트 피아노".to_string());
     name.insert("es-ES".to_string(), "Piano de Concierto".to_string());
@@ -463,6 +464,10 @@ fn build_builtin_cat_piano_meta() -> InstalledSkillMeta {
     tagline.insert(
         "en-US".to_string(),
         "3D desktop concert grand: type-to-play, auto duet, 2K/4K/6K rhythm game, 70+ pieces & MIDI import".to_string(),
+    );
+    tagline.insert(
+        "uk-UA".to_string(),
+        "Концертний 3D-рояль: гра під час друку, дует, ритмічна гра на 2, 4 або 6 клавіш та імпорт MIDI".to_string(),
     );
     tagline.insert(
         "ja-JP".to_string(),

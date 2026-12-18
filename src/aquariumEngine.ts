@@ -1,3 +1,4 @@
+import { t } from './i18n';
 import {
   AQUARIUM_SPECIES,
   AQUARIUM_SPECIES_MAP,
@@ -1049,7 +1050,6 @@ export class IllustratedAquariumEngine {
    * (zero probability numbers!), automatically nudging colliding labels vertically/horizontally.
    */
   private drawAllFishNameplates(ctx: CanvasRenderingContext2D, w: number, h: number): void {
-    const isEn = !this.getLocale().toLowerCase().startsWith('zh');
     ctx.save();
     ctx.font = '600 10.5px "PingFang SC", "Microsoft YaHei UI", system-ui, sans-serif';
     ctx.textBaseline = 'middle';
@@ -1073,7 +1073,7 @@ export class IllustratedAquariumEngine {
       const aspect = img && img.naturalWidth > 0 ? img.naturalHeight / img.naturalWidth : 0.58;
       const rh = rw * aspect;
 
-      const labelText = isEn ? spec.shortEn : spec.shortZh;
+      const labelText = t(`fishing.catch_${spec.id}_short`);
       const tw = ctx.measureText(labelText).width;
       const pw = Math.ceil(tw + 20);
       const desiredX = Math.max(6, Math.min(w - pw - 6, sw.x - pw * 0.5));
@@ -1134,8 +1134,7 @@ export class IllustratedAquariumEngine {
   }
 
   private drawEmptyHint(ctx: CanvasRenderingContext2D, w: number, h: number): void {
-    const isEn = !this.getLocale().toLowerCase().startsWith('zh');
-    const text = isEn ? 'Fish you catch will swim here 🎣' : '钓到的鱼儿会自动游进这里 🎣';
+    const text = t('aquarium.empty');
     ctx.save();
     ctx.font = '500 12px "PingFang SC", "Microsoft YaHei UI", system-ui, sans-serif';
     ctx.textAlign = 'center';

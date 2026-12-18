@@ -1641,8 +1641,8 @@ fn schedule_side_menu_idle_destroy(app: AppHandle) {
 }
 
 #[tauri::command]
-fn get_resolved_locale() -> String {
-    i18n::detect_system_locale().to_string()
+fn get_resolved_locale(state: State<'_, AppState>) -> String {
+    i18n::effective_locale(&state.settings.lock().unwrap().language).to_string()
 }
 
 const PERIODIC_WEBVIEW_TRIM_STARTUP_SETTLE_SECS: u64 = 12;
@@ -8945,6 +8945,18 @@ fn win_admin_restart_alert_text(lang: &str, kind: &str, detail: Option<&str>) ->
         ("ko-KR", "startup_error") => (
             "KuroCat 시작 실패".to_string(),
             format!("창 또는 WebView2 초기화 중 오류가 발생했습니다.{}", suffix),
+        ),
+        ("uk-UA", "handoff_timeout") => (
+            "Не вдалося перезапустити KuroCat від імені адміністратора".to_string(),
+            format!("Нова копія KuroCat не запустилася вчасно, тому поточна продовжує працювати.\nПовністю закрийте KuroCat і виберіть «Запустити від імені адміністратора».{}", suffix),
+        ),
+        ("uk-UA", "lock_busy") => (
+            "Час очікування перезапуску KuroCat минув".to_string(),
+            format!("Попередня копія KuroCat ще працює. Повністю закрийте KuroCat і запустіть програму знову.{}", suffix),
+        ),
+        ("uk-UA", "startup_error") => (
+            "Не вдалося запустити KuroCat".to_string(),
+            format!("Не вдалося ініціалізувати вікно KuroCat або середовище WebView2.{}", suffix),
         ),
         ("en-US", "handoff_timeout") => (
             "KuroCat Admin Restart Failed".to_string(),

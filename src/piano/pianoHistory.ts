@@ -262,6 +262,6 @@ export function historyRecordToSnapshot(r: PianoHistoryRecord): PianoRhythmSnaps
   };
 }
 
-export function formatHistoryTime(ms: number, _localeOrZh: string | boolean): string {
-  return formatPianoHistoryTime(ms, 'en-US');
+export function formatHistoryTime(ms: number, localeOrZh: string | boolean): string {
+  return formatPianoHistoryTime(ms, typeof localeOrZh === 'string' ? localeOrZh : undefined);
 }

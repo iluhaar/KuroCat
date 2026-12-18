@@ -2614,11 +2614,6 @@ let pendingCatchHovered = false;
 let pendingCatchLastTickMs = 0;
 let pendingCatchRafId: number | null = null;
 
-function isEnglishLocale(): boolean {
-  const loc = getActiveLocale();
-  return !loc.toLowerCase().startsWith('zh');
-}
-
 function getAquariumPillSnapshot() {
   const dupCount = aquariumState.tankFish.reduce((sum, f) => sum + Math.max(0, f.extraCount || 0), 0);
   return {
@@ -2793,10 +2788,9 @@ function handleLiveFishCaught(ev: LiveFishingCatchEvent): void {
 
   const spec = AQUARIUM_SPECIES_MAP[ev.speciesId];
   const yieldInfo = calcAquariumTreatYield(ev.speciesId, ev.quality);
-  const en = isEnglishLocale();
+  const fishName = getActiveLocale() === 'en-US' ? spec.nameEn : t(`fishing.catch_${spec.id}_name`);
   const flavorIcon =
     yieldInfo.flavor === 'salmon' ? '🍣' : yieldInfo.flavor === 'lobster' ? '🦞' : '🍗';
-  const qualityNames = en ? ['Normal', 'Silver', 'Gold', 'Prismatic'] : ['普通', '银星', '金星', '幻彩'];
 
   pendingCatchEvent = ev;
   pendingCatchRemainingMs = CATCH_DECISION_MS;
@@ -2804,39 +2798,31 @@ function handleLiveFishCaught(ev: LiveFishingCatchEvent): void {
 
   if (fcfImgEl) {
     fcfImgEl.src = spec.spriteUrl;
-    fcfImgEl.alt = en ? spec.nameEn : spec.nameZh;
+    fcfImgEl.alt = fishName;
   }
   if (fcfNameEl) {
-    fcfNameEl.textContent = en ? spec.nameEn : spec.nameZh;
+    fcfNameEl.textContent = fishName;
   }
   if (fcfBadgeEl) {
     if (ev.isNew) {
-      fcfBadgeEl.textContent = 'NEW';
+      fcfBadgeEl.textContent = t('aquarium.new');
       fcfBadgeEl.classList.remove('hidden');
     } else if (alreadyInTank) {
-      fcfBadgeEl.textContent = en ? 'DUP +1' : '重复 +1';
+      fcfBadgeEl.textContent = t('aquarium.dup');
       fcfBadgeEl.classList.remove('hidden');
     } else {
       fcfBadgeEl.classList.add('hidden');
     }
   }
   if (fcfMetaEl) {
-    const rName = en ? spec.rarityLabelEn : spec.rarityLabelZh;
-    fcfMetaEl.textContent = `${rName} · ${qualityNames[ev.quality]} · ${ev.cm}cm`;
+    const rName = t(`aquarium.rarity.${spec.rarityLabelEn}`);
+    fcfMetaEl.textContent = `${rName} · ${t(`aquarium.quality.${ev.quality}`)} · ${ev.cm} ${t('aquarium.cm')}`;
   }
   if (fcfBtnTankEl) {
-    fcfBtnTankEl.textContent = en
-      ? alreadyInTank
-        ? '🐠 +1 Tank'
-        : '🐠 Into Tank'
-      : alreadyInTank
-        ? '🐠 重复进缸'
-        : '🐠 噗通进缸';
+    fcfBtnTankEl.textContent = t(alreadyInTank ? 'aquarium.add_more' : 'aquarium.add');
   }
   if (fcfBtnTreatEl) {
-    fcfBtnTreatEl.textContent = en
-      ? `🍖 ${flavorIcon}×${yieldInfo.count}`
-      : `🍖 换 ${flavorIcon}×${yieldInfo.count}`;
+    fcfBtnTreatEl.textContent = `🍖 ${flavorIcon}×${yieldInfo.count}`;
   }
   if (fcfTimerFillEl) {
     fcfTimerFillEl.style.transform = 'scaleX(1)';
@@ -8922,15 +8908,14 @@ async function bootstrap(): Promise<void> {
         ? t('skills.workday_auto_opened', { time: p.clockOutTime || '', keys })
         : t('skills.workday_reminder_toast', { time: p.clockOutTime || '', keys });
     const targetSkillId = p.skillId;
-    const zh = getActiveLocale().toLowerCase().startsWith('zh');
     overheadSkillBubbles.push({
       id: `workday:${targetSkillId}`,
       skillId: targetSkillId,
       icon: '🌆',
       title: msg,
-      sub: zh ? '点击打开今日战绩卡' : 'Click to open report',
+      sub: t('skills.report_open'),
       accent: p.autoOpen ? 'lime' : 'violet',
-      actionLabel: zh ? '查看' : 'Open',
+      actionLabel: t('menu.wardrobe_entry_btn'),
       ttlMs: 14_000,
       onAction: () => {
         void invoke('skills_open_window', { id: targetSkillId }).catch(() => {});

@@ -1,3 +1,5 @@
+import { pt } from './pianoUiI18n';
+
 export const CAT_PIANO_SKILL_ID = 'cat-piano';
 export const CAT_PIANO_SKILL_CODE = 'KCS-CAT-PIANO';
 
@@ -19,17 +21,16 @@ export const CAT_PIANO_DOCK_ICON_SVG =
   '</svg>';
 
 const PIANO_TILE_TEXT = {
-  unsupported: 'Open skins unsupported',
-  playing: 'Playing · {title}',
-  playingExit: 'Playing · Click to exit',
-  def: '2D / 3D Concert Piano',
-};
+  unsupported: 'tileUnsupported',
+  playing: 'tilePlaying',
+  playingExit: 'tilePlayingExit',
+  def: 'tileSubDefault',
+} as const;
 
 export function getCatPianoTileSubText(
-  _locale: string,
+  locale: string,
   kind: 'unsupported' | 'playing' | 'playingExit' | 'def',
   pieceTitle?: string,
 ): string {
-  const raw = PIANO_TILE_TEXT[kind];
-  return pieceTitle ? raw.replace('{title}', pieceTitle) : raw;
+  return pt(PIANO_TILE_TEXT[kind], locale, { title: pieceTitle ?? '' });
 }

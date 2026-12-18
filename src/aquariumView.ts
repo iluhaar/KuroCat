@@ -1,4 +1,5 @@
 import { IllustratedAquariumEngine } from './aquariumEngine';
+import { t } from './i18n';
 import type { AquariumFishEntry, AquariumDockSide } from './aquariumTypes';
 import type { createAquarium3D, LightMode } from './aquariumStudio/engine';
 
@@ -42,7 +43,6 @@ export function mountAquariumView({ locale, inspect, toast, preview }: ViewOptio
     lightBtn = button('light'),
     home = button('home'),
     orbit = button('orbit');
-  const english = () => !locale().toLowerCase().startsWith('zh');
   let canvas = document.getElementById('aq-canvas') as HTMLCanvasElement;
   let tank: IllustratedAquariumEngine | Aquarium3D | undefined;
   let model: Aquarium3D | undefined;
@@ -57,20 +57,17 @@ export function mountAquariumView({ locale, inspect, toast, preview }: ViewOptio
   let queued: { entry: AquariumFishEntry; side: AquariumDockSide } | undefined;
 
   function describe() {
-    const en = english();
-    const lighting = (en ? ['Automatic', 'Daylight', 'Sunset', 'Deep sea'] : ['自动', '日光', '黄昏', '深海'])[
-      lights.indexOf(light)
-    ];
+    const lighting = t(`aquarium.lighting.${lights.indexOf(light)}`);
     lightBtn.textContent = icon[light];
-    lightBtn.title = (en ? 'Change lighting · ' : '切换光照 · ') + lighting;
+    lightBtn.title = `${t('aquarium.light')} · ${lighting}`;
     lightBtn.setAttribute('aria-label', lightBtn.title);
-    home.title = en ? 'Reset camera' : '恢复视角';
+    home.title = t('aquarium.camera');
     home.setAttribute('aria-label', home.title);
-    orbit.title = en ? 'Auto orbit' : '自动环绕';
+    orbit.title = t('aquarium.orbit');
     orbit.setAttribute('aria-label', orbit.title);
-    flat.title = en ? 'Illustrated tank' : '手绘鱼缸';
-    solid.title = en ? '3D tank · Drag to rotate, scroll to zoom' : '立体鱼缸 · 拖动旋转，滚轮缩放';
-    empty.textContent = en ? 'Fish you catch will swim here 🎣' : '钓到的鱼儿会自动游进这里 🎣';
+    flat.title = t('aquarium.flat');
+    solid.title = t('aquarium.solid');
+    empty.textContent = t('aquarium.empty');
     empty.hidden = !model || entries.length !== 0;
     flat.setAttribute('aria-pressed', String(!model));
     solid.setAttribute('aria-pressed', String(!!model));
@@ -125,7 +122,7 @@ export function mountAquariumView({ locale, inspect, toast, preview }: ViewOptio
 
   function fallback() {
     attach('2d');
-    toast(english() ? '3D unavailable · Using 2D' : '3D 暂不可用，已切换到 2D');
+    toast(t('aquarium.fallback'));
   }
 
   async function switchMode(mode: Mode, remember = true) {

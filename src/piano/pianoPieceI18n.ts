@@ -1,17 +1,18 @@
 import { BUILTIN_PIECE_META, type BuiltinPieceMetaId } from './pianoPieceMeta';
 
-export type PianoLocale = 'en-US';
+import { resolveLocale, SHIPPED_LOCALES, type ShippedLocale } from '../i18n';
 
-export const PIANO_LOCALES: readonly PianoLocale[] = ['en-US'];
+export type PianoLocale = ShippedLocale;
+export const PIANO_LOCALES = SHIPPED_LOCALES;
+let runtimeLocale: PianoLocale = 'en-US';
 
-/** Piano UI stays English, independent of the app, browser, or saved locale. */
-export function resolvePianoLocale(_raw?: string | null): PianoLocale {
-  return 'en-US';
+export function resolvePianoLocale(raw?: string | null): PianoLocale {
+  return raw ? resolveLocale(raw) : runtimeLocale;
 }
 
-/** Retained for callers that synchronize locale changes; piano locale is fixed. */
-export function setPianoRuntimeLocale(_raw?: string | null): PianoLocale {
-  return 'en-US';
+export function setPianoRuntimeLocale(raw?: string | null): PianoLocale {
+  runtimeLocale = resolveLocale(raw);
+  return runtimeLocale;
 }
 
 export function pianoLocaleDirection(_raw?: string | null): 'rtl' | 'ltr' {

@@ -1,6 +1,7 @@
 import { invoke } from '@tauri-apps/api/core';
 import { listen } from '@tauri-apps/api/event';
 import { mountAquariumView } from './aquariumView';
+import { getActiveLocale, setActiveLocale, t } from './i18n';
 import {
   AQUARIUM_CHANNEL_NAME,
   AQUARIUM_MAX_SLOTS,
@@ -48,11 +49,9 @@ interface AquariumRectPayload {
   baseLogicalH: number;
 }
 
-const FLAVOR_LABEL_EN: Record<FishingTreatFlavor, string> = {
-  chicken: '🍗 Chicken Treat',
-  salmon: '🍣 Salmon Treat',
-  lobster: '🦞 Lobster Treat',
-};
+function treatLabel(flavor: FishingTreatFlavor): string {
+  return `${FLAVOR_ICON[flavor]} ${t('aquarium.treat', { flavor: t(`menu.treat_flavor_${flavor}`) })}`;
+}
 
 const FLAVOR_ICON: Record<FishingTreatFlavor, string> = {
   chicken: '🍗',
@@ -60,7 +59,9 @@ const FLAVOR_ICON: Record<FishingTreatFlavor, string> = {
   lobster: '🦞',
 };
 
-const QUALITY_EN = ['Normal', 'Silver', 'Gold', 'Prismatic'];
+function fishName(id: AquariumFishEntry['speciesId']): string {
+  return getActiveLocale() === 'en-US' ? AQUARIUM_SPECIES_MAP[id].nameEn : t(`fishing.catch_${id}_name`);
+}
 
 let aquariumState: AquariumState = IS_PREVIEW ? normalizeAquariumState(null) : loadAquariumState();
 let fishingSnapshot: FishingSnapshot = IS_PREVIEW ? normalizeFishingSnapshot(DEFAULT_FISHING_SNAPSHOT) : loadFishingSnapshot();
@@ -145,8 +146,8 @@ function syncAqContextMenuLabels(): void {
   if (ctxToggleHudLabelEl) {
     ctxToggleHudLabelEl.textContent =
       desktopHudMode === 'hidden'
-        ? '👁 Show Buttons'
-        : '🙈 Hide Buttons';
+        ? t('aquarium.show')
+        : t('aquarium.hide');
   }
   if (ctxToggleHudKbdEl) {
     const clean = hudHotkey.trim();
@@ -154,10 +155,10 @@ function syncAqContextMenuLabels(): void {
     ctxToggleHudKbdEl.classList.toggle('hidden', !clean);
   }
   if (ctxManageBtn) {
-    ctxManageBtn.textContent = '⚙️ Manage Tank';
+    ctxManageBtn.textContent = t('aquarium.manage_tank');
   }
   if (ctxCloseBtn) {
-    ctxCloseBtn.textContent = '× Close Tank';
+    ctxCloseBtn.textContent = `× ${t('aquarium.close')}`;
   }
 }
 
@@ -231,11 +232,11 @@ function setAqHudHovered(hovered: boolean): void {
 function showAqHudToggledToast(mode: string, hotkey?: string): void {
   const hk = (hotkey ?? hudHotkey).trim();
   if (mode === 'hidden') {
-    showToast(hk ? `Buttons hidden · ${hk} to show` : 'Buttons hidden · Right-click to show');
+    showToast(hk ? t('toast.desktop_hud_hidden_hk', { hotkey: hk }) : t('toast.desktop_hud_hidden'));
   } else if (mode === 'always') {
-    showToast('Buttons: Always Show');
+    showToast(t('toast.desktop_hud_always'));
   } else {
-    showToast('Buttons: Show on Hover');
+    showToast(t('toast.desktop_hud_auto'));
   }
 }
 
@@ -323,12 +324,16 @@ function renderStaticChrome(): void {
   const maxSlots = aquariumState.maxSlots || AQUARIUM_MAX_SLOTS;
   const dupTotal = getTotalDuplicates();
 
-  statusTextEl.textContent = `Aquarium · ${count} / ${maxSlots}`;
+  document.title = `KuroCat · ${t('fishing.bar_aquarium')}`;
+  statusTextEl.textContent = `${t('fishing.bar_aquarium')} · ${count} / ${maxSlots}`;
+  closeTankBtn.title = t('aquarium.close');
+  dragBtn.title = t('aquarium.drag');
+  document.querySelectorAll<HTMLElement>('[data-resize]').forEach(el => { el.title = t('aquarium.resize'); });
 
   snapBtn.classList.toggle('hidden', aquariumState.docked);
-  snapBtn.textContent = '🧲 Dock';
+  snapBtn.title = snapBtn.textContent = t('aquarium.dock');
   labelsBtn.classList.toggle('active', aquariumState.showLabels);
-  labelsBtn.textContent = '🏷️ Names';
+  labelsBtn.textContent = t('aquarium.names');
 
   const hasCrown = Boolean(
     fishingSnapshot.crownUnlocked ||
@@ -338,17 +343,17 @@ function renderStaticChrome(): void {
   );
   crownBtn.classList.toggle('hidden', !hasCrown);
   crownBtn.classList.toggle('active', aquariumState.showCrownDecor);
-  crownBtn.textContent = '👑 Crown';
+  crownBtn.textContent = t('fishing.test_item_crown');
 
   manageBtn.classList.toggle('active', drawerOpen);
   const manageLabel = manageBtn.querySelector('span:first-child');
-  if (manageLabel) manageLabel.textContent = '⚙️ Manage';
+  if (manageLabel) manageLabel.textContent = t('aquarium.manage');
 
   dupBadgeEl.classList.toggle('hidden', dupTotal <= 0);
   dupBadgeEl.textContent = String(dupTotal);
 
-  tabTankBtn.textContent = `🐟 Tank (${count}/${maxSlots})`;
-  tabDexBtn.textContent = '📖 Fish Dex';
+  tabTankBtn.textContent = `${t('aquarium.tank')} (${count}/${maxSlots})`;
+  tabDexBtn.textContent = t('aquarium.dex');
   syncAqContextMenuLabels();
 
   engine.update(aquariumState.tankFish, aquariumState.showLabels, hasCrown && aquariumState.showCrownDecor);
@@ -363,7 +368,7 @@ function renderTreatShelf(): void {
     const stock = Math.max(0, Math.floor(fishingSnapshot.treatBag?.[flv] ?? 0));
     treatCntEls[flv].textContent = String(stock);
     treatBtns[flv].disabled = stock <= 0;
-    treatBtns[flv].title = `Feed ${FLAVOR_LABEL_EN[flv]} to KuroCat`;
+    treatBtns[flv].title = t('aquarium.feed', { treat: treatLabel(flv) });
   }
 }
 
@@ -415,12 +420,12 @@ function openInspectCard(entry: AquariumFishEntry): void {
   inspectTimerFillEl.style.transform = 'scaleX(1)';
 
   inspectImgEl.src = spec.spriteUrl;
-  inspectImgEl.alt = spec.nameEn;
-  inspectNameEl.textContent = spec.nameEn;
+  inspectImgEl.alt = fishName(spec.id);
+  inspectNameEl.textContent = inspectImgEl.alt;
 
-  const qLabel = QUALITY_EN[entry.quality];
-  const rLabel = spec.rarityLabelEn;
-  const caughtText = `Caught ×${dexCount}`;
+  const qLabel = t(`aquarium.quality.${entry.quality}`);
+  const rLabel = t(`aquarium.rarity.${spec.rarityLabelEn}`);
+  const caughtText = t('aquarium.caught', { count: dexCount });
 
   inspectTagsEl.innerHTML = '';
   const rarityTag = document.createElement('span');
@@ -430,7 +435,7 @@ function openInspectCard(entry: AquariumFishEntry): void {
   rarityTag.textContent = rLabel;
   inspectTagsEl.appendChild(rarityTag);
 
-  for (const txt of [qLabel, `${entry.cm} cm`, caughtText]) {
+  for (const txt of [qLabel, `${entry.cm} ${t('aquarium.cm')}`, caughtText]) {
     const tag = document.createElement('span');
     tag.className = 'aq-tag';
     tag.textContent = txt;
@@ -441,11 +446,13 @@ function openInspectCard(entry: AquariumFishEntry): void {
     dupTag.className = 'aq-tag';
     dupTag.style.background = 'rgba(251, 191, 36, 0.22)';
     dupTag.style.color = '#fde68a';
-    dupTag.textContent = `+${entry.extraCount} extra`;
+    dupTag.textContent = t('aquarium.extras', { count: entry.extraCount });
     inspectTagsEl.appendChild(dupTag);
   }
 
-  inspectBioEl.textContent = spec.bioEn;
+  inspectBioEl.textContent = spec.id === 'salmon' || spec.id === 'lobster'
+    ? t(`aquarium.${spec.id}_bio`)
+    : getActiveLocale() === 'en-US' ? spec.bioEn : t(`fishing.catch_${spec.id}_desc`);
 
   inspectFootEl.innerHTML = '';
   if (entry.extraCount > 0) {
@@ -453,7 +460,7 @@ function openInspectCard(entry: AquariumFishEntry): void {
     extraBtn.className = 'aq-btn-lime';
     extraBtn.type = 'button';
     const extraYield = yieldInfo.count * entry.extraCount;
-    extraBtn.textContent = `Trade Extra → ${FLAVOR_ICON[yieldInfo.flavor]}×${extraYield}`;
+    extraBtn.textContent = `${t('aquarium.trade_extra')} → ${FLAVOR_ICON[yieldInfo.flavor]}×${extraYield}`;
     extraBtn.addEventListener('click', () => {
       exchangeExtrasForSpecies(entry.speciesId);
       closeInspectCard();
@@ -463,7 +470,7 @@ function openInspectCard(entry: AquariumFishEntry): void {
     const tradeBtn = document.createElement('button');
     tradeBtn.className = 'aq-btn-lime';
     tradeBtn.type = 'button';
-    tradeBtn.textContent = `Trade ${FLAVOR_ICON[yieldInfo.flavor]}×${yieldInfo.count}`;
+    tradeBtn.textContent = `${t('aquarium.trade')} ${FLAVOR_ICON[yieldInfo.flavor]}×${yieldInfo.count}`;
     tradeBtn.addEventListener('click', () => {
       exchangeSpecimenFromTank(entry.speciesId);
       closeInspectCard();
@@ -485,7 +492,7 @@ function exchangeExtrasForSpecies(speciesId: AquariumFishEntry['speciesId']): vo
   emitTreatDelta({ [yieldInfo.flavor]: totalCount });
   renderStaticChrome();
   showToast(
-    `Traded extras → ${FLAVOR_LABEL_EN[yieldInfo.flavor]} ×${totalCount}`,
+    `${t('aquarium.traded')} → ${treatLabel(yieldInfo.flavor)} ×${totalCount}`,
   );
 }
 
@@ -506,7 +513,7 @@ function exchangeAllDuplicates(): void {
   renderStaticChrome();
   const totalTreats = deltas.chicken + deltas.salmon + deltas.lobster;
   showToast(
-    `Traded ${cleared} duplicates → ${totalTreats} treats!`,
+    t('aquarium.traded_all', { count: cleared, treats: totalTreats }),
   );
 }
 
@@ -522,7 +529,7 @@ function exchangeSpecimenFromTank(speciesId: AquariumFishEntry['speciesId']): vo
   emitTreatDelta({ [yieldInfo.flavor]: totalTreats });
   renderStaticChrome();
   showToast(
-    `Exchanged → ${FLAVOR_LABEL_EN[yieldInfo.flavor]} ×${totalTreats}`,
+    `${t('aquarium.traded')} → ${treatLabel(yieldInfo.flavor)} ×${totalTreats}`,
   );
 }
 
@@ -535,11 +542,11 @@ function renderDrawerBody(): void {
       const banner = document.createElement('div');
       banner.className = 'aq-dup-banner';
       const txt = document.createElement('span');
-      txt.textContent = `${dupTotal} duplicate(s) stored`;
+      txt.textContent = t('aquarium.extras', { count: dupTotal });
       const btn = document.createElement('button');
       btn.className = 'aq-mini-btn accent';
       btn.type = 'button';
-      btn.textContent = 'Trade All Extra';
+      btn.textContent = t('aquarium.trade_all');
       btn.addEventListener('click', () => exchangeAllDuplicates());
       banner.append(txt, btn);
       drawerBodyEl.appendChild(banner);
@@ -556,7 +563,7 @@ function renderDrawerBody(): void {
       persistAquariumState(true);
     });
     const span = document.createElement('span');
-    span.textContent = 'Auto-trade duplicate fish to treats';
+    span.textContent = t('aquarium.auto');
     label.append(cb, span);
     optRow.appendChild(label);
     drawerBodyEl.appendChild(optRow);
@@ -564,7 +571,7 @@ function renderDrawerBody(): void {
     if (aquariumState.tankFish.length === 0) {
       const empty = document.createElement('div');
       empty.style.cssText = 'text-align:center;padding:24px 10px;font-size:11px;color:rgba(203,213,225,0.72);';
-      empty.textContent = 'No fish swimming yet — go fishing to fill your aquarium!';
+      empty.textContent = t('aquarium.empty');
       drawerBodyEl.appendChild(empty);
       return;
     }
@@ -578,7 +585,7 @@ function renderDrawerBody(): void {
       const img = document.createElement('img');
       img.className = 'aq-fish-row-img';
       img.src = spec.spriteUrl;
-      img.alt = spec.nameEn;
+      img.alt = fishName(spec.id);
 
       const meta = document.createElement('div');
       meta.className = 'aq-fish-row-meta';
@@ -586,7 +593,7 @@ function renderDrawerBody(): void {
       const nameLine = document.createElement('div');
       nameLine.className = 'aq-fish-row-name';
       const nm = document.createElement('span');
-      nm.textContent = spec.nameEn;
+      nm.textContent = img.alt;
       nameLine.appendChild(nm);
 
       const totalOwned = 1 + Math.max(0, entry.extraCount);
@@ -599,12 +606,12 @@ function renderDrawerBody(): void {
 
       const sub = document.createElement('div');
       sub.className = 'aq-fish-row-sub';
-      const qTxt = QUALITY_EN[entry.quality];
+      const qTxt = t(`aquarium.quality.${entry.quality}`);
       const dupTxt =
         entry.extraCount > 0
-          ? ` · ${entry.extraCount} extra`
+          ? ` · ${t('aquarium.extras', { count: entry.extraCount })}`
           : '';
-      sub.textContent = `${spec.rarityLabelEn} · ${qTxt} · ${entry.cm}cm${dupTxt}`;
+      sub.textContent = `${t(`aquarium.rarity.${spec.rarityLabelEn}`)} · ${qTxt} · ${entry.cm} ${t('aquarium.cm')}${dupTxt}`;
 
       meta.append(nameLine, sub);
 
@@ -614,8 +621,8 @@ function renderDrawerBody(): void {
         const extraBtn = document.createElement('button');
         extraBtn.className = 'aq-mini-btn accent';
         extraBtn.type = 'button';
-        extraBtn.textContent = 'Extra';
-        extraBtn.title = `Trade ${entry.extraCount} duplicate(s) for treats`;
+        extraBtn.textContent = t('aquarium.extra');
+        extraBtn.title = `${t('aquarium.trade_extra')} (${entry.extraCount})`;
         extraBtn.addEventListener('click', () => exchangeExtrasForSpecies(entry.speciesId));
         actions.appendChild(extraBtn);
       }
@@ -623,7 +630,7 @@ function renderDrawerBody(): void {
       tradeBtn.className = 'aq-mini-btn';
       tradeBtn.type = 'button';
       tradeBtn.textContent = `${FLAVOR_ICON[yieldInfo.flavor]}×${yieldInfo.count * totalOwned}`;
-      tradeBtn.title = 'Trade for treats';
+      tradeBtn.title = t('aquarium.trade_hint');
       tradeBtn.addEventListener('click', () => exchangeSpecimenFromTank(entry.speciesId));
       actions.appendChild(tradeBtn);
 
@@ -648,20 +655,20 @@ function renderDrawerBody(): void {
       const img = document.createElement('img');
       img.className = 'aq-dex-thumb';
       img.src = spec.spriteUrl;
-      img.alt = spec.nameEn;
+      img.alt = fishName(spec.id);
 
       const info = document.createElement('div');
       info.className = 'aq-dex-info';
       const name = document.createElement('div');
       name.className = 'aq-dex-name';
       name.style.color = unlocked ? spec.rarityColor : '#94a3b8';
-      name.textContent = unlocked ? spec.nameEn : '???';
+      name.textContent = unlocked ? img.alt : '???';
 
       const cnt = document.createElement('div');
       cnt.className = 'aq-dex-count';
       cnt.textContent = unlocked
-        ? `Caught ×${dexCnt}`
-        : spec.rarityLabelEn;
+        ? t('aquarium.caught', { count: dexCnt })
+        : t(`aquarium.rarity.${spec.rarityLabelEn}`);
 
       info.append(name, cnt);
       card.append(img, info);
@@ -672,13 +679,11 @@ function renderDrawerBody(): void {
     const specials: Array<{
       id: 'drumstick' | 'crown' | 'diamond_crown';
       emoji: string;
-      nameZh: string;
-      nameEn: string;
       color: string;
     }> = [
-      { id: 'drumstick', emoji: '🍗', nameZh: '大鸡腿', nameEn: 'Drumstick', color: '#86efac' },
-      { id: 'crown', emoji: '👑', nameZh: '黄金皇冠', nameEn: 'Golden Crown', color: '#facc15' },
-      { id: 'diamond_crown', emoji: '💎', nameZh: '钻石皇冠', nameEn: 'Diamond Crown', color: '#7dd3fc' },
+      { id: 'drumstick', emoji: '🍗', color: '#86efac' },
+      { id: 'crown', emoji: '👑', color: '#facc15' },
+      { id: 'diamond_crown', emoji: '💎', color: '#7dd3fc' },
     ];
     for (const sp of specials) {
       const cntVal = Math.floor(Number(fishingSnapshot.dexCounts?.[sp.id] ?? 0) || 0);
@@ -698,13 +703,13 @@ function renderDrawerBody(): void {
       const name = document.createElement('div');
       name.className = 'aq-dex-name';
       name.style.color = unlocked ? sp.color : '#94a3b8';
-      name.textContent = unlocked ? sp.nameEn : '???';
+      name.textContent = unlocked ? t(`fishing.catch_${sp.id}_short`) : '???';
 
       const cnt = document.createElement('div');
       cnt.className = 'aq-dex-count';
       cnt.textContent = unlocked
-        ? `Caught ×${Math.max(1, cntVal)}`
-        : 'Special';
+        ? t('aquarium.caught', { count: Math.max(1, cntVal) })
+        : t('aquarium.special');
 
       info.append(name, cnt);
       card.append(em, info);
@@ -717,7 +722,7 @@ function renderDrawerBody(): void {
 
 const engine = mountAquariumView({
   preview: IS_PREVIEW,
-  locale: () => 'en-US',
+  locale: getActiveLocale,
   toast: showToast,
   inspect: (entry) => {
     if (drawerOpen) return;
@@ -961,7 +966,7 @@ closeTankBtn.addEventListener('click', () => {
       lastAppliedScale = 1.0;
       persistAquariumState(true);
       invoke('aquarium_resize_proportional', { userScale: 1.0, freeX: null, freeY: null }).catch(() => {});
-      showToast('Reset aquarium size');
+      showToast(t('aquarium.reset'));
     });
   });
 })();
@@ -973,7 +978,7 @@ for (const flv of ['chicken', 'salmon', 'lobster'] as const) {
     if (IS_TAURI) {
       invoke('aquarium_feed_treat_from_tank', { flavor: flv }).catch(() => {});
     }
-    showToast(`Feeding ${FLAVOR_LABEL_EN[flv]}!`);
+    showToast(t('aquarium.feeding', { treat: treatLabel(flv) }));
   });
 }
 
@@ -1004,13 +1009,13 @@ function handleIncomingCatchSplash(p: AquariumCatchEventPayload): void {
   // Splash the fish into the water without auto-opening the inspect card!
   engine.splashInFish(entry, p.fromSide ?? aquariumState.dockSide);
   const spec = AQUARIUM_SPECIES_MAP[p.speciesId];
-  const nm = spec.nameEn;
+  const nm = fishName(spec.id);
   if (p.isDuplicate) {
     showToast(
-      `${nm} duplicate +1${p.justUpgraded ? ' (New Record!)' : ''}`,
+      `${t('aquarium.duplicate', { name: nm })}${p.justUpgraded ? ` (${t('aquarium.record')})` : ''}`,
     );
   } else {
-    showToast(`${nm} splashed into tank!`);
+    showToast(t('aquarium.splash', { name: nm }));
   }
 }
 
@@ -1054,8 +1059,9 @@ async function bootstrap(): Promise<void> {
       listen<boolean>('kuro-pause-guard', ev => block('guard', ev.payload)).catch(() => {}),
     ]);
     try {
-      const s = await invoke<{ desktopHudMode?: string; hudHotkey?: string }>('get_settings');
+      const s = await invoke<{ desktopHudMode?: string; hudHotkey?: string; language?: string }>('get_settings');
       if (s) {
+        setActiveLocale(s.language);
         applyAqHudMode(normalizeHudMode(s.desktopHudMode), s.hudHotkey);
       }
     } catch {
@@ -1130,7 +1136,13 @@ async function bootstrap(): Promise<void> {
     }
 
     try {
-      await listen<{ desktopHudMode?: string; hudHotkey?: string }>('kuro-settings', (ev) => {
+      await listen<{ desktopHudMode?: string; hudHotkey?: string; language?: string }>('kuro-settings', (ev) => {
+        if (ev.payload?.language && ev.payload.language !== getActiveLocale()) {
+          setActiveLocale(ev.payload.language);
+          renderStaticChrome();
+          const inspected = aquariumState.tankFish.find(f => f.speciesId === inspectedSpeciesId);
+          if (inspected) openInspectCard(inspected);
+        }
         if (ev.payload?.desktopHudMode !== undefined || ev.payload?.hudHotkey !== undefined) {
           applyAqHudMode(
             normalizeHudMode(ev.payload?.desktopHudMode ?? desktopHudMode),

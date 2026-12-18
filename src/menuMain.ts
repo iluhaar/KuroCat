@@ -3,7 +3,7 @@ import { copyTextToClipboard } from './clipboardText';
 import { syncDeskOptions } from './deskOptions';
 import { invoke } from '@tauri-apps/api/core';
 import { emit, listen } from '@tauri-apps/api/event';
-import { CAT_PIANO_SKILL_ID } from './piano/catPianoSkillMeta';
+import { CAT_PIANO_SKILL_ID, getCatPianoTileSubText } from './piano/catPianoSkillMeta';
 import {
   isSkillPinnedToDock,
   setSkillPinnedToDock,
@@ -422,6 +422,7 @@ const petStatusTextEl = document.getElementById('pet-status-text') as HTMLSpanEl
 const btnPetStatusRestoreEl = document.getElementById('btn-pet-status-restore') as HTMLButtonElement | null;
 const displaySelectRowEl = document.getElementById('display-select-row') as HTMLDivElement | null;
 const displaySelectEl = document.getElementById('display-select') as HTMLSelectElement | null;
+const languageSelectEl = document.querySelector<HTMLSelectElement>('#language-select');
 const btnHeaderAdminEl = document.getElementById('btn-header-admin') as HTMLButtonElement | null;
 const btnFooterAdminEl = document.getElementById('btn-footer-admin') as HTMLButtonElement | null;
 const footerAdminLabelEl = document.getElementById('footer-admin-label') as HTMLSpanElement | null;
@@ -1521,7 +1522,7 @@ function syncFishingUI(): void {
 
   // Scheme D Hero Tile 3: Built-in Default Concert Grand Piano (permanent, non-removable)
   const pianoUnsupported = isOpenCharacterSkinId(settings.catBreed);
-  const isZhLoc = getActiveLocale().toLowerCase().startsWith('zh');
+  const locale = getActiveLocale();
   if (tileModePianoEl) {
     tileModePianoEl.classList.toggle('is-active', pianoActive && !pianoUnsupported);
     tileModePianoEl.classList.toggle('is-disabled', pianoUnsupported);
@@ -1531,25 +1532,18 @@ function syncFishingUI(): void {
     btnTilePianoEl.setAttribute('aria-pressed', pianoActive && !pianoUnsupported ? 'true' : 'false');
   }
   if (tilePianoTitleEl) {
-    tilePianoTitleEl.textContent =
-      pianoActive && !pianoUnsupported
-        ? isZhLoc ? '退出钢琴厅' : 'Exit Piano'
-        : isZhLoc ? '猫猫钢琴厅' : 'Cat Piano';
+    tilePianoTitleEl.textContent = t(pianoActive && !pianoUnsupported ? 'menu.piano_exit' : 'menu.piano');
   }
   if (tilePianoSubEl) {
     const is2DPianoNow =
       settings.catBreed === 'dafeiyu' ||
       (settings.renderMode === '2d' && settings.catBreed !== 'naiwa');
     if (pianoUnsupported) {
-      tilePianoSubEl.textContent = isZhLoc ? '暂不支持开放角色' : 'Open skins unsupported';
+      tilePianoSubEl.textContent = getCatPianoTileSubText(locale, 'unsupported');
     } else if (pianoActive) {
-      tilePianoSubEl.textContent = pianoPieceTitle
-        ? isZhLoc ? `演奏中 · ${pianoPieceTitle}` : `Playing · ${pianoPieceTitle}`
-        : isZhLoc ? '演奏中 · 点此退出' : 'Playing · Exit';
+      tilePianoSubEl.textContent = getCatPianoTileSubText(locale, pianoPieceTitle ? 'playing' : 'playingExit', pianoPieceTitle);
     } else {
-      tilePianoSubEl.textContent = is2DPianoNow
-        ? isZhLoc ? '2D 沙龙钢琴' : '2D Salon Piano'
-        : isZhLoc ? '3D 三角钢琴' : '3D Grand Piano';
+      tilePianoSubEl.textContent = t(is2DPianoNow ? 'menu.piano_2d' : 'menu.piano_3d');
     }
   }
   if (btnPianoDockPinEl) {
@@ -1784,6 +1778,7 @@ function syncDisplaySelectorUI(): void {
 
 function syncUI(): void {
   setActiveLocale(settings.language, resolvedBackendLocale);
+  if (languageSelectEl) languageSelectEl.value = getActiveLocale();
   document.documentElement.dir = localeDirection(getActiveLocale());
   applyDomTranslations();
   syncCustomBilingualLabels();
@@ -2090,15 +2085,8 @@ function syncUI(): void {
     btnTileCompanionEl.setAttribute('aria-pressed', companionEnabled ? 'true' : 'false');
   }
   if (tileCompanionSubEl) {
-    const isZhLoc = getActiveLocale().toLowerCase().startsWith('zh');
     const lampOn = settings.companionNightLamp !== false && companionEnabled;
-    if (!companionEnabled) {
-      tileCompanionSubEl.textContent = isZhLoc ? '已关闭' : 'Off';
-    } else if (lampOn) {
-      tileCompanionSubEl.textContent = isZhLoc ? '已开启 · 夜灯' : 'On · Night Lamp';
-    } else {
-      tileCompanionSubEl.textContent = isZhLoc ? '已开启' : 'On';
-    }
+    tileCompanionSubEl.textContent = t(!companionEnabled ? 'menu.sys_status_off' : lampOn ? 'menu.lamp_on' : 'menu.sys_status_on');
   }
   const nightLampBtn = document.getElementById('btn-companion-night-lamp') as HTMLButtonElement | null;
   if (nightLampBtn) {
@@ -2984,6 +2972,9 @@ async function bootstrap(): Promise<void> {
     });
   });
 
+  languageSelectEl?.addEventListener('change', () => {
+    void applySettingsPatch({ language: languageSelectEl.value });
+  });
   if (displaySelectEl) {
     displaySelectEl.addEventListener('change', () => {
       syncDisplaySelectTooltip();

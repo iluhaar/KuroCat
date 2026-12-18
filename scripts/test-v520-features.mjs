@@ -314,7 +314,7 @@ test('wardrobeCodec & plazaSeedPresets: 2D/3D accessory & preset dimension separ
 });
 
 // =============================================================================
-// 3. English localization
+// 3. Desktop localization
 // =============================================================================
 
 function flattenJson(obj, prefix = '') {
@@ -331,9 +331,46 @@ function flattenJson(obj, prefix = '') {
   return out;
 }
 
-test('English is the only catalog and has complete knitting, wardrobe/plaza, and naiwa keys', () => {
+test('switching languages updates subscribers once and preserves explicit English', async () => {
+  const { setActiveLocale, onLocaleChange, t } = await import('../src/i18n.ts');
+  const changes = [];
+  const unsubscribe = onLocaleChange(locale => changes.push(locale));
+  assert.equal(setActiveLocale('uk_UA'), 'uk-UA');
+  assert.equal(setActiveLocale('uk'), 'uk-UA');
+  assert.equal(t('menu.language'), 'Мова');
+  unsubscribe();
+  assert.equal(setActiveLocale('en-US', 'uk-UA'), 'en-US');
+  assert.equal(t('menu.language'), 'Language');
+  assert.deepEqual(changes, ['uk-UA']);
+});
+
+const placeholders = value => (value.match(/\{\w+\}/g) ?? []).sort();
+
+test('Ukrainian piano messages preserve all English placeholders', async () => {
+  const { PIANO_UI_CATALOGS, pt } = await import('../src/piano/pianoUiI18n.ts');
+  assert.equal(pt('navSongs', 'uk-UA'), '🎵 Твори');
+  for (const [key, value] of Object.entries(PIANO_UI_CATALOGS['en-US'])) {
+    assert.deepEqual(placeholders(pt(key, 'uk-UA')), placeholders(value), key);
+  }
+});
+
+test('Ukrainian matches the English catalog and preserves placeholders and cat names', () => {
+  const load = locale => JSON.parse(fs.readFileSync(path.join(repoRoot, 'locales', `${locale}.json`), 'utf8'));
+  const english = load('en-US');
+  const ukrainian = load('uk-UA');
+  assert.equal(ukrainian.meta.code, 'uk-UA');
+  assert.deepEqual(ukrainian.breeds, english.breeds);
+  const en = flattenJson(english);
+  const uk = flattenJson(ukrainian);
+  assert.deepEqual(Object.keys(uk).sort(), Object.keys(en).sort());
+  for (const [key, value] of Object.entries(uk)) {
+    assert.ok(typeof value === 'string' && value.trim(), key);
+    assert.deepEqual(placeholders(value), placeholders(en[key]), key);
+  }
+});
+
+test('English has complete knitting, wardrobe/plaza, and naiwa keys', () => {
   const localesDir = path.join(repoRoot, 'locales');
-  assert.deepEqual(fs.readdirSync(localesDir).filter(name => name.endsWith('.json')), ['en-US.json']);
   const english = JSON.parse(fs.readFileSync(path.join(localesDir, 'en-US.json'), 'utf8'));
   assert.deepEqual(english.breeds, { black: 'Люцик', tuxedo: 'Мія' });
   const catalog = flattenJson(english);

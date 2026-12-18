@@ -40,27 +40,34 @@ fn catalog() -> &'static BTreeMap<String, String> {
     INSTANCE.get_or_init(|| parse_catalog(RAW_EN_US))
 }
 
-/// Resolve any locale tag to the only native catalog shipped with KuroCat.
-pub fn resolve_locale_tag(_raw: &str) -> &'static str {
-    DEFAULT_LOCALE
+fn ukrainian_catalog() -> &'static BTreeMap<String, String> {
+    static INSTANCE: OnceLock<BTreeMap<String, String>> = OnceLock::new();
+    INSTANCE.get_or_init(|| parse_catalog(include_str!("../../locales/uk-UA.json")))
 }
 
-/// Native UI language is fixed to English regardless of the operating system locale.
-pub fn detect_system_locale() -> &'static str {
-    DEFAULT_LOCALE
+pub fn resolve_locale_tag(raw: &str) -> &'static str {
+    if raw.trim().split(['-', '_']).next().unwrap_or_default().eq_ignore_ascii_case("uk") {
+        "uk-UA"
+    } else {
+        DEFAULT_LOCALE
+    }
 }
 
 /// Normalize persisted settings, including legacy `"auto"` and translated locale values.
-pub fn normalize_language_setting(_raw: &str) -> String {
-    DEFAULT_LOCALE.to_string()
+pub fn normalize_language_setting(raw: &str) -> String {
+    resolve_locale_tag(raw).to_string()
 }
 
-/// Resolve any persisted language setting to the only supported native locale.
-pub fn effective_locale(_setting: &str) -> &'static str {
-    DEFAULT_LOCALE
+pub fn effective_locale(setting: &str) -> &'static str {
+    resolve_locale_tag(setting)
 }
 
-pub fn t(_locale: &str, key: &str) -> String {
+pub fn t(locale: &str, key: &str) -> String {
+    if effective_locale(locale) == "uk-UA" {
+        if let Some(value) = ukrainian_catalog().get(key) {
+            return value.clone();
+        }
+    }
     catalog()
         .get(key)
         .cloned()
@@ -96,7 +103,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn all_locale_inputs_resolve_to_english() {
+    fn unsupported_locales_resolve_to_english() {
         for raw in [
             "", "auto", "zh-CN", "zh_TW", "ja-JP", "es-ES", "en-GB", "fr-FR",
         ] {
@@ -104,11 +111,19 @@ mod tests {
             assert_eq!(normalize_language_setting(raw), DEFAULT_LOCALE);
             assert_eq!(effective_locale(raw), DEFAULT_LOCALE);
         }
-        assert_eq!(detect_system_locale(), DEFAULT_LOCALE);
     }
 
     #[test]
-    fn english_catalog_is_loaded_for_every_setting() {
+    fn ukrainian_settings_and_tray_labels() {
+        for raw in ["uk", "uk-UA", "UK_ua"] {
+            assert_eq!(normalize_language_setting(raw), "uk-UA");
+            assert_eq!(t(raw, "tray.open_menu"), "Відкрити налаштування");
+        }
+        assert_eq!(tf("uk-UA", "tray.check_update", &[("ver", "1".into())]), "Перевірити оновлення (v1)");
+    }
+
+    #[test]
+    fn english_catalog_is_the_fallback() {
         let english = catalog();
         assert!(english.len() >= 80, "expected full desktop catalog");
         assert_eq!(

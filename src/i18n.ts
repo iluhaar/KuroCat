@@ -1,8 +1,11 @@
-import enUS from '../locales/en-US.json';
+import enUS from '../locales/en-US.json' with { type: 'json' };
+import ukUA from '../locales/uk-UA.json' with { type: 'json' };
 
-export type ShippedLocale = 'en-US';
-export const SHIPPED_LOCALES: readonly ShippedLocale[] = ['en-US'];
-const catalog: Record<string, string> = {};
+export const SHIPPED_LOCALES = ['en-US', 'uk-UA'] as const;
+export type ShippedLocale = typeof SHIPPED_LOCALES[number];
+const catalogs: Record<ShippedLocale, Record<string, string>> = { 'en-US': {}, 'uk-UA': {} };
+let activeLocale: ShippedLocale = 'en-US';
+const listeners = new Set<(locale: ShippedLocale) => void>();
 
 function flatten(prefix: string, obj: Record<string, unknown>, out: Record<string, string>): void {
   for (const [k, v] of Object.entries(obj)) {
@@ -16,12 +19,12 @@ function flatten(prefix: string, obj: Record<string, unknown>, out: Record<strin
   }
 }
 
-flatten('', enUS, catalog);
+flatten('', enUS, catalogs['en-US']);
+flatten('', ukUA, catalogs['uk-UA']);
 
-// English is loaded synchronously and never changes. Keep the subscription
-// interface for components that register and dispose locale callbacks.
-export function onLocaleChange(_cb: (locale: ShippedLocale) => void): () => void {
-  return () => {};
+export function onLocaleChange(cb: (locale: ShippedLocale) => void): () => void {
+  listeners.add(cb);
+  return () => listeners.delete(cb);
 }
 
 export const onLocaleLoaded = onLocaleChange;
@@ -38,9 +41,18 @@ export function isWindowsPlatform(): boolean {
   return typeof navigator !== 'undefined' && /Win/i.test(navigator.platform || navigator.userAgent);
 }
 
-export function setActiveLocale(_setting?: string | null, _backendResolved?: string | null): ShippedLocale {
-  if (typeof document !== 'undefined') document.documentElement.lang = 'en-US';
-  return 'en-US';
+export function resolveLocale(raw?: string | null): ShippedLocale {
+  return /^uk(?:[-_]|$)/i.test(raw?.trim() ?? '') ? 'uk-UA' : 'en-US';
+}
+
+export function setActiveLocale(setting?: string | null, backendResolved?: string | null): ShippedLocale {
+  const next = resolveLocale(!setting || setting === 'auto' ? backendResolved : setting);
+  if (typeof document !== 'undefined') document.documentElement.lang = next;
+  if (activeLocale !== next) {
+    activeLocale = next;
+    listeners.forEach(cb => cb(next));
+  }
+  return next;
 }
 
 export async function setActiveLocaleAsync(
@@ -51,11 +63,11 @@ export async function setActiveLocaleAsync(
 }
 
 export function getActiveLocale(): ShippedLocale {
-  return 'en-US';
+  return activeLocale;
 }
 
 export function t(key: string, vars?: Record<string, string | number>): string {
-  const raw = catalog[key] ?? key;
+  const raw = catalogs[activeLocale][key] ?? catalogs['en-US'][key] ?? key;
   if (!vars) return raw;
   let out = raw;
   for (const [k, v] of Object.entries(vars)) {
@@ -67,7 +79,7 @@ export function t(key: string, vars?: Record<string, string | number>): string {
 export function localizeBreedName(id: string, fallbackName: string, builtin?: boolean): string {
   if (builtin !== false) {
     const key = `breeds.${id}`;
-    const localized = catalog[key];
+    const localized = catalogs[activeLocale][key] ?? catalogs['en-US'][key];
     if (localized) return localized;
   }
   return fallbackName;

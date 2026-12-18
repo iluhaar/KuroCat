@@ -1,4 +1,5 @@
 import * as T from 'three';
+import { t } from '../i18n';
 import { AQUARIUM_SPECIES_MAP, type AquariumDockSide, type AquariumSpeciesId } from '../aquariumTypes';
 import { buildRibbon } from './ribbon';
 import { buildStars } from './stars';
@@ -65,7 +66,7 @@ export function buildSchool(
     const shadow = makeShadow(0, 0, 0, 1, 1, 0.2);
     const tag = document.createElement('span');
     let language = locale();
-    const labelText = () => (language.toLowerCase().startsWith('zh') ? spec.shortZh : spec.shortEn);
+    const labelText = () => t(`fishing.catch_${spec.id}_short`);
     tag.textContent = labelText();
     tag.hidden = true;
     labels.append(tag);

@@ -1,8 +1,12 @@
 # KuroCat — A gift for a friend
 
+[Українською](README.uk.md)
+
 I made this fork of [the original KuroCat](https://github.com/qianyiai/KuroCat) as a gift for a friend. It features her own cats, so they can keep her company on her desktop while she types.
 
 This fork supports only the desktop app for Windows, macOS, and Linux.
+
+To switch to Ukrainian, right-click the cat and choose **System → Language → Українська**.
 
 ## Run the desktop app
 

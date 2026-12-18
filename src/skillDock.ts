@@ -1,6 +1,6 @@
 import { invoke } from '@tauri-apps/api/core';
 import { listen, type UnlistenFn } from '@tauri-apps/api/event';
-import { getActiveLocale, onLocaleChange } from './i18n';
+import { onLocaleChange, t } from './i18n';
 import type { InstalledSkillMeta } from './menuInlineSkills';
 import { SKILL_HUD_CHANNEL_NAME, type SkillHudBroadcastMessage } from './overheadStack';
 import { CAT_PIANO_DOCK_ICON_SVG, CAT_PIANO_SKILL_ID } from './piano/catPianoSkillMeta';
@@ -94,8 +94,8 @@ function localTodayIso(): string {
   return `${y}-${m}-${day}`;
 }
 
-function isZhLocale(): boolean {
-  return getActiveLocale().toLowerCase().startsWith('zh');
+function dailyTooltip(keys: string, clicks: string, time: string | null): string {
+  return time ? t('skills.report_done', { keys, clicks, time }) : t('skills.report', { keys, clicks });
 }
 
 function formatCompactCount(n: number): string {
@@ -699,27 +699,20 @@ export class SkillDockController {
 
   private buildChips(): SkillDockCustomChip[] {
     const chips: SkillDockCustomChip[] = [];
-    const zh = isZhLocale();
 
     if (this.hasActiveDailyStatsChip()) {
       const keysText = formatCompactCount(this.daily.totalKeys);
       const clicksText = formatCompactCount(this.daily.totalClicks);
       const clockedOut = Boolean(this.daily.clockOutAt);
-      const tooltip = zh
-        ? clockedOut
-          ? `今日打字战绩 · ${keysText} 键 / ${clicksText} 点击 · 已下班 ${this.daily.clockOutAt}（点击打开）`
-          : `今日打字战绩 · ${keysText} 键 / ${clicksText} 点击（点击打开战绩卡）`
-        : clockedOut
-          ? `Daily Typing Report · ${keysText} keys / ${clicksText} clicks · Clocked out ${this.daily.clockOutAt}`
-          : `Daily Typing Report · ${keysText} keys / ${clicksText} clicks (Click to open)`;
+      const tooltip = dailyTooltip(keysText, clicksText, this.daily.clockOutAt);
 
       chips.push({
         id: DAILY_STATS_SKILL_ID,
         accent: clockedOut ? 'lime' : 'violet',
         iconSvg: ICON_DAILY_STATS_SVG,
         valueText: keysText,
-        unitText: zh ? '键' : 'keys',
-        badgeText: clockedOut ? (zh ? '已下班' : 'Off') : undefined,
+        unitText: t('skills.keys'),
+        badgeText: clockedOut ? t('skills.off') : undefined,
         tooltip,
         onClick: () => this.openSkill(DAILY_STATS_SKILL_ID),
       });
@@ -732,10 +725,8 @@ export class SkillDockController {
         accent: 'amber',
         iconSvg: ICON_CAFE_SVG,
         valueText: cupsText,
-        unitText: zh ? '杯' : 'cups',
-        tooltip: zh
-          ? `猫猫咖啡厅 · 今日已冲泡 ${cupsText} 杯（点击开张）`
-          : `Cat Café · ${cupsText} cups brewed today (Click to open)`,
+        unitText: t('skills.cups'),
+        tooltip: t('skills.cafe_tip', { cups: cupsText }),
         onClick: () => this.openSkill(CAT_CAFE_SKILL_ID),
       });
     }
@@ -745,10 +736,8 @@ export class SkillDockController {
         id: CAT_PIANO_SKILL_ID,
         accent: 'amber',
         iconSvg: CAT_PIANO_DOCK_ICON_SVG,
-        valueText: zh ? '钢琴厅' : 'Piano',
-        tooltip: zh
-          ? '猫猫钢琴厅 · 点击展开 3D 三角钢琴舞台'
-          : 'Cat Concert Piano · Click to open 3D Grand Piano',
+        valueText: t('skills.piano'),
+        tooltip: t('skills.piano_tip'),
         onClick: () => this.openSkill(CAT_PIANO_SKILL_ID),
       });
     }
@@ -813,18 +802,10 @@ export class SkillDockController {
       this.render(false);
       return;
     }
-    const zh = isZhLocale();
     const keysText = formatCompactCount(this.daily.totalKeys);
     const clicksText = formatCompactCount(this.daily.totalClicks);
     this.dailyValueEl.textContent = keysText;
-    const clockedOut = Boolean(this.daily.clockOutAt);
-    this.dailyChipEl.title = zh
-      ? clockedOut
-        ? `今日打字战绩 · ${keysText} 键 / ${clicksText} 点击 · 已下班 ${this.daily.clockOutAt}（点击打开）`
-        : `今日打字战绩 · ${keysText} 键 / ${clicksText} 点击（点击打开战绩卡）`
-      : clockedOut
-        ? `Daily Typing Report · ${keysText} keys / ${clicksText} clicks · Clocked out ${this.daily.clockOutAt}`
-        : `Daily Typing Report · ${keysText} keys / ${clicksText} clicks (Click to open)`;
+    this.dailyChipEl.title = dailyTooltip(keysText, clicksText, this.daily.clockOutAt);
 
     if (pulse) {
       this.dailyChipEl.classList.add('is-ticking');

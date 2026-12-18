@@ -1155,7 +1155,7 @@ function applyIncomingState(payload: PianoPanelStatePayload): void {
 
   state = {
     ...payload,
-    locale: 'en-US',
+    locale: resolvePianoLocale(payload.locale),
     customPieces: Array.isArray(payload.customPieces) ? payload.customPieces : [],
     importHint: payload.importHint || '',
     importHintIsErr: Boolean(payload.importHintIsErr),
