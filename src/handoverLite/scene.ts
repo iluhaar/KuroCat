@@ -502,7 +502,7 @@ function loadSharedGear(): Promise<void> {
 export async function prepareActorScene(
   from: CastId,
   to: CastId,
-  accessories?: () => CastAccessorySettings,
+  accessories?: (id: CastId) => CastAccessorySettings,
   isCancelled?: () => boolean,
 ): Promise<ActorScene> {
   cancelWarmFlush();
@@ -566,8 +566,8 @@ export async function prepareActorScene(
     });
   };
 
-  function activeGear() {
-    const gear = accessories?.();
+  function activeGear(id: CastId) {
+    const gear = accessories?.(id);
     return gear && (gear.headphones || gear.collar !== 'none') ? gear : undefined;
   }
   try {
@@ -579,7 +579,7 @@ export async function prepareActorScene(
     if (isCancelled?.()) throw new HandoverCancelledError();
     opening = fromSeat;
 
-    const gearNow = activeGear();
+    const gearNow = activeGear(from) || activeGear(to);
     [drawResidentPose, drawGuest] = await Promise.all([
       getSharedResident(from, fromSeat, isCancelled),
       getSharedGuest(to, toSeat, isCancelled),
@@ -629,11 +629,12 @@ export async function prepareActorScene(
     drawResident,
     drawGuest: guestDraw,
     paintCats(ctx, seconds) {
-      const gear = activeGear();
+      const residentGear = activeGear(from);
+      const guestGear = activeGear(to);
       // Auto headphones may turn on after the bare actors have started moving.
-      if (gear && !warmGearReady) void loadSharedGear().catch(() => {});
-      paintActor(ctx, seconds, drawResident, gear);
-      paintActor(ctx, seconds, guestDraw, gear);
+      if ((residentGear || guestGear) && !warmGearReady) void loadSharedGear().catch(() => {});
+      paintActor(ctx, seconds, drawResident, residentGear);
+      paintActor(ctx, seconds, guestDraw, guestGear);
     },
     pumpWarmup(budgetMs: number) {
       if (released) return;

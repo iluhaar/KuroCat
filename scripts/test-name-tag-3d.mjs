@@ -91,6 +91,42 @@ function buildContourOutlineSamplePts(bodyChubbiness) {
   return bodyCurve.getSpacedPoints(360);
 }
 
+test('handover keeps each actor’s collar and delays the seated name tag until the switch', async () => {
+  const restoreDom = installFakeCanvasDom();
+  try {
+    const { KuroCatEngine3D } = await vite.ssrLoadModule('/src/catEngine3d.ts');
+    for (const [from, to] of [['blue', 'pink'], ['pink', 'blue'], ['blue', 'none'], ['none', 'blue']]) {
+      let tag = { name: 'resident' };
+      const engine = Object.assign(Object.create(KuroCatEngine3D.prototype), {
+        film: { visible: false },
+        handoverCoalesceTimer: null,
+        collarId: from,
+        collarGroup: {},
+        collarMat: { color: new THREE.Color() },
+        knittingPersisted: { christmasScarfUnlocked: false },
+        nameTag3d: { isCollarTagActive: () => false, setConfig: config => { tag = config; } },
+        placeHeadAndCollar() {},
+        syncCollarVisibilityForScarf() {},
+        updateNameTag3D() {},
+        wakeRendering() {},
+      });
+      engine.setCollar(to);
+      engine.setNameTag({ name: 'guest' });
+      assert.equal(engine.collarId, from);
+      assert.equal(tag.name, 'resident');
+      engine.film.visible = true;
+      assert.equal(engine.handoverAccessories(false).collar, from);
+      assert.equal(engine.handoverAccessories(true).collar, to);
+      engine.film = null;
+      engine.applyIncomingCollar();
+      assert.equal(engine.collarId, to);
+      assert.equal(tag.name, 'guest');
+    }
+  } finally {
+    restoreDom();
+  }
+});
+
 test('#181 / PR #221: 3D name-tag strap matches ordinary collar scale without double bodyChubbiness scaling', async () => {
   const restoreDom = installFakeCanvasDom();
   try {
@@ -101,6 +137,7 @@ test('#181 / PR #221: 3D name-tag strap matches ordinary collar scale without do
     const defaultPts = buildContourOutlineSamplePts(1.0);
     const engine = Object.assign(Object.create(KuroCatEngine3D.prototype), {
       collarY,
+      knittingPersisted: { christmasScarfUnlocked: false },
       outlineSamplePts: defaultPts,
       headMount: new THREE.Group(),
       collarGroup: new THREE.Group(),

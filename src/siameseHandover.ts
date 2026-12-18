@@ -103,7 +103,7 @@ export class CastHandover {
   private disposed = false;
 
   public constructor(anchor: THREE.Vector3, from: CastId, to: CastId, pixelsPerWorldUnit: () => number,
-    prepareStage?: (player: CastHandover) => Promise<boolean | 'narrow'>, accessories?: () => CastAccessorySettings,
+    prepareStage?: (player: CastHandover) => Promise<boolean | 'narrow'>, accessories?: (id: CastId) => CastAccessorySettings,
     onCacheFlushed?: () => void, onPrepareTrim?: () => void, onReady?: () => void) {
     this.mesh.visible = false;
     this.mesh.rotation.x = -elevation;
@@ -112,7 +112,7 @@ export class CastHandover {
   }
 
   private async prepare(from: CastId, to: CastId, pixelsPerWorldUnit: () => number,
-    prepareStage?: (player: CastHandover) => Promise<boolean | 'narrow'>, accessories?: () => CastAccessorySettings,
+    prepareStage?: (player: CastHandover) => Promise<boolean | 'narrow'>, accessories?: (id: CastId) => CastAccessorySettings,
     onCacheFlushed?: () => void, onPrepareTrim?: () => void, onReady?: () => void): Promise<void> {
     try {
       const {

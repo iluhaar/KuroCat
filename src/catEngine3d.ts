@@ -2076,6 +2076,8 @@ export class KuroCatEngine3D {
   private handoverCoalesceTimer: number | null = null;
   private pendingHandoverFrom: CatSkinConfig | null = null;
   private pendingHandoverTarget: CatSkinConfig | null = null;
+  private incomingCollar: CollarColorId | null = null;
+  private incomingTag: Partial<CatNameTagConfig> | null = null;
   private readonly handleContextRestored = (): void => {
     this.applyChromaKeyState();
     this.wakeRendering();
@@ -4848,9 +4850,12 @@ export class KuroCatEngine3D {
   }
 
   public setCatSkin(skin: CatSkinConfig): void {
+    const target = this.film?.nextSkin ?? this.pendingHandoverTarget;
+    if (target && target.id !== skin.id) this.clearIncomingCollar();
     this.clearPendingHandoverCoalesce(true);
     if (this.film) this.releaseCastHandover();
     this.currentSkin = skin;
+    this.applyIncomingCollar();
     if (skin.id === 'naiwa') {
       if (this.plazaCustomAdapter) {
         this.plazaCustomAdapter.setVisible(false);
@@ -5261,7 +5266,7 @@ export class KuroCatEngine3D {
               return expanded && g !== null && g.width > g.baseWidth + 80 ? true : 'narrow';
             }
           : undefined,
-        () => ({ collar: this.collarId, headphones: this.headsetOn }),
+        (id) => this.handoverAccessories(id === nextSkin.id),
         () => {
           if (!this.disposed && !this.film && this.handoverCoalesceTimer === null) {
             this.onDeepSleep?.();
@@ -5305,6 +5310,11 @@ export class KuroCatEngine3D {
       prevSkinOverride ??
       this.currentSkin;
 
+    // A rapid switch may promote the visible guest to resident, or discard
+    // a guest that never appeared. Only promote its collar in the first case.
+    const previousTarget = activeFilm?.nextSkin ?? this.pendingHandoverTarget;
+    if (previousTarget && previousTarget.id !== fromSkin?.id) this.clearIncomingCollar();
+
     const canHandover =
       !this.disposed &&
       isCastSkin(fromSkin) &&
@@ -5331,6 +5341,7 @@ export class KuroCatEngine3D {
       }
       if (activeFilm) {
         this.releaseCastHandover(false, true);
+        this.applyIncomingCollar();
         if (this.currentSkin?.id !== fromSkin.id) {
           this.currentSkin = fromSkin;
           this.applyContourGeometry(fromSkin);
@@ -5362,7 +5373,29 @@ export class KuroCatEngine3D {
     this.launchCastHandover(fromSkin, nextSkin);
   }
 
+  private handoverAccessories(incoming: boolean) {
+    return {
+      collar: incoming ? this.incomingCollar ?? 'none' : this.collarId,
+      headphones: this.headsetOn,
+    };
+  }
+
+  private clearIncomingCollar(): void {
+    this.incomingCollar = null;
+    this.incomingTag = null;
+  }
+
+  private applyIncomingCollar(): void {
+    if (this.incomingCollar !== null) this.setCollar(this.incomingCollar);
+    if (this.incomingTag) this.setNameTag(this.incomingTag);
+    this.clearIncomingCollar();
+  }
+
   public setCollar(id: CollarColorId): void {
+    if (this.isHandoverActive()) {
+      this.incomingCollar = id;
+      return;
+    }
     this.collarId = id;
     if (id === 'none' || this.nameTag3d.isCollarTagActive() || this.isChristmasScarfRenderedNow()) {
       this.collarGroup.visible = false;
@@ -5535,6 +5568,10 @@ export class KuroCatEngine3D {
   }
 
   public setNameTag(config: Partial<CatNameTagConfig>): void {
+    if (this.isHandoverActive()) {
+      this.incomingTag = config;
+      return;
+    }
     this.nameTag3d.setConfig(config);
     this.syncCollarVisibilityForScarf();
     this.placeHeadAndCollar(0);
