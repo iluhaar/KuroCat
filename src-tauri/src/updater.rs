@@ -4,6 +4,8 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Mutex, OnceLock};
 use tauri::{AppHandle, Emitter};
 
+// Keep disabled until this fork has its own release feeds and download URLs.
+const APP_UPDATES_ENABLED: bool = false;
 const OFFICIAL_API_LATEST: &str = "https://kurocat.org/releases/latest.json";
 const CNB_API_LATEST: &str = "https://cnb.cool/kurocat/KuroCat/-/git/raw/main/latest.json";
 const REPO_API_LATEST: &str = "https://api.github.com/repos/qianyiai/KuroCat/releases/latest";
@@ -1840,6 +1842,9 @@ fn fetch_latest_release_json(background: bool) -> Result<String, String> {
 }
 
 fn check_latest_update_inner(background: bool) -> Result<UpdateInfo, String> {
+    if !APP_UPDATES_ENABLED {
+        return Err("App update checks are disabled in this fork.".into());
+    }
     let raw_json = fetch_latest_release_json(background)?;
     let rel: GhRelease = serde_json::from_str(&raw_json)
         .map_err(|e| format!("解析最新版本信息失败: {}", e))?;
@@ -2432,6 +2437,9 @@ fn sleep_interval_with_wake_detect(target_secs: u64) {
 }
 
 pub fn start_background_update_checker(app: AppHandle) {
+    if !APP_UPDATES_ENABLED {
+        return;
+    }
     std::thread::spawn(move || {
         // Gentle initial delay after launch so startup stays instant & quiet
         std::thread::sleep(std::time::Duration::from_secs(BG_UPDATE_INITIAL_DELAY_SECS));
