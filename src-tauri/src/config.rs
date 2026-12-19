@@ -901,8 +901,11 @@ pub fn config_path() -> PathBuf {
 }
 
 pub fn load_settings() -> AppSettings {
-    let path = config_path();
-    if let Ok(content) = fs::read_to_string(&path) {
+    load_settings_from(&config_path())
+}
+
+fn load_settings_from(path: &std::path::Path) -> AppSettings {
+    if let Ok(content) = fs::read_to_string(path) {
         if let Ok(mut parsed) = serde_json::from_str::<AppSettings>(&content) {
             #[cfg(any(target_os = "macos", test))]
             {
@@ -944,6 +947,17 @@ pub fn load_settings() -> AppSettings {
             parsed.companion_bubble_style =
                 normalize_companion_bubble_style(&parsed.companion_bubble_style);
             return parsed;
+        }
+    }
+    #[cfg(any(windows, test))]
+    if !path.exists() {
+        // NSIS $LANGUAGE is the decimal Windows language ID (1058 = Ukrainian).
+        let language = fs::read_to_string(path.with_file_name("installer-language"));
+        if matches!(language.as_deref(), Ok("1058")) {
+            return AppSettings {
+                language: "uk-UA".to_string(),
+                ..AppSettings::default()
+            };
         }
     }
     AppSettings::default()
@@ -1306,6 +1320,22 @@ mod tests {
         assert_eq!(parsed.tail_key_mode, "smart");
         assert_eq!(parsed.tail_key_ids, default_tail_key_ids());
         assert!(!parsed.typing_sound_enabled);
+    }
+
+    #[test]
+    fn installer_language_only_applies_before_settings_are_saved() {
+        let dir = std::env::temp_dir().join(format!("kurocat-language-{}", std::process::id()));
+        fs::create_dir(&dir).unwrap();
+        let path = dir.join("settings.json");
+        let marker = dir.join("installer-language");
+        assert_eq!(load_settings_from(&path).language, "en-US");
+        fs::write(&marker, "1033").unwrap();
+        assert_eq!(load_settings_from(&path).language, "en-US");
+        fs::write(&marker, "1058").unwrap();
+        assert_eq!(load_settings_from(&path).language, "uk-UA");
+        fs::write(&path, serde_json::to_vec(&AppSettings::default()).unwrap()).unwrap();
+        assert_eq!(load_settings_from(&path).language, "en-US");
+        fs::remove_dir_all(dir).unwrap();
     }
 
     #[test]

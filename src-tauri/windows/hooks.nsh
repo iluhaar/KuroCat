@@ -46,6 +46,16 @@
 !macroend
 
 !macro NSIS_HOOK_POSTINSTALL
+  ; Leave settings.json creation to the app's first-run setup.
+  CreateDirectory "$APPDATA\kuro-cat-pet"
+  ClearErrors
+  FileOpen $R8 "$APPDATA\kuro-cat-pet\installer-language" w
+  IfErrors _kurocat_language_done
+    FileWrite $R8 "$LANGUAGE"
+    FileClose $R8
+  _kurocat_language_done:
+  ClearErrors
+
   ; Clean up any renamed-aside previous executable if unlocked now
   Delete "$INSTDIR\${MAINBINARYNAME}.exe.old"
   ; Remove legacy <=v4.2 autostart registry value if present

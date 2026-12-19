@@ -6,7 +6,7 @@ I made this fork of [the original KuroCat](https://github.com/qianyiai/KuroCat) 
 
 This fork supports only the desktop app for Windows, macOS, and Linux.
 
-To switch to Ukrainian, right-click the cat and choose **System → Language → Українська**.
+On Windows, KuroCat starts in the language you selected during installation. To switch to Ukrainian later, right-click the cat and choose **System → Language → Українська**.
 
 ## Run the desktop app
 
