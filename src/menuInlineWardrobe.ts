@@ -7,8 +7,6 @@ import {
 } from './catSkins';
 import {
   DEFAULT_PLAZA_BASE_URL,
-  normalizePlazaBaseUrl,
-  openPackageInStudioWeb,
   resolveAccessoryCodeAsync,
   resolveAdoptCode,
 } from './wardrobeCodec';
@@ -20,7 +18,6 @@ import {
   type AccessoryPackageSpec,
   type AccessorySlot,
   type AccessoryTabSlot,
-  type PlazaAdoptPackage,
   type WardrobeImportedAccessory,
   type WardrobeImportedSkin,
   type WardrobeSkinAssets,
@@ -58,7 +55,6 @@ const SLOT_LABELS: Record<AccessoryTabSlot, string> = {
 
 const SLOT_ORDER: readonly AccessoryTabSlot[] = ['headTop', 'face', 'neck', 'headset'];
 
-const ICON_PEN_SVG = `<svg width="10.5" height="10.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>`;
 const ICON_DELETE_SVG = `<svg width="10.5" height="10.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>`;
 const ICON_ADJUST_SVG = `<svg width="10.5" height="10.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><circle cx="9" cy="7" r="2"/><line x1="4" y1="17" x2="20" y2="17"/><circle cx="15" cy="17" r="2"/></svg>`;
 const ICON_UNEQUIP_SVG = `<svg width="10.5" height="10.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="2" y1="2" x2="22" y2="22"/></svg>`;
@@ -222,7 +218,6 @@ const skinDrawerEl = document.getElementById('inline-skin-import-drawer') as HTM
 const btnSkinToggleEl = document.getElementById('btn-inline-skin-import-toggle') as HTMLButtonElement | null;
 const skinCodeInputEl = document.getElementById('inline-skin-code-input') as HTMLInputElement | null;
 const btnSkinImportEl = document.getElementById('btn-inline-skin-import') as HTMLButtonElement | null;
-const btnOpenPlazaEl = document.getElementById('btn-inline-open-plaza') as HTMLButtonElement | null;
 const skinStatusEl = document.getElementById('inline-skin-status') as HTMLDivElement | null;
 
 const importedSkinsWrapEl = document.getElementById('inline-imported-skins-wrap') as HTMLDivElement | null;
@@ -679,45 +674,6 @@ async function toggleImportedAccessory(item: WardrobeImportedAccessory): Promise
   }
 }
 
-async function editImportedSkinInStudio(imp: WardrobeImportedSkin): Promise<void> {
-  try {
-    let assets: WardrobeSkinAssets = {};
-    if (
-      host?.isTauri() &&
-      (imp.hasCustomParts2D ||
-        imp.hasCustomParts3D ||
-        imp.hasSprite2D ||
-        imp.hasProcedural3D ||
-        imp.hasGlb3D ||
-        imp.accessories?.customSlotMeta)
-    ) {
-      assets = await invoke<WardrobeSkinAssets>('get_wardrobe_skin_assets', { id: imp.id }).catch(() => ({}));
-    }
-    const pkg: PlazaAdoptPackage = {
-      schemaVersion: 1,
-      kind: 'kurocat_skin_package',
-      shortCode: imp.shortCode,
-      id: imp.id,
-      title: imp.name,
-      author: imp.author || '',
-      description: imp.description || '',
-      dimensions: imp.dimensions || ['3d', '2d'],
-      preferredMode: imp.preferredMode === '2d' ? '2d' : '3d',
-      skin: imp.skin,
-      accessories: {
-        ...(imp.accessories || createEmptyLoadout()),
-        ...(assets.customSlotAccessories ? { customSlotAccessories: assets.customSlotAccessories } : {}),
-        ...(assets.customSticker ? { customSticker: assets.customSticker } : {}),
-      },
-      customParts2D: assets.customParts2D,
-      customParts3D: assets.customParts3D,
-    };
-    await openPackageInStudioWeb(pkg, wardrobe.plazaBaseUrl);
-  } catch (err) {
-    showStatus(skinStatusEl, `打开工坊失败：${err instanceof Error ? err.message : String(err)}`, 'err');
-  }
-}
-
 async function handleImportCode(inputEl: HTMLInputElement | null, statusEl: HTMLElement | null): Promise<void> {
   if (!inputEl) return;
   const raw = inputEl.value.trim();
@@ -790,12 +746,12 @@ async function handleImportCode(inputEl: HTMLInputElement | null, statusEl: HTML
       } else if (isNaiwa && (!slotSupported || !supportsCurDim)) {
         showStatus(statusEl, `已收录「${payload.name}」（奶蛙暂仅支持 3D 帽子与眼镜，切回猫咪即可佩戴~）`, 'ok');
       } else if (isNaiwa) {
-        showStatus(statusEl, `已为奶蛙戴上「${payload.name}」（可在下方广场饰品微调位置）`, 'ok');
+        showStatus(statusEl, `已为奶蛙戴上「${payload.name}」（可在下方导入饰品微调位置）`, 'ok');
       } else if (!supportsCurDim) {
         const onlyDim = payload.dimensions[0]?.toUpperCase() || '2D';
         showStatus(statusEl, `已收录「${payload.name}」（仅支持 ${onlyDim} 模式，切换后可佩戴）`, 'ok');
       } else {
-        showStatus(statusEl, `已直接佩戴「${payload.name}」（可在下方广场饰品调节）`, 'ok');
+        showStatus(statusEl, `已直接佩戴「${payload.name}」（可在下方导入饰品调节）`, 'ok');
       }
     } catch (err) {
       showStatus(statusEl, err instanceof Error ? err.message : String(err), 'err');
@@ -930,18 +886,6 @@ function renderImportedSkins(): void {
       }
     });
     row.appendChild(mainBtn);
-
-    const editBtn = document.createElement('button');
-    editBtn.type = 'button';
-    editBtn.className = 'inline-chip-icon-btn';
-    editBtn.title = '在捏猫工坊中编辑';
-    editBtn.setAttribute('aria-label', 'Edit in studio');
-    editBtn.innerHTML = ICON_PEN_SVG;
-    editBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      void editImportedSkinInStudio(imp);
-    });
-    row.appendChild(editBtn);
 
     const delBtn = document.createElement('button');
     delBtn.type = 'button';
@@ -1199,15 +1143,6 @@ export function initInlineWardrobe(h: InlineWardrobeHost): void {
     if (e.key === 'Enter' && !e.isComposing) {
       e.preventDefault();
       void handleImportCode(skinCodeInputEl, skinStatusEl);
-    }
-  });
-
-  btnOpenPlazaEl?.addEventListener('click', () => {
-    const url = normalizePlazaBaseUrl(wardrobe.plazaBaseUrl);
-    if (host?.isTauri()) {
-      void invoke('open_plaza_url', { url }).catch(() => {});
-    } else {
-      window.open(url, '_blank', 'noopener');
     }
   });
 

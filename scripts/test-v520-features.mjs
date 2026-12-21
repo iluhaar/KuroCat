@@ -384,7 +384,6 @@ test('English has complete knitting, wardrobe/plaza, and naiwa keys', () => {
     'menu.santa_hat_label',
     'menu.open_wardrobe',
     'menu.open_wardrobe_title',
-    'menu.inline_open_studio',
     'menu.inline_import_btn',
     'menu.inline_import_title',
     'menu.inline_import_placeholder',

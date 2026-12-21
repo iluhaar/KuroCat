@@ -1,4 +1,3 @@
-import { invoke } from '@tauri-apps/api/core';
 import { findOfflinePlazaPreset } from './plazaSeedPresets';
 import type {
   AccessoryAnimKind,
@@ -500,58 +499,6 @@ export async function resolveAdoptCode(
   };
 }
 
-async function openStudioUrl(url: string): Promise<void> {
-  if (typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window) {
-    await invoke('open_plaza_url', { url });
-  } else if (typeof window !== 'undefined') {
-    window.location.assign(url);
-  }
-}
-
-/**
- * Hands off a local skin package from the KuroCat desktop client back to the Web Studio (`?edit=<id>`)
- * so clicking「修改」opens the exact cat (including 2D/3D custom cropped parts & accessories) ready to edit!
- */
-export async function openPackageInStudioWeb(
-  pkg: PlazaAdoptPackage,
-  plazaBaseUrl = DEFAULT_PLAZA_BASE_URL,
-  options?: { tab?: 'acc'; slot?: AccessoryTabSlot },
-): Promise<{ ok: boolean; viaSession: boolean }> {
-  const base = normalizePlazaBaseUrl(plazaBaseUrl);
-  const queryTail =
-    options?.tab === 'acc'
-      ? `&tab=acc${options.slot ? `&slot=${encodeURIComponent(options.slot)}` : ''}`
-      : '';
-
-  try {
-    const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), 5000);
-    const resp = await fetch(`${base}/api/studio/edit-session`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(pkg),
-      signal: ctrl.signal,
-    });
-    clearTimeout(timer);
-    if (resp.ok) {
-      const data = (await resp.json()) as { ok?: boolean; editId?: string };
-      if (data.ok && data.editId) {
-        const url = `${base}/?edit=${encodeURIComponent(data.editId)}${queryTail}`;
-        await openStudioUrl(url);
-        return { ok: true, viaSession: true };
-      }
-    }
-  } catch {
-    // Fallback to offline hash payload when local plaza server is unreachable
-  }
-
-  const offlineCode = await encodeOfflineAdoptCode(pkg);
-  const hashQuery = options?.tab === 'acc' ? `?tab=acc${options.slot ? `&slot=${encodeURIComponent(options.slot)}` : ''}` : '';
-  const url = `${base}/${hashQuery}#edit-b64=${encodeURIComponent(offlineCode)}`;
-  await openStudioUrl(url);
-  return { ok: true, viaSession: false };
-}
-
 export interface StandaloneAccessoryPayload {
   slot: AccessoryTabSlot;
   accessoryId: string;
@@ -726,7 +673,7 @@ export function resolveAccessoryCode(
     if (byId) return { ok: true, payload: { ...byId, dimensions: [...byId.dimensions] } };
     return {
       ok: false,
-      error: `未识别的饰品码「${upper.slice(0, 18)}」，请在皮肤广场饰品库复制最新饰品码`,
+      error: `未识别的饰品码「${upper.slice(0, 18)}」，请检查饰品码`,
     };
   }
 
@@ -937,11 +884,11 @@ export async function resolveAccessoryCodeAsync(
   if (sawNetworkError) {
     return {
       ok: false,
-      error: `无法连接皮肤广场拉取饰品「${upper.slice(0, 18)}」，请检查网络后重试`,
+      error: `无法下载饰品「${upper.slice(0, 18)}」，请检查网络后重试`,
     };
   }
   return {
     ok: false,
-    error: `未找到饰品码「${upper.slice(0, 18)}」，请确认已在皮肤广场饰品库复制最新饰品码`,
+    error: `未找到饰品码「${upper.slice(0, 18)}」，请检查饰品码`,
   };
 }

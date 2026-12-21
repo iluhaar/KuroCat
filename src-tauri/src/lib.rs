@@ -3860,19 +3860,6 @@ async fn delete_wardrobe_thumb_prefix(prefix: String) -> Result<(), String> {
     .map_err(|e| e.to_string())
 }
 
-#[tauri::command]
-fn open_plaza_url(url: String) -> Result<(), String> {
-    let trimmed = url.trim();
-    if !(trimmed.starts_with("http://127.0.0.1")
-        || trimmed.starts_with("http://localhost")
-        || trimmed.starts_with("https://"))
-    {
-        return Err("仅允许打开 http://127.0.0.1、http://localhost 或 https:// 链接".to_string());
-    }
-    updater::open_url_in_browser(trimmed);
-    Ok(())
-}
-
 // --- KuroCat Skills & Daily Activity Stats IPC ---
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -12741,7 +12728,6 @@ pub fn run() {
             get_wardrobe_thumbs,
             save_wardrobe_thumb,
             delete_wardrobe_thumb_prefix,
-            open_plaza_url,
             skills_list,
             piano_list_scores,
             piano_delete_score,

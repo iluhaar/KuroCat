@@ -4092,23 +4092,6 @@ pub fn dispatch_ipc_command(app: &AppHandle, label: &str, cmd: &str, args: Value
             wardrobe::delete_thumbs_with_prefix(prefix);
             json_ok(Value::Null)
         }
-        "open_plaza_url" => {
-            let trimmed = args
-                .get("url")
-                .and_then(|v| v.as_str())
-                .unwrap_or("")
-                .trim();
-            if !(trimmed.starts_with("http://127.0.0.1")
-                || trimmed.starts_with("http://localhost")
-                || trimmed.starts_with("https://"))
-            {
-                return IpcReply::Error(
-                    "仅允许打开 http://127.0.0.1、http://localhost 或 https:// 链接".to_string(),
-                );
-            }
-            updater::open_url_in_browser(trimmed);
-            json_ok(Value::Null)
-        }
         "skills_list" => json_ok(skills::list_installed_skills()),
         "skills_install" => {
             let code = args.get("code").and_then(|v| v.as_str()).unwrap_or("");

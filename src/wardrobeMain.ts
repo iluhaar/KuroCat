@@ -17,8 +17,6 @@ import {
 } from './catNameTag';
 import {
   DEFAULT_PLAZA_BASE_URL,
-  normalizePlazaBaseUrl,
-  openPackageInStudioWeb,
   resolveAccessoryCodeAsync,
   resolveAdoptCode,
 } from './wardrobeCodec';
@@ -37,7 +35,6 @@ import {
   type AccessorySlot,
   type AccessoryTabSlot,
   type CustomSlotAccessory,
-  type PlazaAdoptPackage,
   type WardrobeImportedAccessory,
   type WardrobeImportedSkin,
   type WardrobeSkinAssets,
@@ -968,94 +965,6 @@ async function clearAllPlazaAccessories(): Promise<void> {
   }
 }
 
-async function buildFullPackageForSkin(imp: WardrobeImportedSkin): Promise<PlazaAdoptPackage> {
-  let assets: WardrobeSkinAssets = {};
-  if (isTauriRuntime) {
-    try {
-      assets = await invoke<WardrobeSkinAssets>('get_wardrobe_skin_assets', { id: imp.id });
-    } catch {
-      assets = {};
-    }
-  } else {
-    assets = previewAssetsMap.get(imp.id) || {};
-  }
-  const mergedAccessories: AccessoryLoadout = cloneWardrobeData(imp.accessories || createEmptyLoadout());
-  if (assets.customSlotAccessories && Object.keys(assets.customSlotAccessories).length > 0) {
-    mergedAccessories.customSlotAccessories = assets.customSlotAccessories;
-  }
-  if (assets.customSticker) {
-    mergedAccessories.customSticker = assets.customSticker;
-  }
-  return {
-    schemaVersion: 1,
-    kind: 'kurocat_skin_package',
-    shortCode: imp.shortCode,
-    id: imp.id,
-    title: imp.name,
-    author: imp.author,
-    description: imp.description,
-    dimensions: imp.dimensions,
-    preferredMode: imp.preferredMode,
-    skin: cloneWardrobeData(imp.skin),
-    accessories: mergedAccessories,
-    ...(assets.customParts2D && Object.keys(assets.customParts2D).length > 0
-      ? { customParts2D: assets.customParts2D }
-      : {}),
-    ...(assets.customParts3D && Object.keys(assets.customParts3D).length > 0
-      ? { customParts3D: assets.customParts3D }
-      : {}),
-  };
-}
-
-async function editImportedSkinInWeb(imp: WardrobeImportedSkin, options?: { tab?: 'acc'; slot?: AccessoryTabSlot }): Promise<void> {
-  try {
-    const pkg = await buildFullPackageForSkin(imp);
-    await openPackageInStudioWeb(pkg, wardrobe.plazaBaseUrl, options);
-  } catch (err) {
-    showStatus(importStatusEl, `打开皮肤广场失败：${String(err)}`, 'err');
-  }
-}
-
-async function editAccessoryInWeb(item: WardrobeImportedAccessory): Promise<void> {
-  const sourceSkin = item.sourceSkinId
-    ? wardrobe.importedSkins.find((s) => s.id === item.sourceSkinId)
-    : undefined;
-  if (sourceSkin) {
-    await editImportedSkinInWeb(sourceSkin, { tab: 'acc', slot: item.slot });
-    return;
-  }
-  const activeCat = catList.find((c) => c.id === settings.catBreed) ?? catList[0];
-  const acc: AccessoryLoadout = cloneWardrobeData(wardrobe.activeAccessories || createEmptyLoadout());
-  if (!item.hasCustomImage) {
-    if (item.slot === 'headset') acc.headset = true;
-    else {
-      acc[item.slot] = item.accessoryId;
-      if (item.slot === 'headTop') {
-        if (item.color) acc.headTopColor = item.color;
-        if (item.accent) acc.headTopAccent = item.accent;
-      } else if (item.slot === 'neck') {
-        if (item.color) acc.neckColor = item.color;
-        if (item.accent) acc.neckAccent = item.accent;
-      }
-    }
-  }
-  const pkgDim = resolveAccessoryDim(item);
-  const pkg: PlazaAdoptPackage = {
-    schemaVersion: 1,
-    kind: 'kurocat_skin_package',
-    shortCode: pkgDim === '2d' ? 'KC2D-CUSTOM' : 'KC3D-CUSTOM',
-    id: activeCat.id,
-    title: activeCat.name,
-    author: '本地修改',
-    description: '',
-    dimensions: [pkgDim],
-    preferredMode: pkgDim,
-    skin: cloneWardrobeData(activeCat),
-    accessories: acc,
-  };
-  await openPackageInStudioWeb(pkg, wardrobe.plazaBaseUrl, { tab: 'acc', slot: item.slot });
-}
-
 async function handleImportCode(inputEl: HTMLInputElement, statusEl: HTMLElement): Promise<void> {
   const raw = inputEl.value.trim();
   if (!raw) {
@@ -1178,7 +1087,6 @@ async function handleImportCode(inputEl: HTMLInputElement, statusEl: HTMLElement
 
 const ICON_ADJUST_SVG = `<svg width="11.5" height="11.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"/><circle cx="9" cy="6" r="2.2" fill="currentColor"/><line x1="4" y1="12" x2="20" y2="12"/><circle cx="15" cy="12" r="2.2" fill="currentColor"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="10" cy="18" r="2.2" fill="currentColor"/></svg>`;
 
-const ICON_PEN_SVG = `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>`;
 
 const ICON_MINUS_SVG = `<svg width="11.5" height="11.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/></svg>`;
 
@@ -1307,17 +1215,6 @@ function renderImportedPresets(): void {
     const actions = document.createElement('div');
     actions.className = 'wardrobe-tile-actions';
 
-    const editBtn = document.createElement('button');
-    editBtn.type = 'button';
-    editBtn.className = 'wardrobe-tile-act-btn';
-    editBtn.title = '在捏猫网页中修改此预设';
-    editBtn.setAttribute('aria-label', '修改');
-    editBtn.innerHTML = ICON_PEN_SVG;
-    editBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      void editImportedSkinInWeb(imp);
-    });
-
     const delBtn = document.createElement('button');
     delBtn.type = 'button';
     delBtn.className = 'wardrobe-tile-act-btn danger';
@@ -1340,7 +1237,6 @@ function renderImportedPresets(): void {
       }
     });
 
-    actions.appendChild(editBtn);
     actions.appendChild(delBtn);
     tile.appendChild(actions);
 
@@ -1502,27 +1398,6 @@ function renderImportedAccessories(): void {
         }
       });
       actions.appendChild(adjBtn);
-    }
-
-    const accDef = !item.hasCustomImage && !item.hasCommunitySpec ? ACCESSORY_DEFAULTS[item.accessoryId] : undefined;
-    const canRecolorEdit = Boolean(
-      !item.hasCustomImage &&
-        !item.hasCommunitySpec &&
-        (item.slot === 'headTop' || item.slot === 'neck') &&
-        accDef?.recolorable,
-    );
-    if (canRecolorEdit) {
-      const editBtn = document.createElement('button');
-      editBtn.type = 'button';
-      editBtn.className = 'wardrobe-tile-act-btn';
-      editBtn.title = '在网页工坊编辑此饰品配色';
-      editBtn.setAttribute('aria-label', '修改');
-      editBtn.innerHTML = ICON_PEN_SVG;
-      editBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        void editAccessoryInWeb(item);
-      });
-      actions.appendChild(editBtn);
     }
 
     const delBtn = document.createElement('button');
@@ -1858,12 +1733,6 @@ async function refreshFromBackend(): Promise<void> {
 
 function bindEvents(): void {
   document.getElementById('btn-close-wardrobe')?.addEventListener('click', closeWardrobe);
-  document.getElementById('btn-wardrobe-open-plaza')?.addEventListener('click', () => {
-    void invoke('open_plaza_url', { url: normalizePlazaBaseUrl(wardrobe.plazaBaseUrl) });
-  });
-  document.getElementById('btn-go-studio')?.addEventListener('click', () => {
-    void invoke('open_plaza_url', { url: normalizePlazaBaseUrl(wardrobe.plazaBaseUrl) });
-  });
 
   document.querySelectorAll<HTMLButtonElement>('[data-wtab]').forEach((btn) => {
     btn.addEventListener('click', () => {
