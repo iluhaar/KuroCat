@@ -126,7 +126,7 @@ pub fn pick_text_file(
     let clean_title = title
         .map(|s| s.trim().chars().take(64).collect::<String>())
         .filter(|s| !s.is_empty())
-        .unwrap_or_else(|| "KuroCat · 选择导入文本文件".to_string());
+        .unwrap_or_else(|| "Little Friends · 选择导入文本文件".to_string());
 
     let Some(path) = show_open_dialog(&clean_title, &allowed)? else {
         return Ok(SkillFilePickResult {
@@ -170,7 +170,7 @@ pub fn save_text_file(
     let clean_title = title
         .map(|s| s.trim().chars().take(64).collect::<String>())
         .filter(|s| !s.is_empty())
-        .unwrap_or_else(|| "KuroCat · 导出文本文件".to_string());
+        .unwrap_or_else(|| "Little Friends · 导出文本文件".to_string());
     let clean_name = sanitize_default_text_filename(default_name, &allowed);
 
     let Some(mut path) = show_save_dialog(&clean_title, &clean_name, &allowed)? else {

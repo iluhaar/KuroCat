@@ -324,7 +324,7 @@ function renderStaticChrome(): void {
   const maxSlots = aquariumState.maxSlots || AQUARIUM_MAX_SLOTS;
   const dupTotal = getTotalDuplicates();
 
-  document.title = `KuroCat · ${t('fishing.bar_aquarium')}`;
+  document.title = `Little Friends · ${t('fishing.bar_aquarium')}`;
   statusTextEl.textContent = `${t('fishing.bar_aquarium')} · ${count} / ${maxSlots}`;
   closeTankBtn.title = t('aquarium.close');
   dragBtn.title = t('aquarium.drag');

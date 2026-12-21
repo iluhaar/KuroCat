@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Sign KuroCat for macOS with a stable identity so privacy permissions survive updates.
+# Sign Little Friends for macOS with a stable identity so privacy permissions survive updates.
 #
 # macOS stores Accessibility / Input Monitoring grants together with the app's designated
 # requirement. An ad hoc signature pins that requirement to the binary hash, so every release
@@ -28,9 +28,9 @@ usage() {
   cat <<'EOF'
 Usage:
   scripts/macos-codesign.sh create-cert <output-dir>
-  scripts/macos-codesign.sh sign <KuroCat.app>
-  scripts/macos-codesign.sh requirement <KuroCat.app>
-  scripts/macos-codesign.sh verify <KuroCat.app> [designated-requirement]
+  scripts/macos-codesign.sh sign <Little Friends.app>
+  scripts/macos-codesign.sh requirement <Little Friends.app>
+  scripts/macos-codesign.sh verify <Little Friends.app> [designated-requirement]
   scripts/macos-codesign.sh verify-artifact <file.dmg|file.app.tar.gz> <designated-requirement>
 EOF
   exit "${1:-2}"
@@ -177,7 +177,7 @@ sign_app() {
   requirement="$(print_requirement "$app")"
   echo "Designated requirement: $requirement"
   if [[ "$requirement" == *cdhash* ]]; then
-    warn "KuroCat is signed ad hoc, so users have to grant Accessibility and Input Monitoring again after every update. Set MACOS_SIGNING_CERT_P12_BASE64 and MACOS_SIGNING_CERT_PASSWORD to keep the grants."
+    warn "Little Friends is signed ad hoc, so users have to grant Accessibility and Input Monitoring again after every update. Set MACOS_SIGNING_CERT_P12_BASE64 and MACOS_SIGNING_CERT_PASSWORD to keep the grants."
     step_summary "macOS signing: ad hoc. Users have to grant Accessibility and Input Monitoring again after updating."
   else
     step_summary "macOS signing: $requirement"
@@ -272,7 +272,7 @@ Add it to the repository's GitHub Actions secrets:
   gh secret set MACOS_SIGNING_CERT_PASSWORD < "$out/kurocat-signing.password"
 
 Back up kurocat-signing.p12 and its password, and sign every release with this certificate.
-With a different certificate macOS treats KuroCat as a new app, and users have to grant
+With a different certificate macOS treats Little Friends as a new app, and users have to grant
 the permissions again.
 EOF
 }

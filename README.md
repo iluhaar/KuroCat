@@ -1,4 +1,4 @@
-# KuroCat — A gift for a friend
+# Little Friends — A gift for a friend
 
 [Українською](README.uk.md)
 
@@ -6,7 +6,7 @@ I made this fork of [the original KuroCat](https://github.com/qianyiai/KuroCat) 
 
 This fork supports only the desktop app for Windows, macOS, and Linux.
 
-On Windows, KuroCat starts in the language you selected during installation. To switch to Ukrainian later, right-click the cat and choose **System → Language → Українська**.
+On Windows, Little Friends starts in the language you selected during installation. To switch to Ukrainian later, right-click the cat and choose **System → Language → Українська**.
 
 ## Run the desktop app
 

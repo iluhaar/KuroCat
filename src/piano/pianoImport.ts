@@ -60,11 +60,11 @@ export interface ImportedPianoPiece extends ClassicalPiece {
   audit?: PianoScoreAudit;
 }
 
-export const AGENT_AUTOTEACH_PROMPT_EN = `Please use KuroCat's built-in MCP server (http://127.0.0.1:27420/mcp) to teach my desktop pet cat a new piano piece.
+export const AGENT_AUTOTEACH_PROMPT_EN = `Please use the built-in Little Friends MCP server (http://127.0.0.1:27420/mcp) to teach my desktop pet cat a new piano piece.
 
 [Whenever I say "teach the cat to play <song name>", follow this fast workflow within 60 seconds]
 1. Direct MCP push (no extra handshake):
-   - If the KuroCat MCP tool is attached, call learn_piano_song directly; otherwise send a JSON-RPC 2.0 POST to http://127.0.0.1:27420/mcp (method="tools/call").
+   - If the Little Friends MCP tool is attached, call learn_piano_song directly; otherwise send a JSON-RPC 2.0 POST to http://127.0.0.1:27420/mcp (method="tools/call").
 2. Path A — Authentic .mid piano files for known songs (API fast lookup, timeout <= 8s per request):
    - Prefer https://api.github.com (with a User-Agent header, Contents API returns Base64 directly; avoid flaky raw.githubusercontent.com):
    - (1) Classical piano: check https://api.github.com/repos/cheriell/ClassicalPianoMIDI-dataset/git/trees/HEAD?recursive=1 or mfiles.co.uk.
@@ -76,16 +76,16 @@ export const AGENT_AUTOTEACH_PROMPT_EN = `Please use KuroCat's built-in MCP serv
    - Only when I ask for an original/ambient composition or explicitly request an AI arrangement, call get_piano_score_schema and push scoreJson.
 4. Safety rules:
    - Never open a browser to solve CAPTCHAs or stall on slow/403 sites.
-   - Never kill or restart the KuroCat process; if port 27420 is unreachable, just remind me to open KuroCat.
+   - Never kill or restart the Little Friends process; if port 27420 is unreachable, just remind me to open Little Friends.
 
 Please teach my cat to play: <replace with the song title you want>`;
 
-export const AI_COMPOSER_PROMPT_EN = `You are the personal piano teacher for my desktop pet cat "KuroCat". Please arrange a piano piece (an original ambient piece or a classic whose exact melody you know well) following these rules:
+export const AI_COMPOSER_PROMPT_EN = `You are the personal piano teacher for my desktop pet cat "Little Friends". Please arrange a piano piece (an original ambient piece or a classic whose exact melody you know well) following these rules:
 
 [Musical Guidelines]
 1. Stay faithful and melodic:
-   - Use the compact kurocat-piano-v2 schema (specify chords per bar + right-hand melody; KuroCat's built-in arranger generates the 88-key left-hand accompaniment and sustain automatically).
-   - For well-known pop songs, verify the real key, BPM, time signature, chords, and melody. If you are unsure of the exact melody, say so honestly (and suggest dragging a .mid file into KuroCat Piano Hall) and optionally include an original piece in a similar style.
+   - Use the compact kurocat-piano-v2 schema (specify chords per bar + right-hand melody; the built-in Little Friends arranger generates the 88-key left-hand accompaniment and sustain automatically).
+   - For well-known pop songs, verify the real key, BPM, time signature, chords, and melody. If you are unsure of the exact melody, say so honestly (and suggest dragging a .mid file into Little Friends Piano Hall) and optionally include an original piece in a similar style.
 2. Musical structure:
    - 16 to 32 bars with clear phrasing (intro / verse / chorus / outro). Total beats in each bar's "mel" must match timeSig (e.g. 4/4 = 4 beats, 3/4 = 3 beats).
    - Mix 0.5 / 1 / 1.5 / 2 beats and "R" rests naturally; avoid robotic repetition of a single note.
@@ -101,7 +101,7 @@ Example:
 {
   "format": "kurocat-piano-v2",
   "title": "Moonlit Window Waltz",
-  "composer": "KuroCat AI",
+  "composer": "Little Friends AI",
   "bpm": 112,
   "timeSig": "3/4",
   "keySignature": "Db Major",

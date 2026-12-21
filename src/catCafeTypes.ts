@@ -66,7 +66,7 @@ export const CAFE_DRINKS: readonly CafeDrinkSpec[] = [
     id: 'kuro_matcha',
     emoji: '🍵',
     zhName: '小黑猫抹茶',
-    enName: 'KuroCat Matcha',
+    enName: 'Little Friends Matcha',
     zhNote: '宇治微苦抹茶回甘超治愈',
     enNote: 'Silky Uji matcha & oat milk',
     liquidHex: '#6da665',

@@ -884,7 +884,7 @@ fn open_context_menu_with_anchor(
         let init_script = state.bridge.build_init_script("menu");
         let res = state.win_mgr.create_window(WindowCreateOptions {
             label: "menu".to_string(),
-            title: "KuroCat Menu".to_string(),
+            title: "Little Friends Menu".to_string(),
             url,
             init_script,
             icon_path: state.icon_path.clone(),
@@ -1025,7 +1025,7 @@ pub fn open_wardrobe_window(
         let init_script = state.bridge.build_init_script("wardrobe");
         let res = state.win_mgr.create_window(WindowCreateOptions {
             label: "wardrobe".to_string(),
-            title: "KuroCat Wardrobe".to_string(),
+            title: "Little Friends Wardrobe".to_string(),
             url,
             init_script,
             icon_path: state.icon_path.clone(),
@@ -1102,7 +1102,7 @@ fn open_piano_menu_kylin(app: &AppHandle) -> Result<bool, String> {
         let init_script = state.bridge.build_init_script("piano-menu");
         let res = state.win_mgr.create_window(WindowCreateOptions {
             label: "piano-menu".to_string(),
-            title: "KuroCat Piano Hall".to_string(),
+            title: "Little Friends Piano Hall".to_string(),
             url,
             init_script,
             icon_path: state.icon_path.clone(),
@@ -1411,7 +1411,7 @@ fn open_aquarium_window_kylin(app: &AppHandle) -> Result<KylinAquariumDockInfo, 
         let init_script = state.bridge.build_init_script(AQUARIUM_WINDOW_LABEL);
         let res = state.win_mgr.create_window(WindowCreateOptions {
             label: AQUARIUM_WINDOW_LABEL.to_string(),
-            title: "KuroCat Aquarium".to_string(),
+            title: "Little Friends Aquarium".to_string(),
             url,
             init_script,
             icon_path: state.icon_path.clone(),
@@ -1614,8 +1614,8 @@ pub fn open_skill_host_window_kylin(app: &AppHandle, skill_id: &str) -> Result<(
         .get("zh-CN")
         .or_else(|| meta.name.get("en-US"))
         .cloned()
-        .unwrap_or_else(|| "KuroCat Skill".to_string());
-    let full_title = format!("KuroCat · {title}");
+        .unwrap_or_else(|| "Little Friends Skill".to_string());
+    let full_title = format!("Little Friends · {title}");
 
     if let Some(existing) = app.get_webview_window("skill-host") {
         let _ = existing.set_logical_size(LogicalSize::new(win_w as f64, win_h as f64));
@@ -1710,7 +1710,7 @@ pub fn sync_live_capture_window(app: &AppHandle, enabled: bool, layout: &str) {
     let init_script = state.bridge.build_init_script("live");
     let created = state.win_mgr.create_window(WindowCreateOptions {
         label: "live".to_string(),
-        title: "KuroCat Live".to_string(),
+        title: "Little Friends Live".to_string(),
         url,
         init_script,
         icon_path: state.icon_path.clone(),
@@ -2822,12 +2822,12 @@ fn get_agent_hooks_config(app: &AppHandle) -> String {
     let upgrade = crate::companion_hooks::upgrade_instructions(chinese);
     if chinese {
         format!(
-            "请帮我把桌面宠物 KuroCat 的**任务状态联动**接入你当前运行的客户端（请自动判断你是 DeepSeek Harness (`dsh`) / OpenCode / Cursor / Windsurf / Claude Code / Codex / Antigravity / Gemini CLI / VS Code Copilot / WorkBuddy / 千问 / 豆包工作版 / Trae 等，目标是干活时桌宠自动敲键盘，思考/待确认/出错/任务完成时实时气泡提醒）：\n\
+            "请帮我把桌面宠物 Little Friends 的**任务状态联动**接入你当前运行的客户端（请自动判断你是 DeepSeek Harness (`dsh`) / OpenCode / Cursor / Windsurf / Claude Code / Codex / Antigravity / Gemini CLI / VS Code Copilot / WorkBuddy / 千问 / 豆包工作版 / Trae 等，目标是干活时桌宠自动敲键盘，思考/待确认/出错/任务完成时实时气泡提醒）：\n\
             1. **情况 A — 无本地 hooks 配置文件的客户端（如豆包工作版、未开放 hooks 的桌面 Agent）**：\n\
                - **不要修改别的客户端配置，也不要在项目/桌面目录创建临时 `.ps1` 或 `.json` 脚本文件**；\n\
                - 请直接把下方 `doubao_work_setup.memory_rule` **保存为你的跨会话长期偏好/记忆**，统一通过 UTF-8 JSON 调用本地 `POST http://127.0.0.1:{}/hook` 同步 `working / waiting / error / done`。\n\
             2. **情况 B — 支持原生插件或本地 hooks 的客户端**：只合并当前客户端的配置，保留用户自定义项。{upgrade}\n\
-               - **DeepSeek Harness (`dsh`)**：**不要只配 MCP 让模型手动汇报！**KuroCat 已自动生成零依赖原生 Cordis 插件 `dsh-kurocat`：若你是 DSH 官方桌面端，请提醒我直接在左侧「插件 → 添加插件」粘贴 `deepseek_harness_plugin.desktop_ui_tgz_path`（或执行 `install_desktop_command`）；若你是 WebUI/CLI，请执行 `install_web_command` / `install_cli_command` 并提醒重启 `dsh`（同时保留 `mcpServers.kurocat`），零 Token 实时同步思考、每步工具、Todo 进度、审批与完成！\n\
+               - **DeepSeek Harness (`dsh`)**：**不要只配 MCP 让模型手动汇报！**Little Friends 已自动生成零依赖原生 Cordis 插件 `dsh-kurocat`：若你是 DSH 官方桌面端，请提醒我直接在左侧「插件 → 添加插件」粘贴 `deepseek_harness_plugin.desktop_ui_tgz_path`（或执行 `install_desktop_command`）；若你是 WebUI/CLI，请执行 `install_web_command` / `install_cli_command` 并提醒重启 `dsh`（同时保留 `mcpServers.kurocat`），零 Token 实时同步思考、每步工具、Todo 进度、审批与完成！\n\
                - **OpenCode**：**不要只配 MCP！**请把 `opencode_plugin.source_file` 复制到 `~/.config/opencode/plugins/kurocat.js` 并提醒重启 OpenCode（零 Token 实时监听工具、会话与权限；需要 OpenCode ≥ 1.3.4，版本更旧请提醒用户先升级）\n\
                - **Cursor**：在 `~/.cursor/hooks.json` 合并写入 `cursor_hooks_json` 的 `version` 与 `hooks`（扁平结构，不要套用 Claude Code 嵌套结构），并保留 `mcpServers.kurocat`\n\
                - **Windsurf**：在 `~/.codeium/windsurf/hooks.json` 合并写入 `windsurf_hooks_json.hooks`（snake_case 原生事件名）\n\
@@ -2844,7 +2844,7 @@ fn get_agent_hooks_config(app: &AppHandle) -> String {
         )
     } else {
         format!(
-            "Please configure **live task-status sync** for the KuroCat desktop pet on your current client (auto-detect whether you are DeepSeek Harness (`dsh`), OpenCode, Cursor, Windsurf, Claude Code, OpenAI Codex CLI, Antigravity, Gemini CLI, GitHub Copilot / VS Code, WorkBuddy/CodeBuddy, Qwen Code, Doubao Work, etc., so the pet auto-types while working and alerts on thinking/waiting/error/done):\n\
+            "Please configure **live task-status sync** for the Little Friends desktop pet on your current client (auto-detect whether you are DeepSeek Harness (`dsh`), OpenCode, Cursor, Windsurf, Claude Code, OpenAI Codex CLI, Antigravity, Gemini CLI, GitHub Copilot / VS Code, WorkBuddy/CodeBuddy, Qwen Code, Doubao Work, etc., so the pet auto-types while working and alerts on thinking/waiting/error/done):\n\
             1. **Case A — Clients without local hooks config files (e.g. Doubao Work)**:\n\
                - **Do NOT touch other clients' config files and do NOT create temporary `.ps1`/`.json` scripts in my workspace**;\n\
                - Save `doubao_work_setup.memory_rule` into your **long-term memory / preferences** so future chats automatically POST UTF-8 JSON to `http://127.0.0.1:{}/hook` (`working` / `waiting` / `error` / `done`).\n\
@@ -4429,7 +4429,7 @@ pub fn dispatch_ipc_command(app: &AppHandle, label: &str, cmd: &str, args: Value
             let filename = args
                 .get("filename")
                 .and_then(|v| v.as_str())
-                .unwrap_or("KuroCat-Report.png");
+                .unwrap_or("Little-Friends-Report.png");
             match skills_image::save_png_data_url(data_url, filename) {
                 Ok(path) => json_ok(path),
                 Err(e) => IpcReply::Error(e),
@@ -5274,7 +5274,7 @@ pub fn run_kylin_app() -> Result<(), String> {
     win_mgr
         .create_window(WindowCreateOptions {
             label: "main".to_string(),
-            title: "KuroCat".to_string(),
+            title: "Little Friends".to_string(),
             url: bridge.page_url("index.html"),
             init_script: bridge.build_init_script("main"),
             icon_path,

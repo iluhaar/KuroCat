@@ -30,7 +30,7 @@ fn last_visible_hud_mode() -> &'static str {
 
 fn tray_tooltip(lang: &str, paused: bool) -> String {
     if paused {
-        format!("KuroCat ({})", t(lang, "tray.pause_guard"))
+        format!("Little Friends ({})", t(lang, "tray.pause_guard"))
     } else {
         t(lang, "tray.tooltip")
     }

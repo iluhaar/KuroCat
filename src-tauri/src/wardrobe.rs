@@ -1137,7 +1137,7 @@ fn known_accessory_label(id: &str) -> String {
         "round-glasses" => "学霸金丝圆框眼镜",
         "heart-blush" => "星光爱心腮红贴",
         "red-bowtie" => "绅士丝绒蝴蝶领结",
-        "headset" => "KuroCat 霓虹电竞耳机",
+        "headset" => "Little Friends 霓虹电竞耳机",
         other => other,
     }
     .to_string()

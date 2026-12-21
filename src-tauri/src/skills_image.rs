@@ -49,7 +49,7 @@ fn sanitize_png_filename(suggested: &str) -> String {
         .trim()
         .rsplit(['/', '\\'])
         .next()
-        .unwrap_or("KuroCat-Report.png");
+        .unwrap_or("Little-Friends-Report.png");
     let stem = base.strip_suffix(".png").or_else(|| base.strip_suffix(".PNG")).unwrap_or(base);
     let mut clean = String::with_capacity(stem.len().min(64));
     for ch in stem.chars() {
@@ -62,7 +62,7 @@ fn sanitize_png_filename(suggested: &str) -> String {
     }
     let clean = clean.trim_matches('.');
     if clean.is_empty() {
-        "KuroCat-Report.png".to_string()
+        "Little-Friends-Report.png".to_string()
     } else {
         format!("{clean}.png")
     }
@@ -487,8 +487,8 @@ mod tests {
             "passwd.png"
         );
         assert_eq!(
-            sanitize_png_filename("KuroCat-Report-2026-12-09.png"),
-            "KuroCat-Report-2026-12-09.png"
+            sanitize_png_filename("Little-Friends-Report-2026-12-09.png"),
+            "Little-Friends-Report-2026-12-09.png"
         );
     }
 

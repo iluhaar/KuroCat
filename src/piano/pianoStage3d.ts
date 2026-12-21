@@ -391,7 +391,7 @@ function makeFallboardLogoTexture(maxAniso: number): THREE.CanvasTexture {
 
   // Crisp recessed dark lacquer bevel shadow so gold lettering pops cleanly at oblique angles
   ctx.fillStyle = 'rgba(0, 0, 0, 0.72)';
-  ctx.fillText('KuroCat', w * 0.5 + 1.5, h * 0.53 + 2.5);
+  ctx.fillText('Little Friends', w * 0.5 + 1.5, h * 0.53 + 2.5, w - 24);
 
   // Brushed 24K Steinway-gold vertical metallic sheen
   const grad = ctx.createLinearGradient(0, h * 0.2, 0, h * 0.84);
@@ -400,7 +400,7 @@ function makeFallboardLogoTexture(maxAniso: number): THREE.CanvasTexture {
   grad.addColorStop(0.78, '#d9a441');
   grad.addColorStop(1, '#f4cf72');
   ctx.fillStyle = grad;
-  ctx.fillText('KuroCat', w * 0.5, h * 0.53);
+  ctx.fillText('Little Friends', w * 0.5, h * 0.53, w - 24);
 
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
@@ -534,8 +534,8 @@ function renderLiveSheetMusicCanvas(
 
   // Clean concise localized title & composer (fitted by actual aspect-compensated pixel width across all scripts!)
   const pieceKey = activePieceKey || piece?.id || '';
-  const locTitle = piece ? getLocalizedPieceTitle(pieceKey, piece.title, locale) : 'KuroCat';
-  const locComposer = piece ? getLocalizedPieceComposer(pieceKey, piece.composer, locale) : 'KuroCat';
+  const locTitle = piece ? getLocalizedPieceTitle(pieceKey, piece.title, locale) : 'Little Friends';
+  const locComposer = piece ? getLocalizedPieceComposer(pieceKey, piece.composer, locale) : 'Little Friends';
   const rawTitle = locTitle
     .replace(/^🤖\s*/, '')
     .replace(/\s*[（(][^）)]*[）)]\s*/g, '')

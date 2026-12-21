@@ -476,16 +476,14 @@ fn strip_bullet_prefix(s: &str) -> Option<&str> {
         .or_else(|| s.strip_prefix("*\t"))
 }
 
-fn strip_kurocat_version_prefix(s: &str) -> &str {
+fn strip_product_version_prefix(s: &str) -> &str {
     let trimmed = s.trim();
-    let lower_prefix_ok = trimmed
-        .get(..7)
-        .map(|p| p.eq_ignore_ascii_case("kurocat"))
-        .unwrap_or(false);
-    if !lower_prefix_ok {
+    let Some(name) = ["Little Friends", "KuroCat"].into_iter().find(|name| {
+        trimmed.get(..name.len()).is_some_and(|p| p.eq_ignore_ascii_case(name))
+    }) else {
         return trimmed;
-    }
-    let after_name = &trimmed[7..];
+    };
+    let after_name = &trimmed[name.len()..];
     if !after_name.starts_with(char::is_whitespace) {
         return trimmed;
     }
@@ -533,7 +531,7 @@ fn split_outside_parens(text: &str, sep: char) -> Vec<&str> {
 }
 
 fn split_paragraph_highlights(text: &str) -> Vec<String> {
-    let stripped = strip_kurocat_version_prefix(text);
+    let stripped = strip_product_version_prefix(text);
     let cleaned = strip_inline_markdown(stripped);
     if cleaned.is_empty() {
         return Vec::new();
@@ -670,7 +668,7 @@ pub fn extract_release_notes(body: &str, highlights: &[String]) -> Vec<String> {
     let mut out = Vec::new();
     for (idx, line) in plain_lines.iter().enumerate() {
         let candidate = if idx == 0 {
-            strip_kurocat_version_prefix(line)
+            strip_product_version_prefix(line)
         } else {
             line.as_str()
         };
@@ -2073,7 +2071,7 @@ fn install_windows_update(app: &AppHandle, info: &UpdateInfo) -> Result<(), Stri
     let asset_name = info
         .asset_name
         .as_deref()
-        .unwrap_or("KuroCat-update.exe");
+        .unwrap_or("Little-Friends-update.exe");
 
     let temp_dir = std::env::temp_dir().join("kurocat-updates");
     let _ = std::fs::create_dir_all(&temp_dir);
@@ -2163,7 +2161,7 @@ fn install_macos_update(app: &AppHandle, info: &UpdateInfo) -> Result<(), String
     let asset_name = info
         .asset_name
         .as_deref()
-        .unwrap_or("KuroCat-macos-universal.app.tar.gz");
+        .unwrap_or("Little-Friends-macos-universal.app.tar.gz");
 
     if !asset_name.to_ascii_lowercase().ends_with(".tar.gz") {
         open_url_in_browser(primary_url);
@@ -2171,12 +2169,12 @@ fn install_macos_update(app: &AppHandle, info: &UpdateInfo) -> Result<(), String
     }
 
     let app_bundle = find_current_macos_app_bundle()
-        .unwrap_or_else(|| PathBuf::from("/Applications/KuroCat.app"));
+        .unwrap_or_else(|| PathBuf::from("/Applications/Little Friends.app"));
 
     let temp_dir = std::env::temp_dir().join(format!("kurocat-update-{}", info.latest_version));
     let _ = std::fs::remove_dir_all(&temp_dir);
     std::fs::create_dir_all(&temp_dir).map_err(|e| e.to_string())?;
-    let archive_path = temp_dir.join("KuroCat-update.app.tar.gz");
+    let archive_path = temp_dir.join("Little-Friends-update.app.tar.gz");
 
     let mut downloaded_ok = false;
     let mut last_err = "下载 macOS 更新包失败".to_string();
@@ -2209,7 +2207,7 @@ fn install_macos_update(app: &AppHandle, info: &UpdateInfo) -> Result<(), String
                 "-H",
                 &format!("User-Agent: KuroCat/{}", CURRENT_VERSION),
                 "-o",
-                archive_path.to_str().unwrap_or("/tmp/KuroCat-update.app.tar.gz"),
+                archive_path.to_str().unwrap_or("/tmp/Little-Friends-update.app.tar.gz"),
                 url,
             ])
             .output();
@@ -2290,7 +2288,7 @@ fn install_macos_update(app: &AppHandle, info: &UpdateInfo) -> Result<(), String
         return Err("解压更新包失败".to_string());
     }
 
-    // Find extracted .app (KuroCat.app or KuroCatPet.app)
+    // Find extracted .app (Little Friends.app or KuroCatPet.app)
     let new_app = std::fs::read_dir(&extract_dir)
         .ok()
         .and_then(|mut it| {
@@ -2843,7 +2841,7 @@ mod tests {
         );
 
         let plus_notes = extract_release_notes(
-            "KuroCat v5.3.0 — Release notes preview + Changelog button + Cleaner tooltips",
+            "Little Friends v5.3.0 — Release notes preview + Changelog button + Cleaner tooltips",
             &[],
         );
         assert_eq!(

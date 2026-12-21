@@ -404,7 +404,7 @@ pub fn learn_piano_song_from_mcp(args: &Value) -> Result<(StoredPianoScore, usiz
 
 pub fn piano_score_schema_guide() -> Value {
     json!({
-        "summary": "Teach the live KuroCat desktop pet new piano songs via learn_piano_song. For existing famous songs, ONLY use Path A (a real Standard MIDI .mid file); do NOT silently push a memory-fabricated v2 JSON if no free .mid is found. Path B (kurocat-piano-v2 JSON) is for original compositions or when the user explicitly asks for an AI arrangement.",
+        "summary": "Teach the live Little Friends desktop pet new piano songs via learn_piano_song. For existing famous songs, ONLY use Path A (a real Standard MIDI .mid file); do NOT silently push a memory-fabricated v2 JSON if no free .mid is found. Path B (kurocat-piano-v2 JSON) is for original compositions or when the user explicitly asks for an AI arrangement.",
         "httpDirectHint": "POST http://127.0.0.1:27420/mcp accepts stateless JSON-RPC 2.0 tools/call directly (no repeated initialize/tools/list handshake required).",
         "priorityRule": "Existing/famous songs => Path A (real .mid) ONLY. If no free .mid is found, report the link (e.g. MidiShow/MuseScore) so the user can drag the .mid into Piano Hall rather than pushing an out-of-tune fabricated JSON.",
         "rhythmAdaptation": "All songs pushed via learn_piano_song (both .mid with multi-tempo 0x51 maps and kurocat-piano-v2 JSON) automatically compile into 2K/4K/6K Rhythm Mode charts across 4 difficulties with ~65s phrase-aligned highlight slicing and 9:16 Result Posters — no extra rhythm chart fields are needed.",
@@ -422,7 +422,7 @@ pub fn piano_score_schema_guide() -> Value {
             "NEVER stall on slow/broken/captcha sites: skip piano-midi.de (broken SSL), NEVER crawl Wayback Machine or IMSLP anti-bot pages, and NEVER open a browser waiting for the user to solve image captchas. Fail fast (>8s timeout or 403/captcha -> skip immediately, stop within 60s).",
             "NEVER silently fall back to hand-writing a memory-guessed kurocat-piano-v2 JSON for a famous song when .mid download returns 403 — stop and provide the download page link so the user can drag the .mid into Piano Hall.",
             "NEVER download guitar tab JPGs or low-res sheet/jianpu images and crop/OCR them note-by-note.",
-            "NEVER kill or restart the KuroCat process (e.g. Stop-Process / kill); if port 27420 is unreachable, simply ask the user to open KuroCat."
+            "NEVER kill or restart the Little Friends process (e.g. Stop-Process / kill); if port 27420 is unreachable, simply ask the user to open Little Friends."
         ],
         "pathB_v2Json": {
             "when": "ONLY for original AI compositions / ambient pieces, or when the user explicitly confirms they want a simplified AI sketch.",
@@ -433,7 +433,7 @@ pub fn piano_score_schema_guide() -> Value {
             "example": {
                 "format": "kurocat-piano-v2",
                 "title": "窗台月色华尔兹",
-                "composer": "KuroCat AI 编曲",
+                "composer": "Little Friends AI 编曲",
                 "bpm": 112,
                 "timeSig": "3/4",
                 "keySignature": "Db Major",

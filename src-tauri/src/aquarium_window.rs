@@ -358,7 +358,7 @@ pub async fn open_aquarium_window(app: AppHandle) -> Result<AquariumDockInfo, St
                 AQUARIUM_WINDOW_LABEL,
                 tauri::WebviewUrl::App("aquarium.html".into()),
             )
-            .title("KuroCat Aquarium")
+            .title("Little Friends Aquarium")
             .inner_size(lw, lh)
             .decorations(false)
             .resizable(false)

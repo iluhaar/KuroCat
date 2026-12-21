@@ -339,7 +339,7 @@ const BUILTIN_CAT_PIANO_HTML: &str = r#"<!doctype html>
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1.0" />
-<title>KuroCat · 猫猫钢琴厅</title>
+<title>Little Friends · 猫猫钢琴厅</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
@@ -395,7 +395,7 @@ const BUILTIN_CAT_PIANO_HTML: &str = r#"<!doctype html>
       <p id="t-sub" class="sub">在右键「互动」→「✨ 互动技能」里点击「猫猫钢琴厅」，即可在桌面展开 3D 音乐厅三角钢琴。</p>
     </div>
     <div class="avatar">
-      <img id="cat-snap" alt="KuroCat" hidden />
+      <img id="cat-snap" alt="Little Friends" hidden />
       <span id="cat-fb">🎹</span>
     </div>
   </header>
@@ -713,7 +713,7 @@ fn validate_entry_compatibility(
 ) -> Result<(), String> {
     if entry.api_version > SUPPORTED_SKILL_API_VERSION {
         return Err(format!(
-            "该技能需要新版技能引擎（API v{}），请先更新 KuroCat 至 v{} 及以上版本",
+            "该技能需要新版技能引擎（API v{}），请先更新 Little Friends 至 v{} 及以上版本",
             entry.api_version, entry.min_client_version
         ));
     }
@@ -721,7 +721,7 @@ fn validate_entry_compatibility(
         < crate::updater::parse_semver(&entry.min_client_version)
     {
         return Err(format!(
-            "该技能需要 KuroCat v{} 及以上版本（当前 v{}），请先检查更新",
+            "该技能需要 Little Friends v{} 及以上版本（当前 v{}），请先检查更新",
             entry.min_client_version, current_client_ver
         ));
     }

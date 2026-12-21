@@ -171,8 +171,8 @@ pub fn build_admin_autostart_task_xml(exe_path: &str, working_dir: &str, user_id
         "<?xml version=\"1.0\" encoding=\"UTF-16\"?>\r\n\
 <Task version=\"1.2\" xmlns=\"http://schemas.microsoft.com/windows/2004/02/mit/task\">\r\n\
   <RegistrationInfo>\r\n\
-    <Author>KuroCat</Author>\r\n\
-    <Description>KuroCat desktop companion elevated autostart</Description>\r\n\
+    <Author>Little Friends</Author>\r\n\
+    <Description>Little Friends desktop companion elevated autostart</Description>\r\n\
   </RegistrationInfo>\r\n\
   <Triggers>\r\n\
     <LogonTrigger>\r\n\

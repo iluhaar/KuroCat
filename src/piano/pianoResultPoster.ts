@@ -158,13 +158,13 @@ function sanitizePieceTitleForFilename(pieceTitle: string): string {
 
 function buildAsciiTauriFilename(safeTitle: string, stamp: string): string {
   // Note: `src-tauri/src/skills_image.rs` (`sanitize_png_filename`) strips non-ASCII chars,
-  // keeping only `[A-Za-z0-9._-]`. Avoid consecutive hyphens like `KuroCat---2026...png`.
+  // keeping only `[A-Za-z0-9._-]`. Avoid consecutive hyphens like `Little Friends---2026...png`.
   const asciiSlug = safeTitle
     .replace(/[^A-Za-z0-9_-]+/g, '-')
     .replace(/-{2,}/g, '-')
     .replace(/^-+|-+$/g, '')
     .slice(0, 26);
-  return asciiSlug ? `KuroCat-Piano-${asciiSlug}-${stamp}.png` : `KuroCat-Piano-${stamp}.png`;
+  return asciiSlug ? `Little Friends-Piano-${asciiSlug}-${stamp}.png` : `Little Friends-Piano-${stamp}.png`;
 }
 
 function loadImageSafe(src: string): Promise<HTMLImageElement | null> {
@@ -554,7 +554,7 @@ export function cleanPosterComposer(raw?: string): string {
   s = s.replace(/^[·•\-|\s]+|[·•\-|\s]+$/g, '').trim();
   if (
     !s ||
-    /^(?:AI\s*[·•]\s*MCP(?:\s*(?:MIDI|直推))?|AI\s*教猫(?:学会|钢琴曲)|AI\s*推送\s*MIDI\s*钢琴曲|本地(?:导入)?\s*MIDI|自定义\s*JSON\s*曲谱|Local\s*MIDI(?:\s*[·•]\s*\d+\s*BPM)?|Custom\s*JSON\s*Score|KuroCat\s*AI\s*[·•]\s*Auto\s*Accompaniment)$/iu.test(
+    /^(?:AI\s*[·•]\s*MCP(?:\s*(?:MIDI|直推))?|AI\s*教猫(?:学会|钢琴曲)|AI\s*推送\s*MIDI\s*钢琴曲|本地(?:导入)?\s*MIDI|自定义\s*JSON\s*曲谱|Local\s*MIDI(?:\s*[·•]\s*\d+\s*BPM)?|Custom\s*JSON\s*Score|(?:Little Friends|KuroCat)\s*AI\s*[·•]\s*Auto\s*Accompaniment)$/iu.test(
       s,
     )
   ) {
@@ -1235,7 +1235,7 @@ export async function savePianoResultPosterToDesktop(
 ): Promise<SavePianoResultPosterResult> {
   const safeTitle = sanitizePieceTitleForFilename(pieceTitle);
   const stamp = formatFilenameStamp(new Date());
-  const filename = `KuroCat-${pt('resultFilenamePrefix')}-${safeTitle}-${stamp}.png`;
+  const filename = `Little Friends-${pt('resultFilenamePrefix')}-${safeTitle}-${stamp}.png`;
 
   if (isTauriRuntime()) {
     const tauriFilename = buildAsciiTauriFilename(safeTitle, stamp);

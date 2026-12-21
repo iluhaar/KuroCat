@@ -219,6 +219,7 @@ def load_font(size: int, bold: bool = False):
     candidates = [
         r"C:\Windows\Fonts\segoeuib.ttf" if bold else r"C:\Windows\Fonts\segoeui.ttf",
         r"C:\Windows\Fonts\arialbd.ttf" if bold else r"C:\Windows\Fonts\arial.ttf",
+        "/usr/share/fonts/truetype/freefont/FreeSansBold.ttf" if bold else "/usr/share/fonts/truetype/freefont/FreeSans.ttf",
     ]
     for p in candidates:
         if os.path.exists(p):
@@ -249,10 +250,10 @@ def build_nsis_sidebar(win_icon: Image.Image, out_path: str) -> None:
     img.alpha_composite(icon_small, ((w - icon_sz) // 2, 54))
 
     # Clean brand wordmark
-    font_title = load_font(22, bold=True)
+    font_title = load_font(20, bold=True)
     font_sub = load_font(11, bold=False)
 
-    title = "KuroCat"
+    title = "Little Friends"
     tb = draw.textbbox((0, 0), title, font=font_title)
     tw = tb[2] - tb[0]
     draw.text(((w - tw) // 2, 180), title, fill=(24, 25, 32, 255), font=font_title)
@@ -282,8 +283,8 @@ def build_nsis_header(win_icon: Image.Image, out_path: str) -> None:
     img.alpha_composite(icon_small, (w - icon_sz - 10, (h - icon_sz) // 2))
 
     # Subtle brand accent beside icon
-    font_brand = load_font(16, bold=True)
-    text = "KuroCat"
+    font_brand = load_font(13, bold=True)
+    text = "Little Friends"
     tb = draw.textbbox((0, 0), text, font=font_brand)
     tw = tb[2] - tb[0]
     th = tb[3] - tb[1]
@@ -318,7 +319,7 @@ def build_preview_sheet(win_icon: Image.Image, mac_icon: Image.Image, tray_icon:
         # Large 200px hero icon
         hero = win_icon.resize((200, 200), Image.Resampling.LANCZOS)
         sheet.alpha_composite(hero, (ox + 48, 76))
-        draw.text((ox + 114, 286), "KuroCat", fill=txt_col, font=f_hdr)
+        draw.text((ox + 114, 286), "Little Friends", fill=txt_col, font=f_hdr)
 
         # Medium / small desktop & taskbar sizes
         sizes_row = [(64, 280), (48, 364), (32, 428)]

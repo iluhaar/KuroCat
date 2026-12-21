@@ -4138,7 +4138,7 @@ function buildPianoCallbacks(): DesktopPianoCallbacks {
       const activeCat = catList.find((c) => c.id === settings.catBreed);
       return activeCat
         ? localizeBreedName(activeCat.id, activeCat.name, activeCat.builtin)
-        : settings.catBreed || 'KuroCat';
+        : settings.catBreed || 'Little Friends';
     },
     onSnapshotChange: () => {
       if (pianoModeActive) broadcastPianoState();
@@ -6202,7 +6202,7 @@ function formatHeaderCatName(cat: CatSkinConfig): string {
     cat.emoji && displayName.startsWith(cat.emoji)
       ? displayName.slice(cat.emoji.length).trimStart()
       : displayName;
-  return `${emoji} KuroCat ${bareName}`;
+  return `${emoji} Little Friends ${bareName}`;
 }
 
 function renderBreedPills(): void {
@@ -7118,7 +7118,7 @@ async function createDesktopShortcut(): Promise<void> {
       hint.textContent = t('menu.created_hint');
       hint.classList.add('copied');
       setTimeout(() => {
-        hint.textContent = 'KuroCat';
+        hint.textContent = 'Little Friends';
         hint.classList.remove('copied');
       }, 1800);
     }
@@ -7794,7 +7794,7 @@ async function bootstrap(): Promise<void> {
                       'position:fixed;inset:0;z-index:99999;background:#090a10;display:flex;align-items:center;justify-content:center;padding:8px;';
                     const img = document.createElement('img');
                     img.src = url;
-                    img.alt = 'KuroCat Piano Result Poster 1080x1920';
+                    img.alt = 'Little Friends Piano Result Poster 1080x1920';
                     img.style.cssText = 'max-width:100%;max-height:100%;object-fit:contain;border-radius:10px;';
                     img.addEventListener('load', () => {
                       wrap.dataset.posterDims = `${img.naturalWidth}x${img.naturalHeight}`;
