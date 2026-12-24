@@ -2391,7 +2391,7 @@ fn cat_skin_properties_schema() -> Value {
         "eyebrowStyle": { "type": "string", "enum": ["none", "soft", "thick", "angry", "worried"], "description": "Eyebrow style: none, soft (thin arch), thick (bold dot brows), angry (fierce), worried (droopy inner)" },
         "blushAlways": { "type": "boolean", "description": "Keep soft rosy cheek blush permanently visible even when not being petted" },
         "blushScale": { "type": "number", "minimum": 0.50, "maximum": 1.60, "description": "Cheek blush size multiplier (default 1.0)" },
-        "bodyChubbiness": { "type": "number", "minimum": 0.80, "maximum": 1.25, "description": "Torso chubbiness multiplier (default 1.0)" },
+        "bodyChubbiness": { "type": "number", "minimum": 0.68, "maximum": 1.25, "description": "Torso chubbiness multiplier (default 1.0)" },
         "spots": {
             "type": "array",
             "description": "Custom cat markings/spots (up to 16 in 3D, unlimited in 2D). rx/ry are in 2D canvas px (recommended 6..42).",

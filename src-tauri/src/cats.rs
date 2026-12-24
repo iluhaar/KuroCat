@@ -211,7 +211,7 @@ pub struct CatSkinConfig {
     // Blush size multiplier (0.50..=1.60, default 1.0)
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub blush_scale: Option<f64>,
-    // Torso chubbiness multiplier (0.80..=1.25, default 1.0)
+    // Torso chubbiness multiplier (0.68..=1.25, default 1.0)
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub body_chubbiness: Option<f64>,
 
@@ -388,7 +388,7 @@ pub fn builtin_cats() -> Vec<CatSkinConfig> {
             arm_crease_color: None,
             accent_color: Some("#ffb347".to_string()),
             accent_side_color: Some("#cc7a16".to_string()),
-            body_chubbiness: Some(0.84),
+            body_chubbiness: Some(0.72),
             ..Default::default()
         },
     ]
@@ -740,7 +740,7 @@ pub fn sanitize_and_validate_cat(cat: &mut CatSkinConfig) -> Result<(), String> 
     cat.mouth_offset_y = cat.mouth_offset_y.map(|v| v.clamp(-1.0, 1.0));
     cat.whisker_length = cat.whisker_length.map(|v| v.clamp(0.0, 1.60));
     cat.blush_scale = cat.blush_scale.map(|v| v.clamp(0.50, 1.60));
-    cat.body_chubbiness = cat.body_chubbiness.map(|v| v.clamp(0.80, 1.25));
+    cat.body_chubbiness = cat.body_chubbiness.map(|v| v.clamp(0.68, 1.25));
 
     for (idx, spot) in cat.spots.iter_mut().enumerate() {
         spot.color = spot.color.trim().to_string();
@@ -844,7 +844,7 @@ pub fn cat_schema_guide() -> serde_json::Value {
             "earScale": "Ear size multiplier (0.55..1.55, default 1.0)",
             "earSpacing": "Horizontal ear spread multiplier (0.70..1.35, default 1.0)",
             "earTilt": "Extra outward ear tilt in radians (-0.45 upright .. +0.65 outward/droopy, default 0.0)",
-            "bodyChubbiness": "Torso fullness multiplier (0.80..1.25, default 1.0)"
+            "bodyChubbiness": "Torso fullness multiplier (0.68..1.25, default 1.0)"
         },
         "facialFeatureOptions": {
             "eyeScale": "Overall eye size multiplier (0.55..1.45, default 1.0)",

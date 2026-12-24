@@ -277,7 +277,7 @@ export function resolveCatContour(raw?: Partial<CatSkinConfig> | null): CatConto
     eyebrowStyle,
     blushAlways: Boolean(raw?.blushAlways),
     blushScale: numOr(raw?.blushScale, 0.50, 1.60, 1.0),
-    bodyChubbiness: numOr(raw?.bodyChubbiness, 0.80, 1.25, 1.0),
+    bodyChubbiness: numOr(raw?.bodyChubbiness, 0.68, 1.25, 1.0),
   };
 }
 
@@ -539,7 +539,7 @@ export const DEFAULT_BUILTIN_CATS: CatSkinConfig[] = [
     armColor: '#ecc090',
     pawColor: '#fbf4e6',
     pawOutlineColor: '#7a5330',
-    bodyChubbiness: 0.84,
+    bodyChubbiness: 0.72,
     accentColor: '#ffb347',
     accentSideColor: '#cc7a16',
   },
