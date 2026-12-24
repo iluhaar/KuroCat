@@ -10,6 +10,7 @@
   "scripts": {
     "version": "node scripts/sync-version.mjs",
     "dev": "vite",
+    "typecheck": "tsc --noEmit",
     "build": "tsc && vite build",
     "build:linux": "tsc && vite build --config src-kylin/vite.linux.config.ts",
     "preview": "vite preview",
