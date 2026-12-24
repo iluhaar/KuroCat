@@ -132,7 +132,7 @@ function sign(parent: T.Group, locale: () => string) {
     ctx.fillStyle = '#901908';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.font = '900 158px "Microsoft YaHei UI", "PingFang SC", sans-serif';
+    ctx.font = '900 158px "Segoe UI", "Noto Sans", "Liberation Sans", "DejaVu Sans", sans-serif';
     ctx.fillText(getCrabSignText(language), 384, 116, 692);
   };
   const wood = texture(768, 224, draw);

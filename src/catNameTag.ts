@@ -63,7 +63,7 @@ export interface NameTagMaterialPalette {
 export const NAME_TAG_MATERIALS: Record<NameTagMaterial, NameTagMaterialPalette> = {
   gold: {
     id: 'gold',
-    label: '香槟雾金',
+    label: 'Champagne Gold',
     baseTop: '#fae8b2',
     baseMid: '#e4c574',
     baseBottom: '#c6a24b',
@@ -82,7 +82,7 @@ export const NAME_TAG_MATERIALS: Record<NameTagMaterial, NameTagMaterialPalette>
   },
   silver: {
     id: 'silver',
-    label: '拉丝钛钢银',
+    label: 'Brushed Silver',
     baseTop: '#f8fbff',
     baseMid: '#dce4ef',
     baseBottom: '#bcc6d6',
@@ -101,7 +101,7 @@ export const NAME_TAG_MATERIALS: Record<NameTagMaterial, NameTagMaterialPalette>
   },
   rose: {
     id: 'rose',
-    label: '雾面玫瑰金',
+    label: 'Rose Gold',
     baseTop: '#f4d8d2',
     baseMid: '#ddb2a9',
     baseBottom: '#bd8d83',
@@ -120,7 +120,7 @@ export const NAME_TAG_MATERIALS: Record<NameTagMaterial, NameTagMaterialPalette>
   },
   cobalt: {
     id: 'cobalt',
-    label: '电镀宝石蓝',
+    label: 'Cobalt Blue',
     baseTop: '#3e6ee8',
     baseMid: '#2349ba',
     baseBottom: '#15318a',
@@ -139,7 +139,7 @@ export const NAME_TAG_MATERIALS: Record<NameTagMaterial, NameTagMaterialPalette>
   },
   obsidian: {
     id: 'obsidian',
-    label: '战术黑钛',
+    label: 'Obsidian',
     baseTop: '#2c313b',
     baseMid: '#1b1f27',
     baseBottom: '#101319',
@@ -158,7 +158,7 @@ export const NAME_TAG_MATERIALS: Record<NameTagMaterial, NameTagMaterialPalette>
   },
   cream: {
     id: 'cream',
-    label: '奶油滴胶',
+    label: 'Cream Enamel',
     baseTop: '#ffffff',
     baseMid: '#fcf7ec',
     baseBottom: '#f2e8d4',
@@ -177,7 +177,7 @@ export const NAME_TAG_MATERIALS: Record<NameTagMaterial, NameTagMaterialPalette>
   },
   crimson: {
     id: 'crimson',
-    label: '朱砂烤漆',
+    label: 'Crimson Enamel',
     baseTop: '#d63e32',
     baseMid: '#b5251c',
     baseBottom: '#881611',
@@ -207,15 +207,15 @@ export interface NameTagStrapStyle {
 }
 
 export const NAME_TAG_STRAPS: Record<NameTagStrap, NameTagStrapStyle> = {
-  red: { id: 'red', label: '朱砂红', color: '#c9382e', edgeColor: '#8d1f18' },
-  blue: { id: 'blue', label: '雾霾蓝', color: '#477cc0', edgeColor: '#2b548a' },
-  caramel: { id: 'caramel', label: '焦糖小皮', color: '#b56a35', edgeColor: '#7a421b' },
-  pink: { id: 'pink', label: '樱花粉', color: '#e47c99', edgeColor: '#b5506d' },
-  green: { id: 'green', label: '松叶绿', color: '#458f5f', edgeColor: '#2a613d' },
-  black: { id: 'black', label: '曜石黑', color: '#242730', edgeColor: '#0f1116' },
+  red: { id: 'red', label: 'Red', color: '#c9382e', edgeColor: '#8d1f18' },
+  blue: { id: 'blue', label: 'Blue', color: '#477cc0', edgeColor: '#2b548a' },
+  caramel: { id: 'caramel', label: 'Caramel', color: '#b56a35', edgeColor: '#7a421b' },
+  pink: { id: 'pink', label: 'Pink', color: '#e47c99', edgeColor: '#b5506d' },
+  green: { id: 'green', label: 'Green', color: '#458f5f', edgeColor: '#2a613d' },
+  black: { id: 'black', label: 'Black', color: '#242730', edgeColor: '#0f1116' },
   steelchain: {
     id: 'steelchain',
-    label: '银色钢珠链',
+    label: 'Steel chain',
     color: '#cfd8e4',
     edgeColor: '#7c8799',
     isChain: true,
@@ -224,7 +224,7 @@ export const NAME_TAG_STRAPS: Record<NameTagStrap, NameTagStrapStyle> = {
   },
   chain: {
     id: 'chain',
-    label: '细金珠链',
+    label: 'Gold chain',
     color: '#e2b855',
     edgeColor: '#a87f24',
     isChain: true,
@@ -356,14 +356,14 @@ export function buildNameTagConfigForCat(opts: {
 export function getTagFontFamily(style: NameTagFontStyle): string {
   switch (style) {
     case 'pixel':
-      return '"Consolas", "JetBrains Mono", "Courier New", "Microsoft YaHei UI", monospace';
+      return '"Consolas", "JetBrains Mono", "Courier New", monospace';
     case 'serif':
-      return '"Noto Serif SC", "Songti SC", "SimSun", Georgia, serif';
+      return 'Georgia, serif';
     case 'hand':
-      return '"YouYuan", "PingFang SC", "KaiTi", "Microsoft YaHei UI", sans-serif';
+      return '"Segoe Print", "Comic Sans MS", "Segoe Script", cursive, sans-serif';
     case 'rounded':
     default:
-      return '"PingFang SC", "Microsoft YaHei UI", "Hiragino Sans GB", "Segoe UI", system-ui, sans-serif';
+      return '"Segoe UI", "Noto Sans", "Liberation Sans", "DejaVu Sans", system-ui, sans-serif';
   }
 }
 

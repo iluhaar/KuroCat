@@ -432,7 +432,7 @@ const SHEET_PLANE_H = 0.425;
 // Pre-compensate canvas (2.00:1) vs 3D sheet plane (2.165:1) so CJK/Latin glyphs render 1:1 square on screen.
 const SHEET_TEXT_SCALE_X = (SHEET_CANVAS_W / SHEET_CANVAS_H) / (SHEET_PLANE_W / SHEET_PLANE_H);
 const SHEET_HEADER_FONT_FAMILY =
-  '"Microsoft YaHei", "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Segoe UI", sans-serif';
+  '"Segoe UI", "Noto Sans", "Liberation Sans", "DejaVu Sans", sans-serif';
 
 /**
  * Reuse ONE single power-of-two 1024×512 canvas (~2.0 MB constant RAM, 0 extra bytes per song!)
@@ -558,7 +558,7 @@ function renderLiveSheetMusicCanvas(
   // Right-page tempo first so composer dynamically gets all remaining width without overlap.
   const tempoLabel = `♩=${bpm}`;
   ctx.fillStyle = '#4a2c0f';
-  ctx.font = '700 54px "Segoe UI", "Microsoft YaHei", "Segoe UI Symbol", Georgia, serif';
+  ctx.font = '700 54px "Segoe UI", "Noto Sans", "Liberation Sans", "DejaVu Sans", "Segoe UI Symbol", Georgia, serif';
   ctx.textAlign = 'right';
   const tempoCanvasW = ctx.measureText(tempoLabel).width * SHEET_TEXT_SCALE_X;
   drawAspectCompensatedText(ctx, tempoLabel, W - 28, 100);

@@ -625,7 +625,7 @@ window.addEventListener('message', (ev: MessageEvent) => {
 async function loadSkill(skillId: string, onlyIfChanged = false): Promise<void> {
   const cleanId = skillId.trim();
   if (!cleanId) {
-    showError('未指定技能 ID');
+    showError('No skill id');
     return;
   }
   clearError();

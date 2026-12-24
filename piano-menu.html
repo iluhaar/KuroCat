@@ -28,7 +28,7 @@
         overflow: hidden;
         background: transparent !important;
         color-scheme: dark;
-        font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei UI', system-ui, -apple-system, sans-serif;
+        font-family: "Segoe UI", "Noto Sans", "Liberation Sans", "DejaVu Sans", system-ui, -apple-system, sans-serif;
       }
 
       .hidden {
@@ -624,7 +624,7 @@
       }
 
       /* ================================================================
-         TAB 4: RHYTHM PLAY HISTORY (历史战绩)
+         TAB 4: RHYTHM PLAY HISTORY
          ================================================================ */
       /* Header fits 4 tabs: the song count already lives in the search placeholder */
       .kc-pm-count-badge {
@@ -1324,7 +1324,7 @@
       <!-- 1. Compact Draggable Top Bar with 3 Main Tabs -->
       <div class="kc-pm-head" id="pm-head">
         <div class="kc-pm-brand">
-          <span class="kc-pm-title" id="pm-title">🎹 钢琴厅</span>
+          <span class="kc-pm-title" id="pm-title">🎹 Piano</span>
           <span class="kc-pm-count-badge" id="pm-count-badge">76</span>
         </div>
         <div class="kc-pm-nav-tabs" role="tablist">
@@ -1335,7 +1335,7 @@
             data-nav="songs"
             role="tab"
             aria-selected="true"
-          >🎵 曲库</button>
+          >🎵 Songs</button>
           <button
             type="button"
             class="kc-pm-nav-tab"
@@ -1343,7 +1343,7 @@
             data-nav="ai"
             role="tab"
             aria-selected="false"
-          >✨ AI教歌</button>
+          >✨ AI</button>
           <button
             type="button"
             class="kc-pm-nav-tab"
@@ -1351,7 +1351,7 @@
             data-nav="stage"
             role="tab"
             aria-selected="false"
-          >⚙️ 舞台</button>
+          >⚙️ Stage</button>
           <button
             type="button"
             class="kc-pm-nav-tab"
@@ -1359,22 +1359,22 @@
             data-nav="history"
             role="tab"
             aria-selected="false"
-          >🏆 战绩</button>
+          >🏆 Records</button>
         </div>
         <button
           type="button"
           class="kc-pm-close"
           id="pm-close-btn"
           aria-label="Close"
-          title="关闭 (Esc)"
+          title="Close Panel (Esc)"
         >✕</button>
       </div>
 
-      <!-- First-time Onboarding Bubble pointing to "✨ AI教歌" -->
+      <!-- First-time Onboarding Bubble pointing to "✨ AI" -->
       <div class="kc-pm-ai-guide hidden" id="pm-ai-guide" role="status">
         <span class="kc-pm-ai-guide-arrow" id="pm-ai-guide-arrow" aria-hidden="true"></span>
-        <button type="button" class="kc-pm-ai-guide-main" id="pm-ai-guide-main">✨ 点击这里复制提示词让AI导入你想要的钢琴曲</button>
-        <button type="button" class="kc-pm-ai-guide-close" id="pm-ai-guide-close" aria-label="关闭提示" title="知道了">✕</button>
+        <button type="button" class="kc-pm-ai-guide-main" id="pm-ai-guide-main">✨ Click here to copy the prompt & let AI import songs</button>
+        <button type="button" class="kc-pm-ai-guide-close" id="pm-ai-guide-close" aria-label="Dismiss tip" title="Got it">✕</button>
       </div>
 
       <!-- Transient Status / Import Hint Banner -->
@@ -1392,26 +1392,26 @@
                 class="kc-pm-search"
                 autocomplete="off"
                 spellcheck="false"
-                placeholder="搜索曲名 / 作曲家…"
+                placeholder="Search piece or composer…"
               />
               <button
                 type="button"
                 class="kc-pm-search-clear hidden"
                 id="pm-search-clear"
                 aria-label="Clear search"
-                title="清空搜索"
+                title="Clear search"
               >✕</button>
             </div>
             <button
               type="button"
               class="kc-pm-mini-chip"
               id="pm-order-btn"
-            >🔀 随机</button>
+            >🔀 Shuf</button>
             <button
               type="button"
               class="kc-pm-mini-chip kc-pm-edit-btn hidden"
               id="pm-edit-btn"
-            >编辑</button>
+            >Edit</button>
           </div>
           <div class="kc-pm-cat-wrap">
             <div class="kc-pm-filter-row" id="pm-cat-row"></div>
@@ -1431,65 +1431,65 @@
               id="pm-ai-tab-ai"
               role="tab"
               aria-selected="true"
-            >✨ AI 教歌 / MCP</button>
+            >✨ AI Teach / MCP</button>
             <button
               type="button"
               class="kc-pm-ai-tab"
               id="pm-ai-tab-file"
               role="tab"
               aria-selected="false"
-            >📁 本地文件</button>
+            >📁 Local File</button>
           </div>
 
           <div class="kc-pm-ai-pane" id="pm-ai-pane-ai">
             <div class="kc-pm-ai-step">
               <span class="kc-pm-ai-step-left">
                 <span class="kc-pm-step-num">1</span>
-                <span id="pm-step1-label">复制提示词发给 AI</span>
+                <span id="pm-step1-label">Copy prompt for AI</span>
               </span>
-              <span class="kc-pm-step-meta" id="pm-step1-meta">点击即复制</span>
+              <span class="kc-pm-step-meta" id="pm-step1-meta">Click to copy</span>
             </div>
 
             <div class="kc-pm-prompt-grid">
               <button type="button" class="kc-pm-prompt-card" id="pm-btn-mcp">
                 <span class="kc-pm-prompt-top">
-                  <span class="kc-pm-prompt-name" id="pm-mcp-name">🤖 MCP 直推</span>
+                  <span class="kc-pm-prompt-name" id="pm-mcp-name">🤖 MCP Push</span>
                   <span class="kc-pm-copy-badge" id="pm-mcp-badge"></span>
                 </span>
-                <span class="kc-pm-prompt-sub" id="pm-mcp-sub">Cursor/Claude · 免粘贴</span>
+                <span class="kc-pm-prompt-sub" id="pm-mcp-sub">Cursor/Claude · Auto-push</span>
               </button>
 
               <button type="button" class="kc-pm-prompt-card" id="pm-btn-prompt">
                 <span class="kc-pm-prompt-top">
-                  <span class="kc-pm-prompt-name" id="pm-prompt-name">✨ 网页AI写谱</span>
+                  <span class="kc-pm-prompt-name" id="pm-prompt-name">✨ Chat AI</span>
                   <span class="kc-pm-copy-badge" id="pm-prompt-badge"></span>
                 </span>
-                <span class="kc-pm-prompt-sub" id="pm-prompt-sub">豆包/DeepSeek · 粘回下框</span>
+                <span class="kc-pm-prompt-sub" id="pm-prompt-sub">ChatGPT/DS · Paste below</span>
               </button>
             </div>
 
             <div class="kc-pm-ai-step">
               <span class="kc-pm-ai-step-left">
                 <span class="kc-pm-step-num">2</span>
-                <span id="pm-step2-label">粘贴 AI 回复的乐谱</span>
+                <span id="pm-step2-label">Paste AI score reply</span>
               </span>
-              <span class="kc-pm-step-meta" id="pm-step2-meta">MCP 直推可跳过</span>
+              <span class="kc-pm-step-meta" id="pm-step2-meta">Skip if MCP</span>
             </div>
 
             <textarea
               id="pm-ai-textarea"
               class="kc-pm-ai-textarea"
               spellcheck="false"
-              placeholder="把 AI 生成的 JSON 乐谱（或整段回复）粘贴到这里…"
+              placeholder="Paste AI-generated kurocat-piano-v2 JSON here…"
             ></textarea>
-            <button type="button" class="kc-pm-ai-submit" id="pm-ai-submit">🎹 导入并立即演奏</button>
+            <button type="button" class="kc-pm-ai-submit" id="pm-ai-submit">🎹 Import & Play Now</button>
           </div>
 
           <div class="kc-pm-ai-pane hidden" id="pm-ai-pane-file">
             <button type="button" class="kc-pm-file-drop" id="pm-btn-file">
               <span class="kc-pm-file-drop-icon" aria-hidden="true">📂</span>
-              <span class="kc-pm-file-drop-title" id="pm-file-title">点击选择或拖入 .mid / .json 乐谱</span>
-              <span class="kc-pm-file-drop-sub" id="pm-file-sub">支持标准 MIDI 与 Little Friends JSON · 仅本地离线解析</span>
+              <span class="kc-pm-file-drop-title" id="pm-file-title">Click or drop a .mid / .json score</span>
+              <span class="kc-pm-file-drop-sub" id="pm-file-sub">Standard MIDI (.mid/.midi) or Little Friends JSON · Offline</span>
             </button>
           </div>
         </div>
@@ -1501,14 +1501,14 @@
           <!-- Play Mode Card -->
           <div class="kc-pm-card">
             <div class="kc-pm-card-head">
-              <span class="kc-pm-card-title" id="pm-card-mode-title">演奏模式</span>
+              <span class="kc-pm-card-title" id="pm-card-mode-title">Play Mode</span>
             </div>
             <div class="kc-pm-seg-row" id="pm-mode-row" role="tablist">
-              <button type="button" class="kc-pm-seg-btn" data-mode="listen">🎧 纯听歌</button>
-              <button type="button" class="kc-pm-seg-btn" data-mode="seamless">⌨️ 打字</button>
-              <button type="button" class="kc-pm-seg-btn" data-mode="duet">🎵 联弹</button>
-              <button type="button" class="kc-pm-seg-btn" data-mode="rhythm">🎮 音游</button>
-              <button type="button" class="kc-pm-seg-btn" data-mode="free">🎹 自由</button>
+              <button type="button" class="kc-pm-seg-btn" data-mode="listen">🎧 Solo</button>
+              <button type="button" class="kc-pm-seg-btn" data-mode="seamless">⌨️ Type</button>
+              <button type="button" class="kc-pm-seg-btn" data-mode="duet">🎵 Duet</button>
+              <button type="button" class="kc-pm-seg-btn" data-mode="rhythm">🎮 Game</button>
+              <button type="button" class="kc-pm-seg-btn" data-mode="free">🎹 Free</button>
             </div>
             <div class="kc-pm-mode-desc" id="pm-mode-desc"></div>
           </div>
@@ -1516,11 +1516,11 @@
           <!-- Rhythm Mode Settings Card (Visible when Rhythm active) -->
           <div class="kc-pm-card hidden" id="pm-rhythm-card">
             <div class="kc-pm-card-head">
-              <span class="kc-pm-card-title" id="pm-card-rhythm-title">音游设置</span>
+              <span class="kc-pm-card-title" id="pm-card-rhythm-title">Rhythm Game</span>
             </div>
             <div class="kc-pm-rhythm-row" id="pm-rhythm-row">
               <button type="button" class="kc-pm-mini-chip" data-lanes="4">4K</button>
-              <button type="button" class="kc-pm-mini-chip" data-lanes="2">2K卷轴</button>
+              <button type="button" class="kc-pm-mini-chip" data-lanes="2">2K Scroll</button>
               <button type="button" class="kc-pm-mini-chip" data-lanes="6">6K</button>
               <button type="button" class="kc-pm-mini-chip" id="pm-rhythm-keymap"></button>
               <button type="button" class="kc-pm-mini-chip" id="pm-rhythm-diff"></button>
@@ -1532,23 +1532,23 @@
           <!-- 3D Camera & Stage Look Card -->
           <div class="kc-pm-card">
             <div class="kc-pm-card-head">
-              <span class="kc-pm-card-title" id="pm-card-stage-title">舞台与外观</span>
+              <span class="kc-pm-card-title" id="pm-card-stage-title">Stage & Look</span>
             </div>
             <div class="kc-pm-stage-grid" id="pm-stage-row">
-              <button type="button" class="kc-pm-stage-tile" id="pm-cam-btn">🎥 音乐厅</button>
-              <button type="button" class="kc-pm-stage-tile" id="pm-orbit-btn">🔄 自由转角</button>
-              <button type="button" class="kc-pm-stage-tile" id="pm-attire-btn">🎩 燕尾服</button>
-              <button type="button" class="kc-pm-stage-tile" id="pm-finish-btn">🖤 乌木漆</button>
+              <button type="button" class="kc-pm-stage-tile" id="pm-cam-btn">🎥 Hall</button>
+              <button type="button" class="kc-pm-stage-tile" id="pm-orbit-btn">🔄 Orbit Off</button>
+              <button type="button" class="kc-pm-stage-tile" id="pm-attire-btn">🎩 White Tie</button>
+              <button type="button" class="kc-pm-stage-tile" id="pm-finish-btn">🖤 Ebony</button>
             </div>
           </div>
 
           <!-- Volume Card -->
           <div class="kc-pm-card">
             <div class="kc-pm-card-head">
-              <span class="kc-pm-card-title" id="pm-card-vol-title">钢琴音量</span>
+              <span class="kc-pm-card-title" id="pm-card-vol-title">Piano Volume</span>
               <span class="kc-pm-vol-pct" id="pm-vol-pct">85%</span>
             </div>
-            <label class="kc-pm-vol-row" id="pm-vol-wrap" title="钢琴音色音量">
+            <label class="kc-pm-vol-row" id="pm-vol-wrap" title="Piano Volume">
               <span aria-hidden="true">🔊</span>
               <input
                 type="range"
@@ -1564,23 +1564,23 @@
       </div>
 
       <!-- Pinned Compact Bottom Mini-Footer -->
-      <!-- TAB 4: RHYTHM PLAY HISTORY (历史战绩) -->
+      <!-- TAB 4: RHYTHM PLAY HISTORY -->
       <div class="kc-pm-view hidden" id="pm-view-history">
         <div class="kc-pm-hist-summary" id="pm-hist-summary"></div>
         <div class="kc-pm-hist-toolbar">
           <div class="kc-pm-filter-row" id="pm-hist-filters"></div>
-          <button type="button" class="kc-pm-mini-chip kc-pm-hist-clear" id="pm-hist-clear">清空</button>
+          <button type="button" class="kc-pm-mini-chip kc-pm-hist-clear" id="pm-hist-clear">Clear</button>
         </div>
         <div class="kc-pm-track-list" id="pm-hist-list"></div>
       </div>
 
       <div class="kc-pm-footer" id="pm-footer">
-        <button type="button" class="kc-pm-now-btn" id="pm-now-btn" title="定位当前正在演奏的曲目">
+        <button type="button" class="kc-pm-now-btn" id="pm-now-btn" title="Locate the piece that is playing">
           <span class="kc-pm-now-dot" aria-hidden="true"></span>
           <span class="kc-pm-now-title" id="pm-now-title">—</span>
         </button>
-        <button type="button" class="kc-pm-foot-mode" id="pm-foot-mode">🎧 听歌</button>
-        <label class="kc-pm-foot-vol" title="钢琴音量">
+        <button type="button" class="kc-pm-foot-mode" id="pm-foot-mode">🎧 Solo</button>
+        <label class="kc-pm-foot-vol" title="Piano Volume">
           <span aria-hidden="true">🔊</span>
           <input
             type="range"

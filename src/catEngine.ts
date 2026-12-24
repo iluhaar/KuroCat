@@ -1077,7 +1077,7 @@ export class KuroCatEngine {
       this.roundRect(ctx, pillCx - 11, -5.2, 22, 10.4, 5.0);
       ctx.fill();
       ctx.fillStyle = '#fffaf2';
-      ctx.font = '700 6.4px "PingFang SC", "Microsoft YaHei", sans-serif';
+      ctx.font = '700 6.4px "Segoe UI", "Noto Sans", "Liberation Sans", "DejaVu Sans", sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(spec.shortName.slice(0, 2), pillCx, 0.3);
@@ -10905,7 +10905,7 @@ export class KuroCatEngine {
       ctx.strokeStyle = 'rgba(244, 114, 182, 0.45)';
       ctx.lineWidth = 1.4;
       ctx.stroke();
-      ctx.font = '700 11.5px "Segoe UI", "PingFang SC", "Microsoft YaHei", "Yu Gothic UI", "Malgun Gothic", "Noto Sans", sans-serif';
+      ctx.font = '700 11.5px "Segoe UI", "Noto Sans", sans-serif';
       ctx.fillStyle = '#fbcfe8';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';

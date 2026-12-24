@@ -502,7 +502,7 @@ function makePrivacyTexture(label: string): THREE.CanvasTexture {
   pg.strokeRect(6, 6, 500, 148);
   const maxTextWidth = 468;
   let fontSize = 34;
-  const fontStack = '"Segoe UI", "PingFang SC", "Microsoft YaHei", "Yu Gothic UI", "Malgun Gothic", "Noto Sans", sans-serif';
+  const fontStack = '"Segoe UI", "Noto Sans", sans-serif';
   pg.font = `bold ${fontSize}px ${fontStack}`;
   const measured = pg.measureText(label).width;
   if (measured > maxTextWidth && measured > 0) {

@@ -2361,7 +2361,7 @@ export class PianoRhythmEngine {
           ctx.lineWidth = 1.6;
           ctx.stroke();
 
-          ctx.font = '900 11px "Microsoft YaHei UI", sans-serif';
+          ctx.font = '900 11px "Segoe UI", "Noto Sans", "Liberation Sans", "DejaVu Sans", sans-serif';
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
           ctx.fillStyle = '#1e1204';
@@ -2490,7 +2490,7 @@ export class PianoRhythmEngine {
     ctx.strokeStyle = leftLit ? '#e0f2fe' : 'rgba(125, 211, 252, 0.50)';
     ctx.lineWidth = 1.1;
     ctx.stroke();
-    ctx.font = '800 11px "Microsoft YaHei UI", ui-monospace, sans-serif';
+    ctx.font = '800 11px ui-monospace, "Segoe UI", "Noto Sans", "Liberation Sans", "DejaVu Sans", sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillStyle = leftLit ? '#061a2b' : '#bae6fd';
@@ -2507,7 +2507,7 @@ export class PianoRhythmEngine {
     ctx.strokeStyle = rightLit ? '#fffbeb' : 'rgba(232, 199, 123, 0.50)';
     ctx.lineWidth = 1.1;
     ctx.stroke();
-    ctx.font = '800 11px "Microsoft YaHei UI", ui-monospace, sans-serif';
+    ctx.font = '800 11px ui-monospace, "Segoe UI", "Noto Sans", "Liberation Sans", "DejaVu Sans", sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillStyle = rightLit ? '#1c1304' : '#fde68a';
@@ -2518,7 +2518,7 @@ export class PianoRhythmEngine {
     const centerGap = Math.max(0, rightPillX - (d.dockX + 10 + pillW) - 8);
     if (centerGap >= 46) {
       ctx.save();
-      ctx.font = '700 10px "Microsoft YaHei UI", sans-serif';
+      ctx.font = '700 10px "Segoe UI", "Noto Sans", "Liberation Sans", "DejaVu Sans", sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillStyle = 'rgba(196, 186, 170, 0.82)';
@@ -2552,9 +2552,9 @@ export class PianoRhythmEngine {
       if (!portrait2k) {
         const line1 = `${getDifficultyLabel(this.difficulty)} · ${pt('lane2kChip')}`;
         const line2 = `${pt('hudBlue')} ${leftKeysStr} | ${pt('hudGold')} ${rightKeysStr}`;
-        ctx.font = '800 11px "Microsoft YaHei UI", "PingFang SC", sans-serif';
+        ctx.font = '800 11px "Segoe UI", "Noto Sans", "Liberation Sans", "DejaVu Sans", sans-serif';
         const w1 = ctx.measureText(line1).width;
-        ctx.font = '700 10.5px "Microsoft YaHei UI", "PingFang SC", sans-serif';
+        ctx.font = '700 10.5px "Segoe UI", "Noto Sans", "Liberation Sans", "DejaVu Sans", sans-serif';
         const w2 = ctx.measureText(line2).width;
         const pillW = Math.min(headRight2k.maxW, Math.max(w1, w2) + 18);
         const pillH = 38;
@@ -2566,14 +2566,14 @@ export class PianoRhythmEngine {
         ctx.stroke();
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.font = '800 11px "Microsoft YaHei UI", "PingFang SC", sans-serif';
+        ctx.font = '800 11px "Segoe UI", "Noto Sans", "Liberation Sans", "DejaVu Sans", sans-serif';
         ctx.fillStyle = '#fde68a';
         ctx.fillText(line1, headRight2k.x, headRight2k.y - 8, pillW - 10);
-        ctx.font = '700 10.5px "Microsoft YaHei UI", "PingFang SC", sans-serif';
+        ctx.font = '700 10.5px "Segoe UI", "Noto Sans", "Liberation Sans", "DejaVu Sans", sans-serif';
         ctx.fillStyle = '#e2e8f0';
         ctx.fillText(line2, headRight2k.x, headRight2k.y + 8, pillW - 10);
       } else {
-        ctx.font = `800 ${d.w < 380 ? 11.5 : 13}px "Microsoft YaHei UI", "PingFang SC", sans-serif`;
+        ctx.font = `800 ${d.w < 380 ? 11.5 : 13}px "Segoe UI", "Noto Sans", "Liberation Sans", "DejaVu Sans", sans-serif`;
         ctx.textAlign = 'center';
         ctx.lineWidth = 3.2;
         ctx.strokeStyle = 'rgba(0,0,0,0.82)';
@@ -2623,7 +2623,7 @@ export class PianoRhythmEngine {
           this.combo >= 2
             ? `${this.combo} COMBO${this.lastJudgeSub ? ' · ' + this.lastJudgeSub : ''}`
             : this.lastJudgeSub;
-        ctx.font = '800 11px "Microsoft YaHei UI", sans-serif';
+        ctx.font = '800 11px "Segoe UI", "Noto Sans", "Liberation Sans", "DejaVu Sans", sans-serif';
         ctx.lineWidth = 3;
         ctx.strokeStyle = 'rgba(0, 0, 0, 0.84)';
         ctx.strokeText(subText, 0, 17, maxTextW);
@@ -2639,7 +2639,7 @@ export class PianoRhythmEngine {
       this.roundRect(ctx, d.dockX, d.dockY, d.dockW, d.dockH, 16);
       ctx.fillStyle = 'rgba(12, 11, 18, 0.62)';
       ctx.fill();
-      ctx.font = `800 ${d.w < 380 ? 12.5 : 14.5}px "Microsoft YaHei UI", sans-serif`;
+      ctx.font = `800 ${d.w < 380 ? 12.5 : 14.5}px "Segoe UI", "Noto Sans", "Liberation Sans", "DejaVu Sans", sans-serif`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillStyle = '#fde68a';
@@ -3057,7 +3057,7 @@ export class PianoRhythmEngine {
         ctx.fillStyle = pressed ? (isLeft ? '#071a2b' : '#1b1407') : isLeft ? 'rgba(186, 230, 253, 0.78)' : 'rgba(254, 240, 138, 0.78)';
         ctx.fillText('♪', cxLane, capY + capH * 0.52);
 
-        ctx.font = '700 10px "Microsoft YaHei UI", sans-serif';
+        ctx.font = '700 10px "Segoe UI", "Noto Sans", "Liberation Sans", "DejaVu Sans", sans-serif';
         ctx.fillStyle = pressed ? (isLeft ? '#071a2b' : '#1b1407') : isLeft ? 'rgba(147, 197, 253, 0.45)' : 'rgba(253, 230, 138, 0.45)';
         ctx.fillText(isLeft ? pt('hudLeftHand') : pt('hudRightHand'), cxLane, capY + capH * 0.78);
       } else {
@@ -3095,9 +3095,9 @@ export class PianoRhythmEngine {
       if (!g.portrait) {
         const line1 = getDifficultyLabel(this.difficulty);
         const line2 = showTouchPads ? pt('hudTapBlueGold') : `${leftStr}  |  ${rightStr}`;
-        ctx.font = '800 11px "Microsoft YaHei UI", "PingFang SC", sans-serif';
+        ctx.font = '800 11px "Segoe UI", "Noto Sans", "Liberation Sans", "DejaVu Sans", sans-serif';
         const w1 = ctx.measureText(line1).width;
-        ctx.font = '700 10.5px ui-monospace, Consolas, "Microsoft YaHei UI", sans-serif';
+        ctx.font = '700 10.5px ui-monospace, Consolas, sans-serif';
         const w2 = ctx.measureText(line2).width;
         const pillW = Math.min(headRight.maxW, Math.max(w1, w2) + 18);
         const pillH = 38;
@@ -3109,15 +3109,15 @@ export class PianoRhythmEngine {
         ctx.stroke();
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.font = '800 11px "Microsoft YaHei UI", "PingFang SC", sans-serif';
+        ctx.font = '800 11px "Segoe UI", "Noto Sans", "Liberation Sans", "DejaVu Sans", sans-serif';
         ctx.fillStyle = '#fef3c7';
         ctx.fillText(line1, headRight.x, headRight.y - 8, pillW - 10);
-        ctx.font = '700 10.5px ui-monospace, Consolas, "Microsoft YaHei UI", sans-serif';
+        ctx.font = '700 10.5px ui-monospace, Consolas, sans-serif';
         ctx.fillStyle = '#e2e8f0';
         ctx.fillText(line2, headRight.x, headRight.y + 8, pillW - 10);
       } else {
         const promptFontPx = 14;
-        ctx.font = `800 ${promptFontPx}px "Microsoft YaHei UI", "PingFang SC", sans-serif`;
+        ctx.font = `800 ${promptFontPx}px "Segoe UI", "Noto Sans", "Liberation Sans", "DejaVu Sans", sans-serif`;
         const promptText = showTouchPads
           ? pt('hudPortraitTouchPrompt', undefined, { diff: getDifficultyLabel(this.difficulty) })
           : pt('hudPortraitKeyPrompt', undefined, { diff: getDifficultyLabel(this.difficulty), left: leftStr, right: rightStr });
@@ -3179,7 +3179,7 @@ export class PianoRhythmEngine {
           this.combo >= 2
             ? `${this.combo} COMBO${this.lastJudgeSub ? ' · ' + this.lastJudgeSub : ''}`
             : this.lastJudgeSub;
-        ctx.font = `800 ${g.portrait ? (isSoftAssistMiss ? 12 : 15) : 11.5}px "Microsoft YaHei UI", "PingFang SC", sans-serif`;
+        ctx.font = `800 ${g.portrait ? (isSoftAssistMiss ? 12 : 15) : 11.5}px "Segoe UI", "Noto Sans", "Liberation Sans", "DejaVu Sans", sans-serif`;
         ctx.lineWidth = 3.2;
         ctx.strokeStyle = 'rgba(0, 0, 0, 0.84)';
         const subY = g.portrait ? (isSoftAssistMiss ? 22 : 28) : 19;
@@ -3195,7 +3195,7 @@ export class PianoRhythmEngine {
       const scrimTop = Math.max(this.topInset, g.yTop - 10);
       ctx.fillStyle = 'rgba(12, 11, 18, 0.52)';
       ctx.fillRect(0, scrimTop, g.w, Math.max(0, g.h - scrimTop));
-      ctx.font = `800 ${g.portrait ? 17 : g.w < 380 ? 13.5 : 16}px "Microsoft YaHei UI", "PingFang SC", sans-serif`;
+      ctx.font = `800 ${g.portrait ? 17 : g.w < 380 ? 13.5 : 16}px "Segoe UI", "Noto Sans", "Liberation Sans", "DejaVu Sans", sans-serif`;
       ctx.textAlign = 'center';
       ctx.fillStyle = '#fde68a';
       ctx.fillText(

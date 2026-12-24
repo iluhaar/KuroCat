@@ -1051,7 +1051,7 @@ export class IllustratedAquariumEngine {
    */
   private drawAllFishNameplates(ctx: CanvasRenderingContext2D, w: number, h: number): void {
     ctx.save();
-    ctx.font = '600 10.5px "PingFang SC", "Microsoft YaHei UI", system-ui, sans-serif';
+    ctx.font = '600 10.5px "Segoe UI", "Noto Sans", "Liberation Sans", "DejaVu Sans", system-ui, sans-serif';
     ctx.textBaseline = 'middle';
 
     interface PillBox {
@@ -1136,7 +1136,7 @@ export class IllustratedAquariumEngine {
   private drawEmptyHint(ctx: CanvasRenderingContext2D, w: number, h: number): void {
     const text = t('aquarium.empty');
     ctx.save();
-    ctx.font = '500 12px "PingFang SC", "Microsoft YaHei UI", system-ui, sans-serif';
+    ctx.font = '500 12px "Segoe UI", "Noto Sans", "Liberation Sans", "DejaVu Sans", system-ui, sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     const tw = ctx.measureText(text).width;

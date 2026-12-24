@@ -1304,7 +1304,7 @@ function mountCompanionLocalhostBar(dualTrack: ReturnType<typeof createDualTrack
       box-shadow: 0 10px 30px rgba(0, 0, 0, 0.52);
       backdrop-filter: blur(12px);
       pointer-events: auto;
-      font-family: "PingFang SC", "Microsoft YaHei UI", "Segoe UI", system-ui, sans-serif;
+      font-family: "Segoe UI", "Noto Sans", "Liberation Sans", "DejaVu Sans", system-ui, sans-serif;
     }
     #companion-localhost-bar::-webkit-scrollbar {
       height: 4px;

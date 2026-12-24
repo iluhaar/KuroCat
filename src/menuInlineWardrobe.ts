@@ -32,25 +32,25 @@ interface AccessoryDefaultMeta {
 }
 
 const ACCESSORY_DEFAULTS: Record<string, AccessoryDefaultMeta> = {
-  'witch-hat': { name: '星夜小巫师帽', recolorable: true, defaultColor: '#2d214a', defaultAccent: '#f5c842' },
-  beret: { name: '法式奶油贝雷帽', recolorable: true, defaultColor: '#c44552', defaultAccent: '#f5d27a' },
-  sprout: { name: '幸运小发芽', recolorable: true, defaultColor: '#66cc52', defaultAccent: '#b4f06c' },
-  halo: { name: '浮空天使光环', recolorable: true, defaultColor: '#ffe066', defaultAccent: '#fff6c2' },
-  'straw-hat': { name: '夏日海风草帽', recolorable: true, defaultColor: '#e9c87b', defaultAccent: '#d9483b' },
-  'fish-clip': { name: '招财小鱼发卡', recolorable: true, defaultColor: '#48b8e8', defaultAccent: '#ffe27a' },
-  'chef-hat': { name: '小主厨高帽', recolorable: true, defaultColor: '#f8f9fc', defaultAccent: '#e2e6f0' },
-  'bucket-hat': { name: '软萌奶酪渔夫帽', recolorable: true, defaultColor: '#f0d89c', defaultAccent: '#c45b47' },
-  'pixel-shades': { name: '大佬像素黑超墨镜', recolorable: false, defaultColor: '#111218', defaultAccent: '#ffffff' },
-  'round-glasses': { name: '学霸金丝圆框眼镜', recolorable: false, defaultColor: '#e6be5a', defaultAccent: '#9fdcff' },
-  'heart-blush': { name: '星光爱心腮红贴', recolorable: false, defaultColor: '#ff7fa8', defaultAccent: '#ffe27a' },
-  'red-bowtie': { name: '绅士丝绒蝴蝶领结', recolorable: true, defaultColor: '#d93b48', defaultAccent: '#f5c842' },
+  'witch-hat': { name: 'Starry Wizard Hat', recolorable: true, defaultColor: '#2d214a', defaultAccent: '#f5c842' },
+  beret: { name: 'Cream Beret', recolorable: true, defaultColor: '#c44552', defaultAccent: '#f5d27a' },
+  sprout: { name: 'Lucky Sprout', recolorable: true, defaultColor: '#66cc52', defaultAccent: '#b4f06c' },
+  halo: { name: 'Angel Halo', recolorable: true, defaultColor: '#ffe066', defaultAccent: '#fff6c2' },
+  'straw-hat': { name: 'Sea-Breeze Straw Hat', recolorable: true, defaultColor: '#e9c87b', defaultAccent: '#d9483b' },
+  'fish-clip': { name: 'Lucky Fish Clip', recolorable: true, defaultColor: '#48b8e8', defaultAccent: '#ffe27a' },
+  'chef-hat': { name: 'Chef's Toque', recolorable: true, defaultColor: '#f8f9fc', defaultAccent: '#e2e6f0' },
+  'bucket-hat': { name: 'Cheese Bucket Hat', recolorable: true, defaultColor: '#f0d89c', defaultAccent: '#c45b47' },
+  'pixel-shades': { name: 'Pixel Shades', recolorable: false, defaultColor: '#111218', defaultAccent: '#ffffff' },
+  'round-glasses': { name: 'Round Gold Glasses', recolorable: false, defaultColor: '#e6be5a', defaultAccent: '#9fdcff' },
+  'heart-blush': { name: 'Heart Blush', recolorable: false, defaultColor: '#ff7fa8', defaultAccent: '#ffe27a' },
+  'red-bowtie': { name: 'Velvet Bow Tie', recolorable: true, defaultColor: '#d93b48', defaultAccent: '#f5c842' },
 };
 
 const SLOT_LABELS: Record<AccessoryTabSlot, string> = {
-  headTop: '头顶',
-  face: '脸部',
-  neck: '颈部',
-  headset: '耳机',
+  headTop: 'Head',
+  face: 'Face',
+  neck: 'Neck',
+  headset: 'Headset',
 };
 
 const SLOT_ORDER: readonly AccessoryTabSlot[] = ['headTop', 'face', 'neck', 'headset'];
@@ -432,12 +432,12 @@ function getWornAdjustableSlots(): AccessoryTabSlot[] {
 function getSlotLabelAndMeta(slot: AccessoryTabSlot): { name: string; def?: AccessoryDefaultMeta; isCustom: boolean } {
   const a = wardrobe.activeAccessories || createEmptyLoadout();
   if (a.customSlotMeta?.[slot]) {
-    return { name: a.customSlotMeta[slot]?.name || `${SLOT_LABELS[slot]}自定义`, isCustom: true };
+    return { name: a.customSlotMeta[slot]?.name || `Custom ${SLOT_LABELS[slot]}`, isCustom: true };
   }
   if (slot !== 'headset' && a.communitySlotMeta?.[slot]) {
-    return { name: a.communitySlotMeta[slot]?.name || `${SLOT_LABELS[slot]}社区饰品`, isCustom: true };
+    return { name: a.communitySlotMeta[slot]?.name || `Community ${SLOT_LABELS[slot]}`, isCustom: true };
   }
-  if (slot === 'headset') return { name: 'Little Friends 电竞耳机', isCustom: false };
+  if (slot === 'headset') return { name: 'Little Friends Headset', isCustom: false };
   const id = slot === 'headTop' ? a.headTop : slot === 'face' ? a.face : a.neck;
   const def = id ? ACCESSORY_DEFAULTS[id] : undefined;
   return { name: def?.name || id || SLOT_LABELS[slot], def, isCustom: false };
@@ -678,7 +678,7 @@ async function handleImportCode(inputEl: HTMLInputElement | null, statusEl: HTML
   if (!inputEl) return;
   const raw = inputEl.value.trim();
   if (!raw) {
-    showStatus(statusEl, '请先粘贴皮肤码（KC2D-/KC3D-）或饰品码（KCA-）', 'err');
+    showStatus(statusEl, 'Paste a skin code (KC2D-/KC3D-) or an accessory code (KCA-) first', 'err');
     return;
   }
 
@@ -693,7 +693,7 @@ async function handleImportCode(inputEl: HTMLInputElement | null, statusEl: HTML
 
   // 1) Standalone Plaza accessory code (KCA-WITCH / KCA-9KP5Y2 / KCA1-...) — equips directly without replacing current cat!
   if (upperRaw.startsWith('KCA-') || upperRaw.startsWith('KCA1-')) {
-    showStatus(statusEl, '正在解析饰品码…', 'info');
+    showStatus(statusEl, 'Reading accessory code…', 'info');
   }
   const accHit = await resolveAccessoryCodeAsync(raw, wardrobe.plazaBaseUrl);
   if (accHit !== null) {
@@ -703,7 +703,7 @@ async function handleImportCode(inputEl: HTMLInputElement | null, statusEl: HTML
     }
     const payload = accHit.payload;
     if (!host?.isTauri()) {
-      showStatus(statusEl, `预览模式解析饰品成功：${payload.name}`, 'ok');
+      showStatus(statusEl, `Preview parsed accessory: ${payload.name}`, 'ok');
       inputEl.value = '';
       return;
     }
@@ -717,9 +717,9 @@ async function handleImportCode(inputEl: HTMLInputElement | null, statusEl: HTML
       statusEl,
       shouldEquip
         ? isNaiwa
-          ? `正在为奶蛙戴上「${payload.name}」…`
-          : `正在为小猫戴上「${payload.name}」…`
-        : `正在收录「${payload.name}」…`,
+          ? `Equipping ${payload.name} on Naiwa…`
+          : `Equipping ${payload.name}…`
+        : `Saving ${payload.name}…`,
       'info',
     );
     try {
@@ -740,18 +740,18 @@ async function handleImportCode(inputEl: HTMLInputElement | null, statusEl: HTML
       if (!supportsAnyPlazaAccessories(breedId)) {
         showStatus(
           statusEl,
-          `已收录「${payload.name}」，切回猫咪或奶蛙即可佩戴~`,
+          `Saved ${payload.name}. Switch back to a cat or Naiwa to wear it.`,
           'ok',
         );
       } else if (isNaiwa && (!slotSupported || !supportsCurDim)) {
-        showStatus(statusEl, `已收录「${payload.name}」（奶蛙暂仅支持 3D 帽子与眼镜，切回猫咪即可佩戴~）`, 'ok');
+        showStatus(statusEl, `Saved ${payload.name} (Naiwa only supports 3D hats and glasses — switch to a cat to wear it)`, 'ok');
       } else if (isNaiwa) {
-        showStatus(statusEl, `已为奶蛙戴上「${payload.name}」（可在下方导入饰品微调位置）`, 'ok');
+        showStatus(statusEl, `Equipped ${payload.name} on Naiwa (adjust it below)`, 'ok');
       } else if (!supportsCurDim) {
         const onlyDim = payload.dimensions[0]?.toUpperCase() || '2D';
-        showStatus(statusEl, `已收录「${payload.name}」（仅支持 ${onlyDim} 模式，切换后可佩戴）`, 'ok');
+        showStatus(statusEl, `Saved ${payload.name} (${onlyDim} only — switch mode to wear it)`, 'ok');
       } else {
-        showStatus(statusEl, `已直接佩戴「${payload.name}」（可在下方导入饰品调节）`, 'ok');
+        showStatus(statusEl, `Equipped ${payload.name} (adjust it below)`, 'ok');
       }
     } catch (err) {
       showStatus(statusEl, err instanceof Error ? err.message : String(err), 'err');
@@ -760,7 +760,7 @@ async function handleImportCode(inputEl: HTMLInputElement | null, statusEl: HTML
   }
 
   // 2) Full skin package code (KC2D- / KC3D- / KC- / KCAT1-)
-  showStatus(statusEl, '正在解析导出码…', 'info');
+  showStatus(statusEl, 'Reading export code…', 'info');
   try {
     const resolved = await resolveAdoptCode(raw, wardrobe.plazaBaseUrl);
     if (!resolved.ok) {
@@ -769,7 +769,7 @@ async function handleImportCode(inputEl: HTMLInputElement | null, statusEl: HTML
     }
     const pkg = resolved.pkg;
     if (!host?.isTauri()) {
-      showStatus(statusEl, `预览模式解析成功：${pkg.title || pkg.skin.name}`, 'ok');
+      showStatus(statusEl, `Preview parsed: ${pkg.title || pkg.skin.name}`, 'ok');
       inputEl.value = '';
       return;
     }
@@ -791,7 +791,7 @@ async function handleImportCode(inputEl: HTMLInputElement | null, statusEl: HTML
           (importedAcc.communitySlotMeta && Object.keys(importedAcc.communitySlotMeta).length > 0)),
     );
     if (hasImportedAcc && inlineAccCollapsed) setInlineAccCollapsed(false);
-    showStatus(statusEl, `已导入并穿戴「${res.skin.name}」`, 'ok');
+    showStatus(statusEl, `Imported and wearing ${res.skin.name}`, 'ok');
     if (host.onRefreshRequested) {
       await host.onRefreshRequested();
     } else {
@@ -890,7 +890,7 @@ function renderImportedSkins(): void {
     const delBtn = document.createElement('button');
     delBtn.type = 'button';
     delBtn.className = 'inline-chip-icon-btn danger';
-    delBtn.title = '删除此皮肤';
+    delBtn.title = 'Delete this skin';
     delBtn.setAttribute('aria-label', 'Delete skin');
     delBtn.innerHTML = ICON_DELETE_SVG;
     delBtn.addEventListener('click', async (e) => {
@@ -932,7 +932,7 @@ function renderInlineAccessories(): void {
   if (accCountEl) accCountEl.textContent = String(items.length);
   const wornCount = items.filter((item) => isAccessoryWorn(item)).length;
   if (accWornSummaryEl) {
-    accWornSummaryEl.textContent = wornCount > 0 ? `佩戴 ${wornCount}` : '';
+    accWornSummaryEl.textContent = wornCount > 0 ? `Worn ${wornCount}` : '';
     accWornSummaryEl.classList.toggle('hidden', !inlineAccCollapsed || wornCount === 0);
   }
   btnAccClearEl?.classList.toggle('hidden', !hasItems || !hasAnyActivePlazaAccessory());
@@ -956,7 +956,7 @@ function renderInlineAccessories(): void {
         const worn = isAccessoryWorn(item);
         const card = document.createElement('div');
         card.className = `inline-acc-item${worn ? ' active' : ''}`;
-        card.title = worn ? `${item.name}（点击单独摘下）` : `${item.name}（点击佩戴）`;
+        card.title = worn ? `${item.name} (click to remove)` : `${item.name} (click to wear)`;
 
         const mainBtn = document.createElement('button');
         mainBtn.type = 'button';
@@ -1006,7 +1006,7 @@ function renderInlineAccessories(): void {
           const unequipBtn = document.createElement('button');
           unequipBtn.type = 'button';
           unequipBtn.className = 'inline-chip-icon-btn';
-          unequipBtn.title = '单独摘下此饰品（保留在饰品栏）';
+          unequipBtn.title = 'Unequip this accessory (keep it in the tray)';
           unequipBtn.setAttribute('aria-label', 'Unequip accessory');
           unequipBtn.innerHTML = ICON_UNEQUIP_SVG;
           unequipBtn.addEventListener('click', (e) => {
@@ -1019,7 +1019,7 @@ function renderInlineAccessories(): void {
           const adjBtn = document.createElement('button');
           adjBtn.type = 'button';
           adjBtn.className = `inline-chip-icon-btn${isAdjActive ? ' active' : ''}`;
-          adjBtn.title = '调节位置、缩放与配色';
+          adjBtn.title = 'Adjust position, scale, and colors';
           adjBtn.setAttribute('aria-label', 'Adjust accessory');
           adjBtn.innerHTML = ICON_ADJUST_SVG;
           adjBtn.addEventListener('click', (e) => {
@@ -1039,7 +1039,7 @@ function renderInlineAccessories(): void {
         const delBtn = document.createElement('button');
         delBtn.type = 'button';
         delBtn.className = 'inline-chip-icon-btn danger';
-        delBtn.title = '永久删除此饰品';
+        delBtn.title = 'Delete this accessory';
         delBtn.setAttribute('aria-label', 'Delete accessory');
         delBtn.innerHTML = ICON_DELETE_SVG;
         delBtn.addEventListener('click', async (e) => {

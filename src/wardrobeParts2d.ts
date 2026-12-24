@@ -795,7 +795,7 @@ export function mountParts2DDiagram(
           ? `✓ ${CAT_PART_2D_SPECS[uploadPart!].label}`
           : CAT_PART_2D_SPECS[uploadPart!].label;
       ctx.save();
-      ctx.font = '600 11.5px "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif';
+      ctx.font = '600 11.5px "Segoe UI", "Noto Sans", "Liberation Sans", "DejaVu Sans", sans-serif';
       const tw = ctx.measureText(text).width;
       const pw = tw + 16;
       const ph = 20;

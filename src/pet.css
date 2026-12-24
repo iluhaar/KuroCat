@@ -12,7 +12,7 @@ body {
   height: 100%;
   overflow: hidden;
   background: transparent !important;
-  font-family: "Segoe UI", "Microsoft YaHei UI", system-ui, -apple-system, sans-serif;
+  font-family: "Segoe UI", "Noto Sans", "Liberation Sans", "DejaVu Sans", system-ui, -apple-system, sans-serif;
 }
 
 html.win7-ulw-mode .update-toast,

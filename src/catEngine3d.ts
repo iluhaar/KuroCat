@@ -996,7 +996,7 @@ function buildTreatPouchTexture(flavor: TreatFlavor): THREE.CanvasTexture {
     g.stroke();
 
     g.fillStyle = '#fffdf8';
-    g.font = '900 24px "PingFang SC", "Microsoft YaHei", system-ui, sans-serif';
+    g.font = '900 24px "Segoe UI", "Noto Sans", "Liberation Sans", "DejaVu Sans", system-ui, sans-serif';
     g.textAlign = 'center';
     g.textBaseline = 'middle';
     g.fillText(spec.shortName, 0, -7);

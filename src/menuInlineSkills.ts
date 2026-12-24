@@ -637,12 +637,12 @@ function renderSkillsList(force = false): void {
       mainBtn.disabled = nonCatBlocked;
       mainBtn.title = isCatCafe
         ? cafeActiveNow
-          ? '退出 3D 猫猫咖啡厅'
-          : '进入 3D 猫猫咖啡厅'
+          ? 'Exit 3D Cat Café'
+          : 'Open 3D Cat Café'
         : isCatPiano
           ? pianoActiveNow
-            ? '退出 3D 猫猫钢琴厅'
-            : '进入 3D 猫猫钢琴厅'
+            ? 'Exit 3D Cat Piano'
+            : 'Open 3D Cat Piano'
           : t('menu.skill_open_title');
       mainBtn.addEventListener('click', onTileMainClick);
 

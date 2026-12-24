@@ -1125,19 +1125,19 @@ pub fn delete_accessory_spec(id: &str) {
 
 fn known_accessory_label(id: &str) -> String {
     match id {
-        "witch-hat" => "星夜小巫师帽",
-        "beret" => "法式奶油贝雷帽",
-        "sprout" => "幸运小发芽",
-        "halo" => "浮空天使光环",
-        "straw-hat" => "夏日海风草帽",
-        "fish-clip" => "招财小鱼发卡",
-        "chef-hat" => "小主厨高帽",
-        "bucket-hat" => "软萌奶酪渔夫帽",
-        "pixel-shades" => "大佬像素黑超墨镜",
-        "round-glasses" => "学霸金丝圆框眼镜",
-        "heart-blush" => "星光爱心腮红贴",
-        "red-bowtie" => "绅士丝绒蝴蝶领结",
-        "headset" => "Little Friends 霓虹电竞耳机",
+        "witch-hat" => "Starry Wizard Hat",
+        "beret" => "Cream Beret",
+        "sprout" => "Lucky Sprout",
+        "halo" => "Angel Halo",
+        "straw-hat" => "Sea-Breeze Straw Hat",
+        "fish-clip" => "Lucky Fish Clip",
+        "chef-hat" => "Chef's Toque",
+        "bucket-hat" => "Cheese Bucket Hat",
+        "pixel-shades" => "Pixel Shades",
+        "round-glasses" => "Round Gold Glasses",
+        "heart-blush" => "Heart Blush",
+        "red-bowtie" => "Velvet Bow Tie",
+        "headset" => "Little Friends Headset",
         other => other,
     }
     .to_string()
@@ -1439,7 +1439,7 @@ pub fn import_skin_package(
         .filter(|s| !s.is_empty())
         .unwrap_or_else(|| {
             if cat.name.trim().is_empty() {
-                "导入小猫"
+                "Imported cat"
             } else {
                 cat.name.trim()
             }
@@ -1536,7 +1536,7 @@ pub fn import_skin_package(
         author: obj
             .get("author")
             .and_then(|v| v.as_str())
-            .unwrap_or("社区创作者")
+            .unwrap_or("Community")
             .trim()
             .chars()
             .take(24)
@@ -2509,7 +2509,7 @@ mod tests {
         let hat = serde_json::json!({
             "slot": "headTop",
             "accessoryId": "witch-hat",
-            "name": "星夜小巫师帽",
+            "name": "Starry Wizard Hat",
             "color": "#2d214a",
             "accent": "#f5c842",
             "dimensions": ["3d", "2d"]
@@ -2736,7 +2736,7 @@ mod tests {
         let chef_hat = serde_json::json!({
             "slot": "headTop",
             "accessoryId": "chef-hat",
-            "name": "小主厨高帽",
+            "name": "Chef's Toque",
             "dimensions": ["3d"]
         });
         import_single_accessory_in_memory(&mut state, chef_hat, false).expect("import chef hat");
@@ -2892,7 +2892,7 @@ mod tests {
         let hat = serde_json::json!({
             "slot": "headTop",
             "accessoryId": "witch-hat",
-            "name": "星夜小巫师帽",
+            "name": "Starry Wizard Hat",
             "dimensions": ["3d"]
         });
         let _ = import_single_accessory_in_memory(&mut state, hat, true).expect("import hat");

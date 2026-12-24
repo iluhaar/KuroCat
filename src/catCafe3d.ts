@@ -2733,7 +2733,7 @@ export class CatCafeController3D {
         this.phase === 'frothing'
           ? '🎨 点我放大拉花'
           : `✨ ${this.currentDrink.latteArtZh || '拉花'}完成!`;
-      ctx.font = '700 10.5px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif';
+      ctx.font = '700 10.5px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", "Liberation Sans", "DejaVu Sans", sans-serif';
       const cw = ctx.measureText(capText).width + 14;
       const ch = 20;
       const cx = clamp(lx - cw * 0.5, 8, rect.width - cw - 8);
@@ -2775,7 +2775,7 @@ export class CatCafeController3D {
         const sy = (-this.tmpProj.y * 0.5 + 0.5) * rect.height;
         const label = `😋 点我请${this.getBaristaDisplayName()}喝 · ${slot.drink.emoji} ${slot.drink.zhName}`;
         ctx.save();
-        ctx.font = '700 11px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif';
+        ctx.font = '700 11px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", "Liberation Sans", "DejaVu Sans", sans-serif';
         const tw = ctx.measureText(label).width;
         const hasArt = Boolean(slot.drink.latteArt || slot.customArtCanvas);
         const bw = tw + (hasArt ? 42 : 18);
@@ -2830,7 +2830,7 @@ export class CatCafeController3D {
         smoothstep(0, 0.28, 4.8 - this.servedBannerTimer) * smoothstep(0, 0.55, this.servedBannerTimer);
       ctx.save();
       ctx.globalAlpha = fade;
-      ctx.font = '700 12px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif';
+      ctx.font = '700 12px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", "Liberation Sans", "DejaVu Sans", sans-serif';
       const tw = ctx.measureText(this.servedBannerText).width;
       const bw = Math.min(rect.width - 16, tw + 24);
       const bh = 27;

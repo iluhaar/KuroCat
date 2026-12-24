@@ -353,7 +353,7 @@ function getTestCatchLabel(id: FishingCatchId | null): string {
     default: {
       if (isLiveAquariumSpeciesId(id)) {
         const sp = AQUARIUM_SPECIES_MAP[id];
-        return `${sp.emoji} ${sp.shortZh}`;
+        return `${sp.emoji} ${sp.shortEn}`;
       }
       return t('fishing.test_random');
     }
@@ -523,7 +523,7 @@ function drawMysteryBubbleIcon2D(
   c.fill();
 
   // Bold pure-white mystery "?" emblem with deep crimson-ink outline
-  c.font = '900 14.5px "Segoe UI", "Microsoft YaHei UI", system-ui, sans-serif';
+  c.font = '900 14.5px "Segoe UI", "Noto Sans", "Liberation Sans", "DejaVu Sans", system-ui, sans-serif';
   c.textAlign = 'center';
   c.textBaseline = 'middle';
   c.lineJoin = 'round';

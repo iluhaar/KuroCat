@@ -339,11 +339,11 @@ const BUILTIN_CAT_PIANO_HTML: &str = r#"<!doctype html>
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1.0" />
-<title>Little Friends · 猫猫钢琴厅</title>
+<title>Little Friends Piano</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
-    font-family: 'PingFang SC', 'Microsoft YaHei', -apple-system, sans-serif;
+    font-family: "Segoe UI", "Noto Sans", "Liberation Sans", "DejaVu Sans", -apple-system, sans-serif;
     background: radial-gradient(circle at 20% 0%, #241b13 0%, #100e14 62%, #09090d 100%);
     color: #f6efe2;
     min-height: 100vh;

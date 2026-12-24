@@ -252,7 +252,7 @@ export function normalizeAdoptPackage(raw: unknown, plazaBaseUrl = DEFAULT_PLAZA
   if (!skin || typeof skin !== 'object' || !skin.furColor) return null;
   const meta = (obj.meta && typeof obj.meta === 'object' ? obj.meta : {}) as Record<string, unknown>;
   const shortCode = String(obj.shortCode || meta.shortCode || 'KC-CUSTOM').trim().toUpperCase();
-  const title = String(obj.title || meta.title || skin.name || '导入小猫').trim().slice(0, 32);
+  const title = String(obj.title || meta.title || skin.name || 'Imported cat').trim().slice(0, 32);
   const id = String(obj.id || meta.id || skin.id || `plaza-${shortCode.toLowerCase()}`).trim();
   const accessories = (obj.accessories && typeof obj.accessories === 'object'
     ? obj.accessories
@@ -379,7 +379,7 @@ export function normalizeAdoptPackage(raw: unknown, plazaBaseUrl = DEFAULT_PLAZA
     shortCode,
     id,
     title,
-    author: String(obj.author || meta.author || '社区创作者').trim().slice(0, 24),
+    author: String(obj.author || meta.author || 'Community').trim().slice(0, 24),
     description: String(obj.description || meta.description || '').trim().slice(0, 160),
     dimensions: dimensions.length > 0 ? dimensions : ['3d', '2d'],
     preferredMode,
@@ -460,7 +460,7 @@ export async function resolveAdoptCode(
   plazaBaseUrl = DEFAULT_PLAZA_BASE_URL,
 ): Promise<{ ok: true; pkg: PlazaAdoptPackage; source: 'offline' | 'plaza' | 'seed' } | { ok: false; error: string }> {
   const text = rawInput.trim();
-  if (!text) return { ok: false, error: '请先粘贴导出码或领养码' };
+  if (!text) return { ok: false, error: 'Paste an export or adopt code first' };
 
   const offline = await decodeOfflineAdoptCode(text);
   if (offline) {
@@ -515,7 +515,7 @@ const STANDALONE_ACCESSORY_CATALOG: Record<string, StandaloneAccessoryPayload> =
   'KCA-WITCH': {
     slot: 'headTop',
     accessoryId: 'witch-hat',
-    name: '星夜小巫师帽',
+    name: 'Starry Wizard Hat',
     color: '#2d214a',
     accent: '#f5c842',
     dimensions: ['3d', '2d'],
@@ -523,7 +523,7 @@ const STANDALONE_ACCESSORY_CATALOG: Record<string, StandaloneAccessoryPayload> =
   'KCA-BERET': {
     slot: 'headTop',
     accessoryId: 'beret',
-    name: '法式奶油贝雷帽',
+    name: 'Cream Beret',
     color: '#c44552',
     accent: '#f5d27a',
     dimensions: ['3d', '2d'],
@@ -531,7 +531,7 @@ const STANDALONE_ACCESSORY_CATALOG: Record<string, StandaloneAccessoryPayload> =
   'KCA-SPROUT': {
     slot: 'headTop',
     accessoryId: 'sprout',
-    name: '幸运小发芽',
+    name: 'Lucky Sprout',
     color: '#66cc52',
     accent: '#b4f06c',
     dimensions: ['3d', '2d'],
@@ -539,7 +539,7 @@ const STANDALONE_ACCESSORY_CATALOG: Record<string, StandaloneAccessoryPayload> =
   'KCA-HALO': {
     slot: 'headTop',
     accessoryId: 'halo',
-    name: '浮空天使光环',
+    name: 'Angel Halo',
     color: '#ffe066',
     accent: '#fff6c2',
     dimensions: ['3d'],
@@ -547,7 +547,7 @@ const STANDALONE_ACCESSORY_CATALOG: Record<string, StandaloneAccessoryPayload> =
   'KCA-STRAW': {
     slot: 'headTop',
     accessoryId: 'straw-hat',
-    name: '夏日海风草帽',
+    name: 'Sea-Breeze Straw Hat',
     color: '#e9c87b',
     accent: '#d9483b',
     dimensions: ['3d', '2d'],
@@ -555,7 +555,7 @@ const STANDALONE_ACCESSORY_CATALOG: Record<string, StandaloneAccessoryPayload> =
   'KCA-FISH': {
     slot: 'headTop',
     accessoryId: 'fish-clip',
-    name: '招财小鱼发卡',
+    name: 'Lucky Fish Clip',
     color: '#48b8e8',
     accent: '#ffe27a',
     dimensions: ['2d'],
@@ -563,7 +563,7 @@ const STANDALONE_ACCESSORY_CATALOG: Record<string, StandaloneAccessoryPayload> =
   'KCA-CHEF': {
     slot: 'headTop',
     accessoryId: 'chef-hat',
-    name: '小主厨高帽',
+    name: 'Chef's Toque',
     color: '#f8f9fc',
     accent: '#e2e6f0',
     dimensions: ['3d', '2d'],
@@ -571,7 +571,7 @@ const STANDALONE_ACCESSORY_CATALOG: Record<string, StandaloneAccessoryPayload> =
   'KCA-BUCKET': {
     slot: 'headTop',
     accessoryId: 'bucket-hat',
-    name: '软萌奶酪渔夫帽',
+    name: 'Cheese Bucket Hat',
     color: '#f0d89c',
     accent: '#c45b47',
     dimensions: ['3d', '2d'],
@@ -579,7 +579,7 @@ const STANDALONE_ACCESSORY_CATALOG: Record<string, StandaloneAccessoryPayload> =
   'KCA-SHADES': {
     slot: 'face',
     accessoryId: 'pixel-shades',
-    name: '大佬像素黑超墨镜',
+    name: 'Pixel Shades',
     color: '#111218',
     accent: '#ffffff',
     dimensions: ['3d', '2d'],
@@ -587,7 +587,7 @@ const STANDALONE_ACCESSORY_CATALOG: Record<string, StandaloneAccessoryPayload> =
   'KCA-GLASSES': {
     slot: 'face',
     accessoryId: 'round-glasses',
-    name: '学霸金丝圆框眼镜',
+    name: 'Round Gold Glasses',
     color: '#e6be5a',
     accent: '#9fdcff',
     dimensions: ['3d', '2d'],
@@ -595,7 +595,7 @@ const STANDALONE_ACCESSORY_CATALOG: Record<string, StandaloneAccessoryPayload> =
   'KCA-BLUSH': {
     slot: 'face',
     accessoryId: 'heart-blush',
-    name: '星光爱心腮红贴',
+    name: 'Heart Blush',
     color: '#ff7fa8',
     accent: '#ffe27a',
     dimensions: ['2d'],
@@ -603,7 +603,7 @@ const STANDALONE_ACCESSORY_CATALOG: Record<string, StandaloneAccessoryPayload> =
   'KCA-BOWTIE': {
     slot: 'neck',
     accessoryId: 'red-bowtie',
-    name: '绅士丝绒蝴蝶领结',
+    name: 'Velvet Bow Tie',
     color: '#d93b48',
     accent: '#f5c842',
     dimensions: ['3d', '2d'],
@@ -638,10 +638,10 @@ export function resolveAccessoryCode(
       const slot = parsed.slot;
       const accessoryId = (parsed.accessoryId || parsed.id || '').trim();
       if (slot !== 'headTop' && slot !== 'face' && slot !== 'neck' && slot !== 'headset') {
-        return { ok: false, error: '饰品码槽位无效' };
+        return { ok: false, error: 'Accessory code has an invalid slot' };
       }
       if (!accessoryId) {
-        return { ok: false, error: '饰品码缺少饰品 ID' };
+        return { ok: false, error: 'Accessory code is missing an id' };
       }
       const baseMeta = STANDALONE_ACCESSORY_BY_ID[accessoryId];
       const dims = Array.isArray(parsed.dimensions)
@@ -660,7 +660,7 @@ export function resolveAccessoryCode(
         },
       };
     } catch {
-      return { ok: false, error: 'KCA1 饰品码解析失败，请确认已完整复制' };
+      return { ok: false, error: 'Could not parse the KCA1 accessory code. Copy the whole code.' };
     }
   }
 

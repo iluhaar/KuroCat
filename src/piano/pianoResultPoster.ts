@@ -44,9 +44,9 @@ export interface SavePianoResultPosterResult {
 const POSTER_W = 1080;
 const POSTER_H = 1920;
 
-const FONT_SANS = '"Microsoft YaHei UI", "PingFang SC", "Hiragino Sans GB", "Segoe UI", system-ui, sans-serif';
-const FONT_NUM = '"Segoe UI", "SF Pro Display", "Microsoft YaHei UI", system-ui, sans-serif';
-const FONT_SERIF = '"Georgia", "Songti SC", "STSong", "Microsoft YaHei UI", serif';
+const FONT_SANS = '"Segoe UI", "Noto Sans", "Liberation Sans", "DejaVu Sans", system-ui, sans-serif';
+const FONT_NUM = '"Segoe UI", "Noto Sans", "Liberation Sans", "DejaVu Sans", "SF Pro Display", system-ui, sans-serif';
+const FONT_SERIF = '"Georgia", serif';
 
 interface GradePalette {
   top: string;

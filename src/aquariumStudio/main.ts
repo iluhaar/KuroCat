@@ -17,10 +17,10 @@ function start() {
     onMiss: () => {
       card.hidden = true;
     },
-    onSelect: ({ spriteUrl, nameZh, bioZh }) => {
+    onSelect: ({ spriteUrl, nameEn, bioEn }) => {
       $<HTMLImageElement>('#specimen img').src = spriteUrl;
-      $('#specimen b').textContent = nameZh;
-      $('#specimen p').textContent = bioZh;
+      $('#specimen b').textContent = nameEn;
+      $('#specimen p').textContent = bioEn;
       card.hidden = false;
       clearTimeout(timer);
       timer = window.setTimeout(() => (card.hidden = true), 4500);
