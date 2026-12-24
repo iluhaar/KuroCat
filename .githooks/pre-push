@@ -1,0 +1,10 @@
+#!/bin/sh
+# Blocks a push when TypeScript does not parse or typecheck.
+# Emergency bypass: SKIP_TYPECHECK=1 git push
+if [ -n "$SKIP_TYPECHECK" ]; then
+  echo "pre-push: skipping typecheck (SKIP_TYPECHECK is set)"
+  exit 0
+fi
+
+echo "pre-push: running TypeScript check..."
+npm run typecheck

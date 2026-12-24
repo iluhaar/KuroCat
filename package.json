@@ -8,6 +8,7 @@
   "description": "Adorable transparent black cat desktop typing & mouse companion for Windows, macOS, and Linux",
   "type": "module",
   "scripts": {
+    "prepare": "node scripts/install-git-hooks.mjs",
     "version": "node scripts/sync-version.mjs",
     "dev": "vite",
     "typecheck": "tsc --noEmit",
