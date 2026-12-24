@@ -1487,7 +1487,7 @@ pub(crate) fn win_apply_webview_low_memory(win: &tauri::WebviewWindow) {
     });
 }
 
-/// Opts `KuroCat.exe` and its WebView2 helper processes (browser / GPU / renderer) out of Windows
+/// Opts `LittleFriends.exe` and its WebView2 helper processes (browser / GPU / renderer) out of Windows
 /// 10/11 background EcoQoS execution-speed throttling and Windows 11 unfocused timer-resolution
 /// coarsening while keeping normal process priority so foreground games are never starved.
 /// Uses dynamic `GetProcAddress("SetProcessInformation")` to preserve Windows 7 SP1 zero-Win8+-import compatibility.
@@ -1741,7 +1741,7 @@ fn win_trim_process_tree_working_set(force: bool) {
     use windows_sys::Win32::System::Threading::{OpenProcess, PROCESS_SET_QUOTA};
 
     unsafe {
-        // Keep KuroCat.exe's own working set hot in RAM so WH_MOUSE_LL / WH_KEYBOARD_LL hooks,
+        // Keep LittleFriends.exe's own working set hot in RAM so WH_MOUSE_LL / WH_KEYBOARD_LL hooks,
         // input dispatch, and the hit-test thread never suffer hard page-fault stalls (#152).
         // Only trim WebView2 child processes (browser / GPU / renderer / utility) assigned to
         // our Job Object so Chromium sheds cold V8, Blink, and Skia working-set pages.
@@ -1857,7 +1857,7 @@ fn get_gamepad_active() -> bool {
 fn get_mcp_config() -> String {
     let exe = std::env::current_exe()
         .map(|p| p.to_string_lossy().to_string())
-        .unwrap_or_else(|_| "KuroCat.exe".to_string());
+        .unwrap_or_else(|_| "LittleFriends.exe".to_string());
     // Pure, conflict-free Stdio MCP config (compatible with Antigravity, Claude Desktop/Code,
     // Cursor, Codex, WorkBuddy, Windsurf, Trae; HTTP Streamable endpoint is also live on /mcp).
     serde_json::to_string_pretty(&serde_json::json!({
@@ -1884,8 +1884,8 @@ fn get_agent_hooks_config(state: State<'_, AppState>) -> String {
     };
     let exe = std::env::current_exe()
         .map(|p| p.to_string_lossy().to_string())
-        .unwrap_or_else(|_| "KuroCat.exe".to_string());
-    let exe_json = serde_json::to_string(&exe).unwrap_or_else(|_| "\"KuroCat.exe\"".to_string());
+        .unwrap_or_else(|_| "LittleFriends.exe".to_string());
+    let exe_json = serde_json::to_string(&exe).unwrap_or_else(|_| "\"LittleFriends.exe\"".to_string());
     let claude_cmd = format!("\"{}\" --hook --source Claude", exe);
     let windsurf_cmd = format!("\"{}\" --hook --source Windsurf", exe);
     let wb_cmd = format!("\"{}\" --hook --source WorkBuddy", exe);

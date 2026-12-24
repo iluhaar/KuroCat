@@ -17,7 +17,7 @@ case "$RAW_ARCH" in
   *) DEB_ARCH="$RAW_ARCH" ;;
 esac
 
-BIN_PATH="${KUROCAT_KYLIN_BIN:-$ROOT_DIR/src-kylin/target/release/KuroCat}"
+BIN_PATH="${KUROCAT_KYLIN_BIN:-$ROOT_DIR/src-kylin/target/release/LittleFriends}"
 OUT_DIR="${KUROCAT_KYLIN_OUT_DIR:-$ROOT_DIR}"
 if [[ ! -x "$BIN_PATH" ]]; then
   echo "ERROR: release binary not found at $BIN_PATH" >&2
@@ -86,25 +86,25 @@ mkdir -p \
   "$STAGE_DIR/usr/share/icons/hicolor/128x128/apps" \
   "$STAGE_DIR/usr/share/icons/hicolor/256x256/apps"
 
-install -m 0755 "$BIN_PATH" "$STAGE_DIR/usr/bin/KuroCat"
+install -m 0755 "$BIN_PATH" "$STAGE_DIR/usr/bin/LittleFriends"
 install -m 0644 "$ROOT_DIR/src-tauri/icons/32x32.png" "$STAGE_DIR/usr/share/icons/hicolor/32x32/apps/kurocat.png"
 install -m 0644 "$ROOT_DIR/src-tauri/icons/128x128.png" "$STAGE_DIR/usr/share/icons/hicolor/128x128/apps/kurocat.png"
 install -m 0644 "$ROOT_DIR/src-tauri/icons/128x128@2x.png" "$STAGE_DIR/usr/share/icons/hicolor/256x256/apps/kurocat.png"
 
-cat > "$STAGE_DIR/usr/share/applications/KuroCat.desktop" <<'EOF'
+cat > "$STAGE_DIR/usr/share/applications/little-friends.desktop" <<'EOF'
 [Desktop Entry]
 Name=Little Friends
 Name[zh_CN]=Little Friends 小黑猫
 Comment=Minimalist desktop cat typing & mouse companion (UOS 20 / KylinOS V10 SP1 edition)
 Comment[zh_CN]=极简轻量桌面打字伴侣猫（统信 UOS 20 / 银河麒麟 V10 SP1 兼容版）
-Exec=/usr/bin/KuroCat
+Exec=/usr/bin/LittleFriends
 Icon=kurocat
 Terminal=false
 Type=Application
 Categories=Utility;Amusement;
 StartupNotify=false
 EOF
-chmod 0644 "$STAGE_DIR/usr/share/applications/KuroCat.desktop"
+chmod 0644 "$STAGE_DIR/usr/share/applications/little-friends.desktop"
 
 INSTALLED_KB="$(du -sk "$STAGE_DIR/usr" | cut -f1)"
 
@@ -137,7 +137,7 @@ BUNDLE_NAME="Little-Friends-${TAG}-uos20-kylin-${DEB_ARCH}"
 DST_DIR="$TAR_STAGE_DIR/$BUNDLE_NAME"
 mkdir -p "$DST_DIR"
 
-install -m 0755 "$BIN_PATH" "$DST_DIR/KuroCat"
+install -m 0755 "$BIN_PATH" "$DST_DIR/LittleFriends"
 install -m 0644 "$ROOT_DIR/src-tauri/icons/128x128.png" "$DST_DIR/kurocat.png"
 
 cat > "$DST_DIR/run.sh" <<'EOF'
@@ -157,7 +157,7 @@ if ! ldconfig -p 2>/dev/null | grep -q 'libwebkit2gtk-4\.0\.so\.37'; then
   echo "[Little Friends] 若系统可联网或有内网软件源，请先执行：sudo apt install libwebkit2gtk-4.0-37" >&2
 fi
 
-exec "$DIR/KuroCat" "$@"
+exec "$DIR/LittleFriends" "$@"
 EOF
 chmod 0755 "$DST_DIR/run.sh"
 
@@ -178,11 +178,11 @@ Little Friends ${TAG} — 统信 UOS 20 / 银河麒麟 V10 SP1 通用兼容版�
    - 若在麒麟 9000C / 国产独显 / 虚拟机下遇到 3D 黑屏、花屏或卡顿，请切换纯 2D 轻量模式启动：
      ./run.sh --2d
      或直接设置环境变量：
-     KUROCAT_SOFTWARE_RENDER=1 ./KuroCat
+     KUROCAT_SOFTWARE_RENDER=1 ./LittleFriends
 2. .deb 安装包方式：
    - 终端执行：sudo dpkg -i Little-Friends-${TAG}-kylin-v10-${DEB_ARCH}.deb
    - 若提示缺少依赖：sudo apt --fix-broken install
-   - 安装后在「开始菜单」找到「Little Friends 小黑猫」，或终端执行 KuroCat
+   - 安装后在「开始菜单」找到「Little Friends 小黑猫」，或终端执行 LittleFriends
    - 卸载方法：sudo apt remove kuro-cat-pet
 
 三、统信 UOS 20 常见问题
@@ -191,7 +191,7 @@ Little Friends ${TAG} — 统信 UOS 20 / 银河麒麟 V10 SP1 通用兼容版�
 2. 小猫窗口出现黑色矩形背景（不透明）：
    - 请在统信「控制中心 -> 个性化 -> 通用」中开启「窗口特效」。
 3. 误勾「锁定鼠标穿透」后无法右键：
-   - 终端执行 ./KuroCat --unlock 即可立即解除锁定。
+   - 终端执行 ./LittleFriends --unlock 即可立即解除锁定。
 EOF
 chmod 0644 "$DST_DIR/README.txt"
 

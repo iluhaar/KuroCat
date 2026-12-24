@@ -19,12 +19,16 @@
         Goto _kurocat_wait_writable
 
   _kurocat_kill_any_running:
-    ; Silently close any lingering KuroCat.exe across all directories so first-time
-    ; installs never leave a legacy portable/other-folder copy running alongside the new one.
+    ; Close the current exe, and any leftover KuroCat.exe from before the Little Friends rename.
     nsExec::ExecToStack '"$SYSDIR\taskkill.exe" /F /IM "${MAINBINARYNAME}.exe"'
     Pop $R8 ; exit code (0 = terminated at least one process, 128 = none running)
     Pop $R7 ; captured output
-    StrCmp $R8 "0" 0 _kurocat_check_target_lock
+    nsExec::ExecToStack '"$SYSDIR\taskkill.exe" /F /IM "KuroCat.exe"'
+    Pop $R6
+    Pop $R5
+    StrCmp $R8 "0" _kurocat_after_kill 0
+    StrCmp $R6 "0" _kurocat_after_kill _kurocat_check_target_lock
+    _kurocat_after_kill:
       Sleep 400
 
   _kurocat_check_target_lock:
@@ -37,7 +41,7 @@
 
     _kurocat_rename_aside:
       ; Windows allows renaming a mapped/locked executable in place so NSIS can write
-      ; the brand-new KuroCat.exe cleanly even if AV or an MCP child still holds a handle.
+      ; the brand-new LittleFriends.exe cleanly even if AV or an MCP child still holds a handle.
       Delete "$INSTDIR\${MAINBINARYNAME}.exe.old"
       ClearErrors
       Rename "$INSTDIR\${MAINBINARYNAME}.exe" "$INSTDIR\${MAINBINARYNAME}.exe.old"

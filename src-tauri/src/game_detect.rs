@@ -79,6 +79,7 @@ pub fn should_suggest_admin_elevation(
 /// NEVER trigger gaming headphones even when playing fullscreen video or running hardware acceleration.
 const EXCLUDED_EXES: &[&str] = &[
     "kurocat.exe",
+    "littlefriends.exe",
     "kuro-cat-pet.exe",
     "explorer.exe",
     "searchhost.exe",

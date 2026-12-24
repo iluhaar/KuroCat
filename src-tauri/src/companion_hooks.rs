@@ -160,7 +160,10 @@ fn is_kurocat_exe_basename(exe_path: &str) -> bool {
     else {
         return false;
     };
-    base.eq_ignore_ascii_case("kurocat") || base.eq_ignore_ascii_case("kurocat.exe")
+    base.eq_ignore_ascii_case("kurocat")
+        || base.eq_ignore_ascii_case("kurocat.exe")
+        || base.eq_ignore_ascii_case("littlefriends")
+        || base.eq_ignore_ascii_case("littlefriends.exe")
 }
 
 /// Strictly matches a standalone KuroCat executable invocation with EXACTLY

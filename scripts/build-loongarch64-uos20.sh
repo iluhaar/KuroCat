@@ -13,7 +13,7 @@
 #
 # Usage:
 #   scripts/build-loongarch64-uos20.sh [release_tag]
-#   KUROCAT_LOONG_BIN=/path/to/KuroCat scripts/build-loongarch64-uos20.sh [release_tag]
+#   KUROCAT_LOONG_BIN=/path/to/LittleFriends scripts/build-loongarch64-uos20.sh [release_tag]
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -189,7 +189,7 @@ cross_build_binary() {
     --manifest-path "$ROOT_DIR/src-kylin/Cargo.toml" \
     --target loongarch64-unknown-linux-gnu
 
-  BIN_PATH="$ROOT_DIR/src-kylin/target/loongarch64-unknown-linux-gnu/release/KuroCat"
+  BIN_PATH="$ROOT_DIR/src-kylin/target/loongarch64-unknown-linux-gnu/release/LittleFriends"
   "$GCC_DIR/bin/loongarch64-linux-gnu-strip" --strip-unneeded "$BIN_PATH"
 }
 
@@ -276,25 +276,25 @@ package_deb() {
     "$stage/usr/share/icons/hicolor/128x128/apps" \
     "$stage/usr/share/icons/hicolor/256x256/apps"
 
-  install -m 0755 "$bin" "$stage/usr/bin/KuroCat"
+  install -m 0755 "$bin" "$stage/usr/bin/LittleFriends"
   install -m 0644 "$ROOT_DIR/src-tauri/icons/32x32.png" "$stage/usr/share/icons/hicolor/32x32/apps/kurocat.png"
   install -m 0644 "$ROOT_DIR/src-tauri/icons/128x128.png" "$stage/usr/share/icons/hicolor/128x128/apps/kurocat.png"
   install -m 0644 "$ROOT_DIR/src-tauri/icons/128x128@2x.png" "$stage/usr/share/icons/hicolor/256x256/apps/kurocat.png"
 
-  cat > "$stage/usr/share/applications/KuroCat.desktop" <<'EOF'
+  cat > "$stage/usr/share/applications/little-friends.desktop" <<'EOF'
 [Desktop Entry]
 Name=Little Friends
 Name[zh_CN]=Little Friends 小黑猫
 Comment=Minimalist desktop cat typing & mouse companion (UOS 20 / KylinOS V10 LoongArch64)
 Comment[zh_CN]=极简轻量桌面打字伴侣猫（统信 UOS 20 / 银河麒麟 V10 龙芯版）
-Exec=/usr/bin/KuroCat
+Exec=/usr/bin/LittleFriends
 Icon=kurocat
 Terminal=false
 Type=Application
 Categories=Utility;Amusement;
 StartupNotify=false
 EOF
-  chmod 0644 "$stage/usr/share/applications/KuroCat.desktop"
+  chmod 0644 "$stage/usr/share/applications/little-friends.desktop"
 
   local installed_kb
   installed_kb="$(du -sk "$stage/usr" | cut -f1)"
@@ -336,7 +336,7 @@ package_portable_tarball() {
   local dst="$stage/$bundle_name"
   mkdir -p "$dst"
 
-  install -m 0755 "$bin" "$dst/KuroCat"
+  install -m 0755 "$bin" "$dst/LittleFriends"
   install -m 0644 "$ROOT_DIR/src-tauri/icons/128x128.png" "$dst/kurocat.png"
 
   cat > "$dst/run.sh" <<'EOF'
@@ -354,7 +354,7 @@ if ! ldconfig -p 2>/dev/null | grep -q 'libwebkit2gtk-4\.0\.so\.37'; then
   echo "[Little Friends] 若系统可联网或有内网软件源，请先执行：sudo apt install libwebkit2gtk-4.0-37" >&2
 fi
 
-exec "$DIR/KuroCat" "$@"
+exec "$DIR/LittleFriends" "$@"
 EOF
   chmod 0755 "$dst/run.sh"
 
@@ -368,7 +368,7 @@ Little Friends ${TAG} — 统信 UOS 20 / 银河麒麟 V10 / Loongnix 20（龙�
 1. 安装包方式（推荐）：
    - 下载对应的 .deb 文件，终端执行：sudo dpkg -i Little-Friends-${TAG}-uos20-kylin-loongarch64.deb
    - 若提示缺少依赖：sudo apt --fix-broken install
-   - 安装后在「开始菜单」找到「Little Friends 小黑猫」，或终端执行 KuroCat
+   - 安装后在「开始菜单」找到「Little Friends 小黑猫」，或终端执行 LittleFriends
 2. 绿色免安装方式（当前压缩包）：
    - 解压后终端进入本目录执行：./run.sh
    - 若 7A2000 集显 / 国产独显下 3D 卡顿或黑屏，可用纯 2D 轻量模式启动：./run.sh --2d

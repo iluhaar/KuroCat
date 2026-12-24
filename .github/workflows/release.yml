@@ -149,9 +149,9 @@ jobs:
           test -d "$APP_PATH"
           echo "=== Verify macOS minimum version & Universal slices ==="
           plutil -p "$APP_PATH/Contents/Info.plist" | grep -i MinimumSystemVersion || true
-          lipo -info "$APP_PATH/Contents/MacOS/KuroCat"
-          otool -arch x86_64 -l "$APP_PATH/Contents/MacOS/KuroCat" | grep -A4 -E "LC_BUILD_VERSION|LC_VERSION_MIN_MACOSX" || true
-          otool -arch arm64 -l "$APP_PATH/Contents/MacOS/KuroCat" | grep -A4 -E "LC_BUILD_VERSION|LC_VERSION_MIN_MACOSX" || true
+          lipo -info "$APP_PATH/Contents/MacOS/LittleFriends"
+          otool -arch x86_64 -l "$APP_PATH/Contents/MacOS/LittleFriends" | grep -A4 -E "LC_BUILD_VERSION|LC_VERSION_MIN_MACOSX" || true
+          otool -arch arm64 -l "$APP_PATH/Contents/MacOS/LittleFriends" | grep -A4 -E "LC_BUILD_VERSION|LC_VERSION_MIN_MACOSX" || true
           echo "=== Sign every architecture with a stable identity ==="
           scripts/macos-codesign.sh sign "$APP_PATH"
           REQUIREMENT="$(scripts/macos-codesign.sh requirement "$APP_PATH")"
@@ -245,7 +245,7 @@ jobs:
 
       - name: Smoke-test Linux binary and inspect ELF / .deb metadata
         run: |
-          BIN="src-tauri/target/release/KuroCat"
+          BIN="src-tauri/target/release/LittleFriends"
           test -x "$BIN"
           echo "=== Dynamic libraries ==="
           ldd "$BIN"

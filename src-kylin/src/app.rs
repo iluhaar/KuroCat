@@ -2636,7 +2636,7 @@ fn save_window_pos(app: &AppHandle) {
 fn get_mcp_config() -> String {
     let exe = std::env::current_exe()
         .map(|p| p.to_string_lossy().to_string())
-        .unwrap_or_else(|_| "/usr/bin/KuroCat".to_string());
+        .unwrap_or_else(|_| "/usr/bin/LittleFriends".to_string());
     serde_json::to_string_pretty(&json!({
         "mcpServers": {
             "kurocat": {
@@ -2659,9 +2659,9 @@ fn get_agent_hooks_config(app: &AppHandle) -> String {
     };
     let exe = std::env::current_exe()
         .map(|p| p.to_string_lossy().to_string())
-        .unwrap_or_else(|_| "/usr/bin/KuroCat".to_string());
+        .unwrap_or_else(|_| "/usr/bin/LittleFriends".to_string());
     let exe_json =
-        serde_json::to_string(&exe).unwrap_or_else(|_| "\"/usr/bin/KuroCat\"".to_string());
+        serde_json::to_string(&exe).unwrap_or_else(|_| "\"/usr/bin/LittleFriends\"".to_string());
     let claude_cmd = format!("\"{}\" --hook --source Claude", exe);
     let windsurf_cmd = format!("\"{}\" --hook --source Windsurf", exe);
     let wb_cmd = format!("\"{}\" --hook --source WorkBuddy", exe);

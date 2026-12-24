@@ -8,7 +8,7 @@ homepage = "https://github.com/iluhaar/KuroCat"
 edition = "2021"
 
 [[bin]]
-name = "KuroCat"
+name = "LittleFriends"
 path = "src/main.rs"
 
 [features]
