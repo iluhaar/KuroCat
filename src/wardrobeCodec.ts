@@ -563,7 +563,7 @@ const STANDALONE_ACCESSORY_CATALOG: Record<string, StandaloneAccessoryPayload> =
   'KCA-CHEF': {
     slot: 'headTop',
     accessoryId: 'chef-hat',
-    name: 'Chef's Toque',
+    name: "Chef's Toque",
     color: '#f8f9fc',
     accent: '#e2e6f0',
     dimensions: ['3d', '2d'],

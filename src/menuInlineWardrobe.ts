@@ -38,7 +38,7 @@ const ACCESSORY_DEFAULTS: Record<string, AccessoryDefaultMeta> = {
   halo: { name: 'Angel Halo', recolorable: true, defaultColor: '#ffe066', defaultAccent: '#fff6c2' },
   'straw-hat': { name: 'Sea-Breeze Straw Hat', recolorable: true, defaultColor: '#e9c87b', defaultAccent: '#d9483b' },
   'fish-clip': { name: 'Lucky Fish Clip', recolorable: true, defaultColor: '#48b8e8', defaultAccent: '#ffe27a' },
-  'chef-hat': { name: 'Chef's Toque', recolorable: true, defaultColor: '#f8f9fc', defaultAccent: '#e2e6f0' },
+  'chef-hat': { name: "Chef's Toque", recolorable: true, defaultColor: '#f8f9fc', defaultAccent: '#e2e6f0' },
   'bucket-hat': { name: 'Cheese Bucket Hat', recolorable: true, defaultColor: '#f0d89c', defaultAccent: '#c45b47' },
   'pixel-shades': { name: 'Pixel Shades', recolorable: false, defaultColor: '#111218', defaultAccent: '#ffffff' },
   'round-glasses': { name: 'Round Gold Glasses', recolorable: false, defaultColor: '#e6be5a', defaultAccent: '#9fdcff' },
