@@ -539,6 +539,7 @@ export const DEFAULT_BUILTIN_CATS: CatSkinConfig[] = [
     armColor: '#ecc090',
     pawColor: '#fbf4e6',
     pawOutlineColor: '#7a5330',
+    bodyChubbiness: 0.84,
     accentColor: '#ffb347',
     accentSideColor: '#cc7a16',
   },

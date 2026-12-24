@@ -388,6 +388,7 @@ pub fn builtin_cats() -> Vec<CatSkinConfig> {
             arm_crease_color: None,
             accent_color: Some("#ffb347".to_string()),
             accent_side_color: Some("#cc7a16".to_string()),
+            body_chubbiness: Some(0.84),
             ..Default::default()
         },
     ]
