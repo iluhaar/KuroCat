@@ -130,6 +130,7 @@ pub(crate) fn sanitize_log_insets_for_window(
 
 /// Clamps requested upward headroom (physical px) so the window's top edge never
 /// pushes above the active monitor's `work_top`.
+#[cfg(any(not(target_os = "macos"), test))]
 pub(crate) fn compute_top_extension(pet_top: i32, work_top: i32, requested: i32) -> i32 {
     let max_up = (pet_top - work_top).max(0);
     requested.max(0).min(max_up)
@@ -138,6 +139,7 @@ pub(crate) fn compute_top_extension(pet_top: i32, work_top: i32, requested: i32)
 /// Splits requested horizontal expansion `(left, right)` symmetrically around the pet stage
 /// and spills any edge-clamped remainder onto the opposite side so the expanded bubble apron
 /// never overflows `[work_left, work_right]`.
+#[cfg(any(not(target_os = "macos"), test))]
 pub(crate) fn compute_horizontal_extension(
     pet_left: i32,
     pet_width: i32,
@@ -627,7 +629,7 @@ pub(crate) fn collapse_for_resize(app: &AppHandle) {
 }
 
 /// Same as [`collapse_for_resize`] when the caller is ALREADY executing on the OS main thread
-/// (e.g. macOS `resize_pinned` / `place` closures) so it never deadlocks or emits a premature reset.
+/// (e.g. macOS `resize_anchored` / `place` closures) so it never deadlocks or emits a premature reset.
 #[allow(dead_code)]
 pub(crate) fn collapse_for_resize_on_main_thread(app: &AppHandle) {
     let (_, active) = bump_epoch(app);

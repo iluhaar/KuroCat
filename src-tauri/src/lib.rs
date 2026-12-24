@@ -6639,6 +6639,7 @@ async fn linux_grant_input_access() -> Result<(), String> {
 
 /// Detects OS off-screen sentinel coordinates such as Windows minimized (`-32000, -32000`)
 /// or Win7 ULW parked (`-16000, -16000`) so they are never persisted or restored at startup (#214).
+#[cfg(any(not(target_os = "macos"), test))]
 pub(crate) fn is_sentinel_offscreen_pos(x: i32, y: i32) -> bool {
     x <= -10_000 || y <= -10_000 || x >= 30_000 || y >= 30_000
 }
@@ -6647,6 +6648,7 @@ pub(crate) fn is_sentinel_offscreen_pos(x: i32, y: i32) -> bool {
 /// with at least one connected monitor `(mx, my, mw, mh)` to be seen and grabbed by the user (#214).
 /// Preserves legitimate Edge-Peek positions (~35% peeking on-screen) while catching windows left
 /// on unplugged external monitors or corrupted coordinates.
+#[cfg(any(not(target_os = "macos"), test))]
 pub(crate) fn is_window_visible_on_monitors(
     x: i32,
     y: i32,

@@ -50,6 +50,7 @@ pub struct GameActivePayload {
 
 /// Kernel anti-cheat titles where we recommend "Pause & Hide (Anti-Cheat Safe Mode)"
 /// rather than prompting the user to elevate KuroCat as Administrator.
+#[cfg(any(windows, test))]
 const KERNEL_ANTICHEAT_EXES: &[&str] = &[
     "valorant-win64-shipping.exe",
     "deltaforceclient-win64-shipping.exe",
@@ -58,6 +59,7 @@ const KERNEL_ANTICHEAT_EXES: &[&str] = &[
 ];
 
 /// Pure, unit-testable policy for whether to emit the non-intrusive "elevate as admin" hint.
+#[cfg(any(windows, test))]
 pub fn should_suggest_admin_elevation(
     exe_path: &str,
     game_detected: bool,
@@ -77,6 +79,7 @@ pub fn should_suggest_admin_elevation(
 
 /// Known non-game apps (browsers, video players, office, chat, IDEs, streaming tools) that must
 /// NEVER trigger gaming headphones even when playing fullscreen video or running hardware acceleration.
+#[cfg(any(not(target_os = "macos"), test))]
 const EXCLUDED_EXES: &[&str] = &[
     "kurocat.exe",
     "littlefriends.exe",
@@ -186,6 +189,7 @@ const EXCLUDED_EXES: &[&str] = &[
 ];
 
 /// Popular PC games (MOBA, FPS, Battle Royale, Action/RPG, Gacha, Sandbox, Indie, Rhythm, Party).
+#[cfg(any(not(target_os = "macos"), test))]
 const KNOWN_GAME_EXES: &[(&str, &str)] = &[
     // MOBA & Competitive FPS / Battle Royale
     ("league of legends.exe", "League of Legends"),
@@ -295,6 +299,7 @@ const KNOWN_GAME_EXES: &[(&str, &str)] = &[
     ("warframe.x64.exe", "Warframe"),
 ];
 
+#[cfg(any(not(target_os = "macos"), test))]
 const GAME_LIBRARY_PATH_MARKERS: &[&str] = &[
     "\\steamapps\\common\\",
     "\\epic games\\",
@@ -310,6 +315,7 @@ const GAME_LIBRARY_PATH_MARKERS: &[&str] = &[
     "\\blizzard\\",
 ];
 
+#[cfg(any(not(target_os = "macos"), test))]
 const NON_GAME_HELPER_WORDS: &[&str] = &[
     "launcher",
     "updater",
@@ -330,6 +336,7 @@ const NON_GAME_HELPER_WORDS: &[&str] = &[
     "patcher",
 ];
 
+#[cfg(any(not(target_os = "macos"), test))]
 fn clean_display_name(exe_name: &str, window_title: &str) -> String {
     let title = window_title.trim();
     if !title.is_empty() && title.chars().count() <= 48 {
@@ -342,6 +349,7 @@ fn clean_display_name(exe_name: &str, window_title: &str) -> String {
 }
 
 /// Pure, unit-testable Windows foreground game classifier.
+#[cfg(any(not(target_os = "macos"), test))]
 pub fn classify_windows_foreground(
     exe_path: &str,
     window_title: &str,
@@ -482,6 +490,7 @@ pub fn classify_macos_foreground(bundle_id: &str, app_name: &str) -> Option<Stri
 
 /// Known digital art / sculpting / Live2D / drawing apps where a connected HID drawing tablet
 /// (including Wintab / non-Windows-Ink drivers) should automatically switch KuroCat to Tablet Mode.
+#[cfg(any(not(target_os = "macos"), test))]
 const KNOWN_DRAWING_EXES: &[(&str, &str)] = &[
     ("photoshop.exe", "Photoshop"),
     ("clipstudiopaint.exe", "Clip Studio Paint"),
@@ -508,6 +517,7 @@ const KNOWN_DRAWING_EXES: &[(&str, &str)] = &[
     ("osu!.exe", "osu!"),
 ];
 
+#[cfg(any(not(target_os = "macos"), test))]
 pub fn classify_windows_drawing_app(exe_path: &str) -> Option<&'static str> {
     let path_lower = exe_path.trim().replace('/', "\\").to_ascii_lowercase();
     let exe_name = path_lower.rsplit('\\').next().unwrap_or("");
@@ -528,6 +538,7 @@ pub fn classify_windows_drawing_app(exe_path: &str) -> Option<&'static str> {
 /// Note: 2D drawing apps (`photoshop.exe`, `illustrator.exe`, `clipstudiopaint.exe`, `sai.exe`,
 /// `sai2.exe`, `krita.exe`, `cubismeditor.exe`) are intentionally kept OUT of this list because
 /// they rely on `KNOWN_DRAWING_EXES` and 60 FPS pen ink tracking.
+#[cfg(any(not(target_os = "macos"), test))]
 const HEAVY_GPU_WORKSTATION_EXES: &[&str] = &[
     // AutoCAD / Autodesk / 2D & 3D CAD / Viewers
     "acad.exe",
@@ -644,6 +655,7 @@ const HEAVY_GPU_WORKSTATION_EXES: &[&str] = &[
 /// Distinctive CAD/BIM/CAE/EDA/3D product family prefixes whose versioned binaries (e.g.
 /// `zwcad2024.exe`, `gstarcad2024.exe`, `bricscadv24.exe`, `caxa2024.exe`, `revit2024.exe`,
 /// `glodon_bim5d.exe`, `t20arch_v9.exe`) cannot collide with ordinary desktop apps or browsers.
+#[cfg(any(not(target_os = "macos"), test))]
 const HEAVY_GPU_WORKSTATION_PREFIXES: &[&str] = &[
     "zwcad",
     "zw3d",
@@ -699,6 +711,7 @@ const HEAVY_GPU_WORKSTATION_PREFIXES: &[&str] = &[
 /// Shorter or word-prefix CAD/BIM/EDA stems that require a version/edition/separator suffix so
 /// ordinary apps such as `academy.exe`, `inventory.exe`, `gcadapter.exe`, or `tarchive.exe`
 /// never match.
+#[cfg(any(not(target_os = "macos"), test))]
 const HEAVY_GPU_VERSIONED_PREFIXES: &[&str] = &[
     "acad",
     "gcad",
@@ -719,6 +732,7 @@ const HEAVY_GPU_VERSIONED_PREFIXES: &[&str] = &[
     "sldworks",
 ];
 
+#[cfg(any(not(target_os = "macos"), test))]
 fn is_cad_version_suffix(rest: &str) -> bool {
     if rest.is_empty() {
         return true;
@@ -750,6 +764,7 @@ fn is_cad_version_suffix(rest: &str) -> bool {
     false
 }
 
+#[cfg(any(not(target_os = "macos"), test))]
 pub fn is_heavy_gpu_workstation_exe(exe_name: &str) -> bool {
     let lower = exe_name.trim().to_ascii_lowercase();
     let name = lower.as_str();
@@ -774,6 +789,7 @@ pub fn is_heavy_gpu_workstation_exe(exe_name: &str) -> bool {
     })
 }
 
+#[cfg(any(not(target_os = "macos"), test))]
 pub fn classify_windows_heavy_gpu_app(exe_path: &str) -> bool {
     let path_lower = exe_path.trim().replace('/', "\\").to_ascii_lowercase();
     let exe_name = path_lower.rsplit('\\').next().unwrap_or("");

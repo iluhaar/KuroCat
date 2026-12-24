@@ -7,7 +7,9 @@
 //!   every subsequent Windows logon launches KuroCat silently with Administrator privileges.
 //! - The two channels are strictly mutually exclusive so Windows never double-launches normal + admin copies.
 
+#[cfg(windows)]
 pub const ADMIN_TASK_FOLDER_NAME: &str = "KuroCat";
+#[cfg(windows)]
 pub const ADMIN_TASK_NAME: &str = "AutoStartAdmin";
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -17,6 +19,7 @@ pub enum AdminAutostartCliAction {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
+#[cfg(any(windows, test))]
 pub enum WindowsRunQuery {
     Absent,
     Enabled(String),
@@ -24,6 +27,7 @@ pub enum WindowsRunQuery {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
+#[cfg(any(windows, test))]
 pub enum AdminTaskQuery {
     Absent,
     Present {
@@ -32,12 +36,14 @@ pub enum AdminTaskQuery {
         target_exists: bool,
     },
     AccessDenied,
+    #[cfg_attr(not(windows), allow(dead_code))]
     Error(String),
 }
 
 /// Evaluates Windows 10/11 `Explorer\StartupApproved\Run` binary state.
 /// Per Windows Shell convention, an even first byte (`0x00`, `0x02`, `0x06`) means Enabled,
 /// while an odd first byte (`0x01`, `0x03`, `0x05`, `0x07`) means Disabled in Task Manager / Settings.
+#[cfg(any(windows, test))]
 pub fn is_startup_approved_disabled(raw: &[u8]) -> bool {
     raw.first().is_some_and(|b| (b & 0x01) != 0)
 }
@@ -45,6 +51,7 @@ pub fn is_startup_approved_disabled(raw: &[u8]) -> bool {
 /// Returns `true` if a Windows `AppCompatFlags\Layers` string contains the `RUNASADMIN` token,
 /// which causes Explorer's `HKCU\...\Run` logon launcher to silently skip the executable with
 /// `ERROR_ELEVATION_REQUIRED (740)`.
+#[cfg(any(windows, test))]
 pub fn has_runasadmin_compat_flag(value: &str) -> bool {
     value
         .split_whitespace()
@@ -53,6 +60,7 @@ pub fn has_runasadmin_compat_flag(value: &str) -> bool {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum AutostartApplyErrorKind {
+    #[cfg(windows)]
     Cancelled,
     Failed,
 }
@@ -64,6 +72,7 @@ pub struct AutostartApplyError {
 }
 
 impl AutostartApplyError {
+    #[cfg(windows)]
     pub fn cancelled() -> Self {
         Self {
             kind: AutostartApplyErrorKind::Cancelled,
@@ -128,6 +137,7 @@ where
     }
 }
 
+#[cfg(any(windows, test))]
 pub fn xml_escape(raw: &str) -> String {
     let mut out = String::with_capacity(raw.len());
     for ch in raw.chars() {
@@ -143,6 +153,7 @@ pub fn xml_escape(raw: &str) -> String {
     out
 }
 
+#[cfg(any(windows, test))]
 pub fn xml_unescape(raw: &str) -> String {
     raw.replace("&quot;", "\"")
         .replace("&apos;", "'")
@@ -157,6 +168,7 @@ pub fn xml_unescape(raw: &str) -> String {
 /// - `DisallowStartIfOnBatteries = false` & `StopIfGoingOnBatteries = false` (laptop safe)
 /// - `ExecutionTimeLimit = PT0S` (never killed after 72 hours)
 /// - `MultipleInstancesPolicy = IgnoreNew`
+#[cfg(any(windows, test))]
 pub fn build_admin_autostart_task_xml(exe_path: &str, working_dir: &str, user_id: &str) -> String {
     let command = if exe_path.starts_with('"') && exe_path.ends_with('"') {
         exe_path.to_string()
@@ -218,6 +230,7 @@ pub fn build_admin_autostart_task_xml(exe_path: &str, working_dir: &str, user_id
 }
 
 /// Extracts the unquoted executable path from Task Scheduler `<Command>...</Command>` XML.
+#[cfg(any(windows, test))]
 pub fn extract_command_from_task_xml(xml: &str) -> Option<String> {
     let start_tag = "<Command>";
     let end_tag = "</Command>";
@@ -234,6 +247,7 @@ pub fn extract_command_from_task_xml(xml: &str) -> Option<String> {
 
 /// Checks whether a Task Scheduler 1.2 XML definition keeps both `<Settings>` and `<LogonTrigger>`
 /// enabled (each defaults to `true` when `<Enabled>` is omitted per the MS Task Scheduler schema).
+#[cfg(any(windows, test))]
 pub fn is_task_xml_enabled(xml: &str) -> bool {
     fn section_enabled(xml: &str, open: &str, close: &str) -> bool {
         let Some(s) = xml.find(open) else {
@@ -258,6 +272,7 @@ pub fn is_task_xml_enabled(xml: &str) -> bool {
         && section_enabled(xml, "<LogonTrigger>", "</LogonTrigger>")
 }
 
+#[cfg(any(windows, test))]
 pub fn paths_match_windows_exe(a: &str, b: &str) -> bool {
     let norm = |s: &str| {
         s.trim()
@@ -270,6 +285,7 @@ pub fn paths_match_windows_exe(a: &str, b: &str) -> bool {
 
 /// Pure startup reconciliation logic comparing persisted settings against actual Windows state.
 /// Returns `(next_autostart, next_autostart_admin, needs_refresh_run, needs_refresh_task)`.
+#[cfg(any(windows, test))]
 pub fn reconcile_windows_autostart_state(
     saved_autostart: bool,
     saved_autostart_admin: bool,

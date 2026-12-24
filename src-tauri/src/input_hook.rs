@@ -728,6 +728,7 @@ pub fn last_windows_left_click_pos(max_idle_ms: u64, max_active_typing_ms: u64) 
 /// Official Microsoft Windows Ink / Pen signature carried in `MSLLHOOKSTRUCT.dwExtraInfo`:
 /// `(extra_info & 0xFFFFFF00) == 0xFF515700` marks pen/touch synthesis; bit `0x80` marks touch,
 /// while bit `0x80 == 0` marks a stylus / drawing-tablet pen!
+#[cfg(any(windows, test))]
 #[inline]
 pub fn is_windows_pen_extra_info(extra_info: usize) -> bool {
     const MI_WP_SIGNATURE: usize = 0xFF51_5700;

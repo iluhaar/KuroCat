@@ -769,10 +769,6 @@ pub fn setup_initial_window(
     }
 }
 
-pub fn resize_pinned(window: &WebviewWindow, width: f64, height: f64) {
-    let _ = resize_anchored(window, width, height, "none");
-}
-
 pub fn is_at_display_corner(window: &WebviewWindow, preferred: &str) -> bool {
     let raw_ins = crate::bubble_headroom::insets_log(window.app_handle());
     with_native_window(window, |mtm, native| {

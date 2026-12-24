@@ -94,6 +94,7 @@ impl GamepadSnapshot {
 }
 
 /// Normalizes a signed 16-bit thumbstick axis with radial/linear deadzone into `-1.0..=1.0`.
+#[cfg(any(not(target_os = "macos"), test))]
 pub fn normalize_stick_axis(raw: i16, deadzone: f32) -> f32 {
     let norm = if raw < 0 {
         (raw as f32) / 32768.0
@@ -109,6 +110,7 @@ pub fn normalize_stick_axis(raw: i16, deadzone: f32) -> f32 {
 }
 
 /// Normalizes an unsigned 8-bit trigger into `0.0..=1.0` with a small threshold deadzone.
+#[cfg(any(windows, test))]
 pub fn normalize_trigger(raw: u8) -> f32 {
     let norm = (raw as f32) / 255.0;
     if norm <= 0.10 {
@@ -120,6 +122,7 @@ pub fn normalize_trigger(raw: u8) -> f32 {
 
 /// Normalizes an unsigned 8-bit stick axis (`0..=255`, center `128`) into `-1.0..=1.0`.
 /// When `invert_y` is true, `0` (HID up) maps to `+1.0` and `255` (HID down) maps to `-1.0`.
+#[cfg(any(windows, test))]
 pub fn normalize_u8_stick(raw: u8, deadzone: f32, invert_y: bool) -> f32 {
     let centered = ((raw as f32) - 127.5) / 127.5;
     let signed = if invert_y { -centered } else { centered };
@@ -132,6 +135,7 @@ pub fn normalize_u8_stick(raw: u8, deadzone: f32, invert_y: bool) -> f32 {
 }
 
 /// Normalizes an arbitrary HID integer range `[logical_min..=logical_max]` into `-1.0..=1.0`.
+#[cfg(any(windows, test))]
 pub fn normalize_hid_stick(
     raw_u32: u32,
     logical_min: i32,
@@ -156,6 +160,7 @@ pub fn normalize_hid_stick(
 }
 
 /// Normalizes an arbitrary HID trigger range `[logical_min..=logical_max]` into `0.0..=1.0`.
+#[cfg(any(windows, test))]
 pub fn normalize_hid_trigger(raw_u32: u32, logical_min: i32, logical_max: i32, bit_size: u16) -> f32 {
     let (val, min_f, max_f) = decode_hid_axis_value(raw_u32, logical_min, logical_max, bit_size);
     let span = max_f - min_f;
@@ -170,6 +175,7 @@ pub fn normalize_hid_trigger(raw_u32: u32, logical_min: i32, logical_max: i32, b
     }
 }
 
+#[cfg(any(windows, test))]
 fn decode_hid_axis_value(raw_u32: u32, logical_min: i32, logical_max: i32, bit_size: u16) -> (f32, f32, f32) {
     let bits = bit_size.clamp(1, 32) as u32;
     let mask: u32 = if bits >= 32 { u32::MAX } else { (1u32 << bits) - 1 };
@@ -206,6 +212,7 @@ fn decode_hid_axis_value(raw_u32: u32, logical_min: i32, logical_max: i32, bit_s
 /// Splits Windows `xusb22.sys` `&IG_xx` Xbox combined Z trigger axis into `(lt, rt)`.
 /// At rest Z sits at the midpoint (`~32768` for 16-bit unsigned); pulling LT pushes Z toward
 /// `logical_max` (`+1.0`), while pulling RT pushes Z toward `logical_min` (`-1.0`).
+#[cfg(any(windows, test))]
 pub fn split_xinput_combined_z_triggers(
     raw_u32: u32,
     logical_min: i32,
@@ -285,6 +292,7 @@ pub fn dpad_from_hat(hat: u8) -> u16 {
 
 /// Returns true when a Windows Raw Input HID device path belongs to an XInput-managed
 /// Xbox controller (`&IG_00`..`&IG_03`), per Microsoft's documented XInput detection rule.
+#[cfg(any(windows, test))]
 pub fn is_xinput_device_path(path: &str) -> bool {
     path.as_bytes()
         .windows(3)
@@ -301,6 +309,7 @@ pub fn is_cad_spacemouse_vid_pid(vid: u16, pid: u16) -> bool {
     vid == 0x256F || (vid == 0x046D && (0xC603..=0xC652).contains(&pid))
 }
 
+#[cfg(any(windows, test))]
 fn decode_sony_buttons(b0: u8, b1: u8) -> (u16, bool, bool) {
     let mut buttons = dpad_from_hat(b0 & 0x0F);
     // Physical diamond positions match Xbox A/B/X/Y:
@@ -337,6 +346,7 @@ fn decode_sony_buttons(b0: u8, b1: u8) -> (u16, bool, bool) {
 /// Parses a Sony DualSense (PS5 / DualSense Edge) full input payload starting at `lx`:
 /// - USB Report ID `0x01`: payload starts at `&report[1..]`
 /// - Bluetooth Enhanced Report ID `0x31`: payload starts at `&report[2..]`
+#[cfg(any(windows, test))]
 pub fn parse_dualsense_full_payload(p: &[u8]) -> Option<GamepadSnapshot> {
     if p.len() < 9 {
         return None;
@@ -363,6 +373,7 @@ pub fn parse_dualsense_full_payload(p: &[u8]) -> Option<GamepadSnapshot> {
 }
 
 /// Parses a Sony DualSense Bluetooth Enhanced report (`report[0] == 0x31`, 78 bytes).
+#[cfg(any(windows, test))]
 pub fn parse_dualsense_bt_0x31(report: &[u8]) -> Option<GamepadSnapshot> {
     if report.len() < 11 || report[0] != 0x31 {
         return None;
@@ -373,6 +384,7 @@ pub fn parse_dualsense_bt_0x31(report: &[u8]) -> Option<GamepadSnapshot> {
 /// Parses a Sony DualShock 4 payload (or DualSense Bluetooth Simple `0x01` payload) starting at `lx`:
 /// - DS4 USB `0x01` & DS4/DualSense BT Simple `0x01`: payload starts at `&report[1..]`
 /// - DS4 BT Enhanced `0x11`: payload starts at `&report[3..]`
+#[cfg(any(windows, test))]
 pub fn parse_sony_classic_payload(p: &[u8]) -> Option<GamepadSnapshot> {
     if p.len() < 7 {
         return None;
@@ -407,6 +419,7 @@ pub fn parse_sony_classic_payload(p: &[u8]) -> Option<GamepadSnapshot> {
 }
 
 /// Parses a Sony DualShock 4 Bluetooth Enhanced report (`report[0] == 0x11`, 78 bytes).
+#[cfg(any(windows, test))]
 pub fn parse_ds4_bt_0x11(report: &[u8]) -> Option<GamepadSnapshot> {
     if report.len() < 12 || report[0] != 0x11 {
         return None;
@@ -415,6 +428,7 @@ pub fn parse_ds4_bt_0x11(report: &[u8]) -> Option<GamepadSnapshot> {
 }
 
 /// Fallback raw-byte parser for DualSense Report ID `0x01` when HID preparsed data is absent.
+#[cfg(any(windows, test))]
 pub fn parse_dualsense_0x01_fallback(report: &[u8]) -> Option<GamepadSnapshot> {
     if report.first().copied() != Some(0x01) {
         return None;
@@ -427,6 +441,7 @@ pub fn parse_dualsense_0x01_fallback(report: &[u8]) -> Option<GamepadSnapshot> {
 }
 
 /// Parses a Nintendo Switch Pro Controller full-mode input report (`report[0] == 0x30`, >= 12 bytes).
+#[cfg(any(windows, test))]
 pub fn parse_switch_pro_0x30(report: &[u8]) -> Option<GamepadSnapshot> {
     if report.len() < 12 || report[0] != 0x30 {
         return None;
@@ -517,6 +532,7 @@ pub const VALVE_VID: u32 = 0x28DE;
 /// - `0x1303`: Steam Controller 2 "Triton" (Bluetooth LE)
 /// - `0x1304`: Steam Controller 2 "Triton" (Wired USB)
 /// - `0x1305`: Steam Controller 2 "Triton" (Wireless Dongle)
+#[cfg(any(windows, test))]
 pub fn is_valve_steam_controller_pid(pid: u32) -> bool {
     matches!(
         pid,
@@ -524,6 +540,7 @@ pub fn is_valve_steam_controller_pid(pid: u32) -> bool {
     )
 }
 
+#[cfg(any(windows, test))]
 fn normalize_u15_trigger(raw: i16) -> f32 {
     let norm = (raw.max(0) as f32 / 32767.0).clamp(0.0, 1.0);
     if norm <= 0.10 {
@@ -533,6 +550,7 @@ fn normalize_u15_trigger(raw: i16) -> f32 {
     }
 }
 
+#[cfg(any(windows, test))]
 fn decode_valve_classic_buttons(b8: u8, b9: u8, b10: u8) -> (u16, bool, bool) {
     let mut buttons: u16 = 0;
     let r2_dig = (b8 & 0x01) != 0;
@@ -587,6 +605,7 @@ fn decode_valve_classic_buttons(b8: u8, b9: u8, b10: u8) -> (u16, bool, bool) {
 /// Parses a Valve 2015 Steam Controller (`0x1102` / `0x1142`, `ID_CONTROLLER_STATE = 1` or
 /// `ID_CONTROLLER_BLE_STATE = 7`) or Steam Deck (`0x1205`, `ID_CONTROLLER_DECK_STATE = 9`)
 /// 64-byte vendor HID input report (also tolerating Windows Raw Input's leading `0x00` Report ID).
+#[cfg(any(windows, test))]
 pub fn parse_valve_steam_classic_report(report: &[u8]) -> Option<GamepadSnapshot> {
     let p = if report.len() >= 65 && report[0] == 0x00 && report[1] == 0x01 && report[2] == 0x00 {
         &report[1..]
@@ -670,6 +689,7 @@ pub fn parse_valve_steam_classic_report(report: &[u8]) -> Option<GamepadSnapshot
 /// Incremental state tracker for Valve 2015 Steam Controller Bluetooth LE (`0x1106`) packets,
 /// which transmit only changed button/trigger/axis chunks per BLE notification.
 #[derive(Copy, Clone, Default, Debug)]
+#[cfg(any(windows, test))]
 pub struct ValveSteamBleState {
     b8: u8,
     b9: u8,
@@ -682,6 +702,7 @@ pub struct ValveSteamBleState {
     ry: f32,
 }
 
+#[cfg(any(windows, test))]
 impl ValveSteamBleState {
     pub fn apply_report(&mut self, report: &[u8]) -> Option<GamepadSnapshot> {
         // Windows BLE HID prepends Report ID 0x03; raw GATT payload starts directly at flags byte.
@@ -779,6 +800,7 @@ impl ValveSteamBleState {
 /// Parses a Valve 2026 Steam Controller 2 "Triton" (`0x1303` BLE / `0x1304` USB / `0x1305` Dongle)
 /// input report (`ID_TRITON_CONTROLLER_STATE = 0x42`, `BLE = 0x45`, `TIMESTAMP = 0x47`),
 /// matching SDL3 `SDL_hidapi_steam_triton.c` (`TritonMTUNoQuat_t`).
+#[cfg(any(windows, test))]
 pub fn parse_valve_steam_triton_report(report: &[u8]) -> Option<GamepadSnapshot> {
     if report.len() < 18 || !matches!(report[0], 0x42 | 0x45 | 0x47) {
         return None;
@@ -849,6 +871,7 @@ pub fn parse_valve_steam_triton_report(report: &[u8]) -> Option<GamepadSnapshot>
 }
 
 /// Converts raw Windows `XINPUT_GAMEPAD` fields into a clean `GamepadSnapshot`.
+#[cfg(any(windows, test))]
 pub fn parse_xinput_gamepad(
     w_buttons: u16,
     b_left_trigger: u8,
@@ -916,6 +939,7 @@ pub(crate) enum HidControllerKind {
     /// Windows XInput-managed `&IG_xx` HID interface: suppressed while XInput reports real
     /// non-zero input, and promoted automatically if Windows binds a zombie all-zero XInput slot
     /// (e.g. Xbox controller connected over USB + Bluetooth simultaneously, Issue #261).
+    #[cfg(any(windows, test))]
     XInputFallback,
     SkipNonGamepad,
     SonyDualSense,
