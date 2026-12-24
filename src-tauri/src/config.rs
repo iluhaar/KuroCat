@@ -336,6 +336,7 @@ pub fn default_cat_tag_name_for_locale(cat_id: &str, _locale: &str) -> &'static 
     match cat_id {
         "black" => "Люцик",
         "tuxedo" => "Мія",
+        "semyon" => "Семьон",
         _ => "",
     }
 }
@@ -1775,6 +1776,7 @@ mod tests {
         assert_eq!(default_name_tag_material(), "silver");
         assert_eq!(default_cat_tag_name("black"), "Люцик");
         assert_eq!(default_cat_tag_name("tuxedo"), "Мія");
+        assert_eq!(default_cat_tag_name("semyon"), "Семьон");
         assert_eq!(default_cat_tag_name("ragdoll"), "");
         assert_eq!(normalize_name_tag_text("  小煤球  "), "小煤球");
         assert_eq!(normalize_name_tag_text("  Kuro   Cat  "), "Kuro Cat");

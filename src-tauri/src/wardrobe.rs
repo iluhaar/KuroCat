@@ -5,7 +5,7 @@ use std::fs;
 use std::path::PathBuf;
 use std::time::{SystemTime, UNIX_EPOCH};
 
-const BUILTIN_CAT_IDS: &[&str] = &["black", "tuxedo"];
+const BUILTIN_CAT_IDS: &[&str] = &["black", "tuxedo", "semyon"];
 
 fn default_plaza_base_url() -> String {
     "https://kurocat.org/skins".to_string()

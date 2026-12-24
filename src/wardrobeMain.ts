@@ -96,6 +96,7 @@ const BUILTIN_IDS = new Set([
   'calico',
   'tuxedo',
   'siamese',
+  'semyon',
   'dafeiyu',
   'naiwa',
 ]);

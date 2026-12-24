@@ -372,7 +372,7 @@ test('Ukrainian matches the English catalog and preserves placeholders and cat n
 test('English has complete knitting, wardrobe/plaza, and naiwa keys', () => {
   const localesDir = path.join(repoRoot, 'locales');
   const english = JSON.parse(fs.readFileSync(path.join(localesDir, 'en-US.json'), 'utf8'));
-  assert.deepEqual(english.breeds, { black: 'Люцик', tuxedo: 'Мія' });
+  assert.deepEqual(english.breeds, { black: 'Люцик', tuxedo: 'Мія', semyon: 'Семьон' });
   const catalog = flattenJson(english);
   for (const [key, val] of Object.entries(catalog)) {
     assert.ok(typeof val === 'string' && val.trim(), `missing/empty key: ${key}`);

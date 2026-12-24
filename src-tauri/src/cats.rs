@@ -343,6 +343,53 @@ pub fn builtin_cats() -> Vec<CatSkinConfig> {
             accent_side_color: Some("#ac596b".to_string()),
             ..Default::default()
         },
+        CatSkinConfig {
+            id: "semyon".to_string(),
+            name: "Семьон".to_string(),
+            emoji: Some("🍊".to_string()),
+            builtin: true,
+            fur_color: "#ecc090".to_string(),
+            fur_secondary_color: Some("#d4a060".to_string()),
+            outline_color: Some("#7a5330".to_string()),
+            leg_line_color: Some("rgba(122, 83, 48, 0.58)".to_string()),
+            pattern: Some("tabby".to_string()),
+            mask_color: None,
+            forehead_bridge_color: None,
+            flank_color: None,
+            belly_bib_color: Some("#fbf4e6".to_string()),
+            stripe_color: Some("#c07838".to_string()),
+            calico_patch_color: None,
+            ear_outer_color: Some("#e8b478".to_string()),
+            ear_scale: Some(1.12),
+            ear_tip_color: None,
+            ear_inner_color: Some("#f3b9b5".to_string()),
+            ear_tuft_color: None,
+            tail_color: Some("#e8b478".to_string()),
+            tail_tip_color: Some("#c07838".to_string()),
+            tail_fluffy: Some(false),
+            tail_stripes: Some(true),
+            eye_color_top: "#7a4a14".to_string(),
+            eye_color_bottom: Some("#e8b84a".to_string()),
+            eye_scale: Some(1.14),
+            pupil_shape: Some("round".to_string()),
+            pupil_scale: Some(1.3),
+            pupil_color: Some("#12100c".to_string()),
+            eye_catchlight: Some(true),
+            eye_rim_color: None,
+            squint_color: Some("#6b3b15".to_string()),
+            squint_glow_color: None,
+            nose_color: Some("#ee8d98".to_string()),
+            mouth_color: Some("rgba(92, 62, 36, 0.80)".to_string()),
+            blush_color: None,
+            whisker_color: Some("rgba(255, 248, 236, 0.78)".to_string()),
+            arm_color: Some("#ecc090".to_string()),
+            paw_color: Some("#fbf4e6".to_string()),
+            paw_outline_color: Some("#7a5330".to_string()),
+            arm_crease_color: None,
+            accent_color: Some("#ffb347".to_string()),
+            accent_side_color: Some("#cc7a16".to_string()),
+            ..Default::default()
+        },
     ]
 }
 
@@ -907,8 +954,12 @@ mod tests {
     #[test]
     fn builtin_models_match_the_default_name_tags() {
         let cats = builtin_cats();
-        assert_eq!(cats.len(), 2);
-        for (cat, (id, name)) in cats.iter().zip([("black", "Люцик"), ("tuxedo", "Мія")]) {
+        assert_eq!(cats.len(), 3);
+        for (cat, (id, name)) in cats.iter().zip([
+            ("black", "Люцик"),
+            ("tuxedo", "Мія"),
+            ("semyon", "Семьон"),
+        ]) {
             assert_eq!(cat.id, id);
             assert_eq!(cat.name, name);
             assert_eq!(crate::config::default_cat_tag_name(id), name);
