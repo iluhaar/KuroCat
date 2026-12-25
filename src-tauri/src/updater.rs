@@ -4,14 +4,10 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Mutex, OnceLock};
 use tauri::{AppHandle, Emitter};
 
-// Keep disabled until this fork has its own release feeds and download URLs.
-const APP_UPDATES_ENABLED: bool = false;
-const OFFICIAL_API_LATEST: &str = "https://kurocat.org/releases/latest.json";
-const CNB_API_LATEST: &str = "https://cnb.cool/kurocat/KuroCat/-/git/raw/main/latest.json";
+// This fork publishes its own GitHub Releases. Check and download only from there.
+const APP_UPDATES_ENABLED: bool = true;
 const REPO_API_LATEST: &str = "https://api.github.com/repos/iluhaar/KuroCat/releases/latest";
 const REPO_RELEASES_PAGE: &str = "https://github.com/iluhaar/KuroCat/releases/latest";
-const OFFICIAL_RELEASES_BASE: &str = "https://kurocat.org/releases";
-const CNB_RELEASES_BASE: &str = "https://cnb.cool/kurocat/KuroCat/-/releases/download";
 const GH_RELEASES_BASE: &str = "https://github.com/iluhaar/KuroCat/releases/download";
 const FIRST_RUN_MARKER_FILE: &str = ".first-run-pending";
 
@@ -48,10 +44,6 @@ pub fn init_first_run_flag(is_fresh_install: bool) {
     }
 }
 
-fn has_pending_first_run() -> bool {
-    PENDING_FIRST_RUN.load(Ordering::SeqCst)
-}
-
 fn consume_first_run_flag() {
     if PENDING_FIRST_RUN.swap(false, Ordering::SeqCst) {
         let _ = std::fs::remove_file(first_run_marker_path());
@@ -60,14 +52,6 @@ fn consume_first_run_flag() {
 
 fn user_agent_value() -> String {
     format!("KuroCat/{} ({})", CURRENT_VERSION, std::env::consts::OS)
-}
-
-fn build_mirror_latest_url(base_url: &str, is_first_run: bool) -> String {
-    if is_first_run {
-        format!("{}?first=1", base_url)
-    } else {
-        base_url.to_string()
-    }
 }
 
 pub fn get_cached_update_info() -> Option<UpdateInfo> {
@@ -723,16 +707,13 @@ fn is_valid_https_download_url(url: &str) -> bool {
     u.starts_with("https://") && !u.chars().any(|c| c.is_control() || c.is_whitespace())
 }
 
-fn is_win7_portable_asset(install_kind: &str, asset_name: &str) -> bool {
-    let lower = asset_name.to_ascii_lowercase();
-    install_kind == "windows-win7"
-        || install_kind == "windows-win7-x86"
-        || (lower.contains("win7") && lower.ends_with(".zip"))
+fn is_repo_release_download_url(url: &str) -> bool {
+    url.starts_with(&format!("{}/", GH_RELEASES_BASE))
 }
 
 fn push_unique_https_url(out: &mut Vec<String>, candidate: &str) {
     let trimmed = candidate.trim();
-    if !is_valid_https_download_url(trimmed) {
+    if !is_valid_https_download_url(trimmed) || !is_repo_release_download_url(trimmed) {
         return;
     }
     if !out.iter().any(|existing| existing == trimmed) {
@@ -740,11 +721,7 @@ fn push_unique_https_url(out: &mut Vec<String>, candidate: &str) {
     }
 }
 
-fn build_download_candidates(
-    tag_name: &str,
-    asset: &GhAsset,
-    install_kind: &str,
-) -> Vec<String> {
+fn build_download_candidates(tag_name: &str, asset: &GhAsset) -> Vec<String> {
     let mut urls = Vec::new();
     push_unique_https_url(&mut urls, &asset.browser_download_url);
     for mirror in &asset.mirror_urls {
@@ -754,16 +731,6 @@ fn build_download_candidates(
     let tag = normalize_release_tag(tag_name);
     let asset_name = asset.name.trim();
     if !tag.is_empty() && !asset_name.is_empty() {
-        if !is_win7_portable_asset(install_kind, asset_name) {
-            push_unique_https_url(
-                &mut urls,
-                &format!("{}/{}/{}", CNB_RELEASES_BASE, tag, asset_name),
-            );
-        }
-        push_unique_https_url(
-            &mut urls,
-            &format!("{}/{}/{}", OFFICIAL_RELEASES_BASE, tag, asset_name),
-        );
         push_unique_https_url(
             &mut urls,
             &format!("{}/{}/{}", GH_RELEASES_BASE, tag, asset_name),
@@ -784,20 +751,7 @@ fn collect_install_download_candidates(info: &UpdateInfo) -> Vec<String> {
     let tag = normalize_release_tag(&info.latest_version);
     if let Some(name) = info.asset_name.as_deref().map(str::trim) {
         if !tag.is_empty() && !name.is_empty() {
-            if !is_win7_portable_asset(&info.install_kind, name) {
-                push_unique_https_url(
-                    &mut urls,
-                    &format!("{}/{}/{}", CNB_RELEASES_BASE, tag, name),
-                );
-            }
-            push_unique_https_url(
-                &mut urls,
-                &format!("{}/{}/{}", OFFICIAL_RELEASES_BASE, tag, name),
-            );
-            push_unique_https_url(
-                &mut urls,
-                &format!("{}/{}/{}", GH_RELEASES_BASE, tag, name),
-            );
+            push_unique_https_url(&mut urls, &format!("{}/{}/{}", GH_RELEASES_BASE, tag, name));
         }
     }
     urls
@@ -810,7 +764,7 @@ fn describe_mirror_label(url: &str) -> &'static str {
     } else if url.starts_with("https://kurocat.org/") {
         "官方主线路"
     } else if url.starts_with("https://github.com/") {
-        "GitHub 备用源"
+        "GitHub"
     } else {
         "备用加速镜像"
     }
@@ -829,7 +783,7 @@ fn build_update_info_from_release(
     let has_update = is_newer_version(&latest_clean, current_version);
     let asset = select_asset(&rel.assets, install_kind);
     let download_urls = asset
-        .map(|a| build_download_candidates(&rel.tag_name, a, install_kind))
+        .map(|a| build_download_candidates(&rel.tag_name, a))
         .unwrap_or_default();
     let download_url = download_urls
         .first()
@@ -1573,67 +1527,15 @@ pub(crate) fn post_json_fire_and_forget(url: &str, json_body: &str) {
 
 #[cfg(windows)]
 fn fetch_latest_release_json(background: bool) -> Result<String, String> {
-    // 1. Official kurocat.org (Cloudflare free + exact DAU + ?first=1 tracking)
-    // 2. CNB China mainland mirror (Tencent Cloud direct, zero-auth raw latest.json)
-    // 3. GitHub Releases API fallback
-    let is_first = has_pending_first_run();
-    let mirror_hdrs = if is_first {
-        Some("Accept: application/json\r\nCache-Control: no-cache\r\nX-KuroCat-First-Run: 1\r\n")
+    let (gh_conn, gh_recv) = if background {
+        (5_000, 10_000)
     } else {
-        Some("Accept: application/json\r\nCache-Control: no-cache\r\n")
-    };
-    let plain_json_hdrs = Some("Accept: application/json\r\nCache-Control: no-cache\r\n");
-
-    let (primary_conn, primary_recv, cnb_conn, cnb_recv, gh_conn, gh_recv) = if background {
-        (5_000, 7_000, 4_000, 6_000, 5_000, 10_000)
-    } else {
-        (3_500, 5_000, 3_000, 5_000, 4_500, 8_000)
+        (4_500, 8_000)
     };
 
-    let mut errors: Vec<String> = Vec::new();
-
-    // Hop 1: kurocat.org
-    let official_url = build_mirror_latest_url(OFFICIAL_API_LATEST, is_first);
-    match fetch_json_from_url(
-        &official_url,
-        mirror_hdrs,
-        winhttp_client::Timeouts {
-            resolve_ms: primary_conn,
-            connect_ms: primary_conn,
-            send_ms: 5_000,
-            receive_ms: primary_recv,
-        },
-    ) {
-        Ok(text) if serde_json::from_str::<GhRelease>(&text).is_ok() => {
-            if is_first {
-                consume_first_run_flag();
-            }
-            return Ok(text);
-        }
-        Ok(_) => errors.push("官方镜像返回格式异常".to_string()),
-        Err(e) => errors.push(format!("官方: {}", e)),
-    }
-
-    // Hop 2: CNB domestic Tencent Cloud mirror (no ?first=1 so DAU first-run retries next time kurocat.org is reachable)
-    match fetch_json_from_url(
-        CNB_API_LATEST,
-        plain_json_hdrs,
-        winhttp_client::Timeouts {
-            resolve_ms: cnb_conn,
-            connect_ms: cnb_conn,
-            send_ms: 5_000,
-            receive_ms: cnb_recv,
-        },
-    ) {
-        Ok(text) if serde_json::from_str::<GhRelease>(&text).is_ok() => return Ok(text),
-        Ok(_) => errors.push("CNB 国内镜像返回格式异常".to_string()),
-        Err(e) => errors.push(format!("CNB: {}", e)),
-    }
-
-    // Hop 3: GitHub Releases API
     match fetch_json_from_url(
         REPO_API_LATEST,
-        Some("Accept: application/vnd.github+json\r\n"),
+        Some("Accept: application/vnd.github+json\r\nCache-Control: no-cache\r\n"),
         winhttp_client::Timeouts {
             resolve_ms: gh_conn,
             connect_ms: gh_conn,
@@ -1641,15 +1543,15 @@ fn fetch_latest_release_json(background: bool) -> Result<String, String> {
             receive_ms: gh_recv,
         },
     ) {
-        Ok(text) if serde_json::from_str::<GhRelease>(&text).is_ok() => Ok(text),
-        Ok(_) => Err("GitHub 更新接口返回格式异常".to_string()),
-        Err(e) => {
-            errors.push(format!("GitHub: {}", e));
-            Err(format!(
-                "连接更新服务器失败（{}），请检查网络或代理设置",
-                errors.join("；")
-            ))
+        Ok(text) if serde_json::from_str::<GhRelease>(&text).is_ok() => {
+            consume_first_run_flag();
+            Ok(text)
         }
+        Ok(_) => Err("GitHub 更新接口返回格式异常".to_string()),
+        Err(e) => Err(format!(
+            "连接 GitHub 更新服务器失败（{}），请检查网络或代理设置",
+            e
+        )),
     }
 }
 
@@ -1792,51 +1694,19 @@ pub(crate) fn post_json_fire_and_forget(url: &str, json_body: &str) {
 
 #[cfg(not(windows))]
 fn fetch_latest_release_json(background: bool) -> Result<String, String> {
-    // 1. Official kurocat.org (Cloudflare free + exact DAU + ?first=1 tracking)
-    // 2. CNB China mainland mirror (Tencent Cloud direct)
-    // 3. GitHub Releases API fallback
-    let is_first = has_pending_first_run();
-    let (primary_conn, primary_max, cnb_conn, cnb_max, gh_conn, gh_max) = if background {
-        ("5", "8", "4", "6", "5", "10")
-    } else {
-        ("4", "6", "3", "5", "5", "9")
-    };
-
-    let official_url = build_mirror_latest_url(OFFICIAL_API_LATEST, is_first);
-    if let Ok(text) = fetch_json_from_url(
-        &official_url,
-        "Accept: application/json",
-        primary_conn,
-        primary_max,
-        is_first,
-    ) {
-        if serde_json::from_str::<GhRelease>(&text).is_ok() {
-            if is_first {
-                consume_first_run_flag();
-            }
-            return Ok(text);
-        }
-    }
-
-    if let Ok(text) = fetch_json_from_url(
-        CNB_API_LATEST,
-        "Accept: application/json",
-        cnb_conn,
-        cnb_max,
-        false,
-    ) {
-        if serde_json::from_str::<GhRelease>(&text).is_ok() {
-            return Ok(text);
-        }
-    }
-
-    fetch_json_from_url(
+    let (gh_conn, gh_max) = if background { ("5", "10") } else { ("5", "9") };
+    let text = fetch_json_from_url(
         REPO_API_LATEST,
         "Accept: application/vnd.github+json",
         gh_conn,
         gh_max,
         false,
-    )
+    )?;
+    if serde_json::from_str::<GhRelease>(&text).is_err() {
+        return Err("GitHub 更新接口返回格式异常".to_string());
+    }
+    consume_first_run_flag();
+    Ok(text)
 }
 
 fn check_latest_update_inner(background: bool) -> Result<UpdateInfo, String> {
@@ -2011,7 +1881,7 @@ fn download_with_mirrors_windows(
         }
     }
     Err(format!(
-        "所有更新镜像均下载失败（最后错误：{}），请检查网络或前往官网/夸克网盘手动下载",
+        "GitHub 下载失败（最后错误：{}），请检查网络或前往 Releases 页面手动下载",
         last_err
     ))
 }
@@ -2268,7 +2138,7 @@ fn install_macos_update(app: &AppHandle, info: &UpdateInfo) -> Result<(), String
     if !downloaded_ok {
         let _ = std::fs::remove_dir_all(&temp_dir);
         return Err(format!(
-            "所有更新镜像均下载失败（最后错误：{}），请检查网络或前往官网/夸克网盘手动下载",
+            "GitHub 下载失败（最后错误：{}），请检查网络或前往 Releases 页面手动下载",
             last_err
         ));
     }
@@ -2682,18 +2552,11 @@ mod tests {
     }
 
     #[test]
-    fn user_agent_and_first_run_url_are_formatted_cleanly() {
+    fn user_agent_is_formatted_cleanly() {
         let ua = user_agent_value();
         assert!(ua.starts_with(&format!("KuroCat/{} (", CURRENT_VERSION)));
         assert!(ua.ends_with(')'));
-        assert_eq!(
-            build_mirror_latest_url(OFFICIAL_API_LATEST, false),
-            OFFICIAL_API_LATEST
-        );
-        assert_eq!(
-            build_mirror_latest_url(OFFICIAL_API_LATEST, true),
-            format!("{}?first=1", OFFICIAL_API_LATEST)
-        );
+        assert!(ua.contains(std::env::consts::OS));
     }
 
     #[test]
@@ -2855,97 +2718,75 @@ mod tests {
     }
 
     #[test]
-    fn download_candidates_prioritize_primary_then_mirrors_then_cnb_and_github() {
+    fn download_candidates_keep_only_this_repo_github_release_assets() {
         let sample = r#"{
-            "tag_name": "v5.2.3",
-            "html_url": "https://kurocat.org/",
+            "tag_name": "v0.0.6",
+            "html_url": "https://github.com/iluhaar/KuroCat/releases/tag/v0.0.6",
             "assets": [
                 {
-                    "name": "KuroCat-5.2.3-x64-setup.exe",
-                    "browser_download_url": "https://kurocat.org/releases/v5.2.3/KuroCat-5.2.3-x64-setup.exe",
+                    "name": "Little-Friends-0.0.6-x64-setup.exe",
+                    "browser_download_url": "https://github.com/iluhaar/KuroCat/releases/download/v0.0.6/Little-Friends-0.0.6-x64-setup.exe",
                     "mirror_urls": [
-                        "https://dl.example.cn/releases/v5.2.3/KuroCat-5.2.3-x64-setup.exe",
+                        "https://kurocat.org/releases/v0.0.6/Little-Friends-0.0.6-x64-setup.exe",
+                        "https://cnb.cool/kurocat/KuroCat/-/releases/download/v0.0.6/Little-Friends-0.0.6-x64-setup.exe",
                         "http://insecure.example.com/blocked.exe",
-                        "https://kurocat.org/releases/v5.2.3/KuroCat-5.2.3-x64-setup.exe"
+                        "https://github.com/iluhaar/KuroCat/releases/download/v0.0.6/Little-Friends-0.0.6-x64-setup.exe"
                     ],
-                    "size": 4400000
+                    "size": 8317961,
+                    "digest": "sha256:634f4ff002c2700e50878cfad86429a69c71b209551f4acefe000ca1eb873450"
                 }
             ]
         }"#;
-        let rel: GhRelease = serde_json::from_str(sample).expect("parse mirror_urls json");
-        let info = build_update_info_from_release(&rel, "5.2.2", "windows-nsis");
+        let rel: GhRelease = serde_json::from_str(sample).expect("parse github release json");
+        let info = build_update_info_from_release(&rel, "0.0.5", "windows-nsis");
         assert_eq!(
             info.download_urls,
             vec![
-                "https://kurocat.org/releases/v5.2.3/KuroCat-5.2.3-x64-setup.exe",
-                "https://dl.example.cn/releases/v5.2.3/KuroCat-5.2.3-x64-setup.exe",
-                "https://cnb.cool/kurocat/KuroCat/-/releases/download/v5.2.3/KuroCat-5.2.3-x64-setup.exe",
-                "https://github.com/iluhaar/KuroCat/releases/download/v5.2.3/KuroCat-5.2.3-x64-setup.exe",
+                "https://github.com/iluhaar/KuroCat/releases/download/v0.0.6/Little-Friends-0.0.6-x64-setup.exe",
             ]
         );
         assert_eq!(info.download_url.as_deref(), Some(info.download_urls[0].as_str()));
+        assert_eq!(
+            info.asset_sha256.as_deref(),
+            Some("634f4ff002c2700e50878cfad86429a69c71b209551f4acefe000ca1eb873450")
+        );
+        assert_eq!(describe_mirror_label(&info.download_urls[0]), "GitHub");
     }
 
     #[test]
-    fn download_candidates_from_cnb_latest_json_put_cnb_first() {
+    fn download_candidates_synthesize_github_url_when_asset_url_is_not_this_repo() {
         let sample = r#"{
-            "tag_name": "v5.2.3",
-            "html_url": "https://kurocat.org/",
+            "tag_name": "v0.0.6",
             "assets": [
                 {
-                    "name": "KuroCat-5.2.3-x64-setup.exe",
-                    "browser_download_url": "https://cnb.cool/kurocat/KuroCat/-/releases/download/v5.2.3/KuroCat-5.2.3-x64-setup.exe",
+                    "name": "Little-Friends-v0.0.6-linux-amd64.AppImage",
+                    "browser_download_url": "https://kurocat.org/releases/v0.0.6/Little-Friends-v0.0.6-linux-amd64.AppImage",
                     "mirror_urls": [
-                        "https://kurocat.org/releases/v5.2.3/KuroCat-5.2.3-x64-setup.exe",
-                        "https://github.com/iluhaar/KuroCat/releases/download/v5.2.3/KuroCat-5.2.3-x64-setup.exe"
+                        "https://github.com/iluhaar/KuroCat/releases/download/v0.0.6/Little-Friends-v0.0.6-linux-amd64.AppImage"
                     ]
                 }
             ]
         }"#;
-        let rel: GhRelease = serde_json::from_str(sample).expect("parse cnb latest.json");
-        let info = build_update_info_from_release(&rel, "5.2.2", "windows-nsis");
+        let rel: GhRelease = serde_json::from_str(sample).expect("parse mixed release json");
+        let info = build_update_info_from_release(&rel, "0.0.5", "linux-appimage-amd64");
         assert_eq!(
             info.download_urls,
             vec![
-                "https://cnb.cool/kurocat/KuroCat/-/releases/download/v5.2.3/KuroCat-5.2.3-x64-setup.exe",
-                "https://kurocat.org/releases/v5.2.3/KuroCat-5.2.3-x64-setup.exe",
-                "https://github.com/iluhaar/KuroCat/releases/download/v5.2.3/KuroCat-5.2.3-x64-setup.exe",
+                "https://github.com/iluhaar/KuroCat/releases/download/v0.0.6/Little-Friends-v0.0.6-linux-amd64.AppImage",
             ]
         );
     }
 
     #[test]
-    fn download_candidates_skip_cnb_for_huge_win7_portable_zips() {
-        let sample = r#"{
-            "tag_name": "v5.2.3",
-            "assets": [
-                {
-                    "name": "KuroCat-v5.2.3-win7-x64-portable.zip",
-                    "browser_download_url": "https://kurocat.org/releases/v5.2.3/KuroCat-v5.2.3-win7-x64-portable.zip"
-                }
-            ]
-        }"#;
-        let rel: GhRelease = serde_json::from_str(sample).expect("parse win7 json");
-        let info = build_update_info_from_release(&rel, "5.2.2", "windows-win7");
-        assert_eq!(
-            info.download_urls,
-            vec![
-                "https://kurocat.org/releases/v5.2.3/KuroCat-v5.2.3-win7-x64-portable.zip",
-                "https://github.com/iluhaar/KuroCat/releases/download/v5.2.3/KuroCat-v5.2.3-win7-x64-portable.zip",
-            ]
-        );
-    }
-
-    #[test]
-    fn collect_install_download_candidates_synthesizes_fallbacks_when_download_urls_empty() {
+    fn collect_install_download_candidates_uses_github_release_asset_only() {
         let info: UpdateInfo = serde_json::from_str(
             r#"{
-                "currentVersion": "5.2.2",
-                "latestVersion": "5.2.3",
+                "currentVersion": "0.0.5",
+                "latestVersion": "0.0.6",
                 "hasUpdate": true,
-                "releaseUrl": "https://kurocat.org/",
-                "assetName": "KuroCat-5.2.3-x64-setup.exe",
-                "downloadUrl": "https://kurocat.org/releases/v5.2.3/KuroCat-5.2.3-x64-setup.exe",
+                "releaseUrl": "https://github.com/iluhaar/KuroCat/releases/tag/v0.0.6",
+                "assetName": "Little-Friends-0.0.6-x64-setup.exe",
+                "downloadUrl": "https://kurocat.org/releases/v0.0.6/Little-Friends-0.0.6-x64-setup.exe",
                 "assetSha256": null,
                 "assetSize": null,
                 "installKind": "windows-nsis",
@@ -2957,73 +2798,24 @@ mod tests {
         assert_eq!(
             urls,
             vec![
-                "https://kurocat.org/releases/v5.2.3/KuroCat-5.2.3-x64-setup.exe",
-                "https://cnb.cool/kurocat/KuroCat/-/releases/download/v5.2.3/KuroCat-5.2.3-x64-setup.exe",
-                "https://github.com/iluhaar/KuroCat/releases/download/v5.2.3/KuroCat-5.2.3-x64-setup.exe",
+                "https://github.com/iluhaar/KuroCat/releases/download/v0.0.6/Little-Friends-0.0.6-x64-setup.exe",
             ]
         );
-        assert_eq!(describe_mirror_label(&urls[0]), "官方主线路");
-        assert_eq!(describe_mirror_label(&urls[1]), "国内加速镜像 (CNB)");
-        assert_eq!(describe_mirror_label(&urls[2]), "GitHub 备用源");
+        assert_eq!(describe_mirror_label(&urls[0]), "GitHub");
     }
 
     #[test]
-    #[ignore = "requires live internet access to official & CNB mirrors"]
-    fn live_check_latest_update_uses_native_http() {
-        let info = check_latest_update().expect("native WinHTTP release check should succeed");
+    #[ignore = "requires live internet access to GitHub Releases"]
+    fn live_check_latest_update_uses_github_releases() {
+        let info = check_latest_update().expect("GitHub release check should succeed");
         assert!(!info.latest_version.is_empty());
         assert!(info.download_url.is_some());
         assert!(
-            info.download_urls.len() >= 2,
-            "expected multi-mirror download candidates, got {:?}",
+            info.download_urls
+                .iter()
+                .all(|url| url.starts_with("https://github.com/iluhaar/KuroCat/releases/download/")),
+            "expected only this repo's GitHub release assets, got {:?}",
             info.download_urls
         );
-    }
-
-    #[cfg(windows)]
-    #[test]
-    #[ignore = "requires live internet access to CNB mirror"]
-    fn live_windows_mirror_failover_downloads_from_cnb_and_verifies_sha256() {
-        // 1. Verify CNB raw latest.json works directly with NO_PROXY
-        let mut raw = Vec::new();
-        winhttp_client::get_stream_with_mode(
-            CNB_API_LATEST,
-            &user_agent_value(),
-            Some("Accept: application/json\r\nCache-Control: no-cache\r\n"),
-            winhttp_client::Timeouts {
-                resolve_ms: 3_000,
-                connect_ms: 3_000,
-                send_ms: 5_000,
-                receive_ms: 5_000,
-            },
-            winhttp_client::ProxyMode::Direct,
-            |chunk| {
-                raw.extend_from_slice(chunk);
-                Ok(())
-            },
-        )
-        .expect("CNB raw latest.json direct fetch should succeed");
-        let rel: GhRelease = serde_json::from_slice(&raw).expect("parse live CNB latest.json");
-        let info = build_update_info_from_release(&rel, "0.0.1", "windows-nsis");
-        let cnb_url = info
-            .download_urls
-            .iter()
-            .find(|u| u.starts_with("https://cnb.cool/"))
-            .cloned()
-            .expect("CNB release URL should be present");
-
-        // 2. Simulate dead primary (127.0.0.1:1) -> automatic failover to live CNB + SHA-256 verify
-        let dest = std::env::temp_dir().join("kurocat-test-cnb-failover.exe");
-        let _ = std::fs::remove_file(&dest);
-        let candidates = vec![
-            "https://127.0.0.1:1/unreachable-primary.exe".to_string(),
-            cnb_url.clone(),
-        ];
-        let used = download_with_mirrors_windows(None, &info, &candidates, &dest)
-            .expect("should seamlessly fail over from dead primary to CNB");
-        assert_eq!(used, cnb_url);
-        let meta = std::fs::metadata(&dest).expect("downloaded file exists");
-        assert!(meta.len() > 1_000_000, "installer size looks valid: {}", meta.len());
-        let _ = std::fs::remove_file(&dest);
     }
 }

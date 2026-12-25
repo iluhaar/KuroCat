@@ -83,8 +83,6 @@ fn is_allowed_release_url(url: &str) -> bool {
         return false;
     }
     u.starts_with("https://github.com/iluhaar/KuroCat/")
-        || u.starts_with("https://kurocat.org/")
-        || u.starts_with("https://cnb.cool/kurocat/KuroCat/")
 }
 
 fn resolve_safe_release_url(url: Option<&str>) -> &str {
@@ -5597,7 +5595,7 @@ mod tests {
     fn open_release_page_allowlist_and_fallback() {
         assert_eq!(
             resolve_safe_release_url(Some(" https://kurocat.org/zh/changelog ")),
-            "https://kurocat.org/zh/changelog"
+            "https://github.com/iluhaar/KuroCat/releases/latest"
         );
         assert_eq!(
             resolve_safe_release_url(Some("https://github.com/iluhaar/KuroCat/releases/tag/v5.2.2")),
@@ -5605,7 +5603,7 @@ mod tests {
         );
         assert_eq!(
             resolve_safe_release_url(Some("https://cnb.cool/kurocat/KuroCat/-/releases")),
-            "https://cnb.cool/kurocat/KuroCat/-/releases"
+            "https://github.com/iluhaar/KuroCat/releases/latest"
         );
         assert_eq!(
             resolve_safe_release_url(Some("https://kurocat.net/evil")),
