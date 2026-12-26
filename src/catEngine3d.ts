@@ -16,7 +16,7 @@ import { DEFAULT_TAIL_KEY_IDS, type KeyboardOrientation, type TailKeyMode } from
 import type { PetInteractionEvent, PetTapZone } from './petInteraction';
 import { catAudio, sampleTailYowlMouth } from './audio';
 import { CastHandover, disposeSharedActorLayer } from './siameseHandover';
-import { castContact, isCastSkin } from './handoverLite/cast';
+import { castContact, filmedCastId, isCastSkin } from './handoverLite/cast';
 import siameseYowl from './handoverLite/yowl.json';
 import { HandoverStage, type HandoverStageHost } from './handoverStage';
 import { TREAT_FLAVORS, type TreatFlavor, type TreatPhase, type TreatStatusSnapshot } from './treatTypes';
@@ -5240,10 +5240,12 @@ export class KuroCatEngine3D {
   }
 
   private launchCastHandover(prevSkin: CatSkinConfig, nextSkin: CatSkinConfig): void {
+    const fromCast = filmedCastId(prevSkin);
+    const toCast = filmedCastId(nextSkin);
     if (
       !this.disposed &&
-      isCastSkin(prevSkin) &&
-      isCastSkin(nextSkin) &&
+      fromCast &&
+      toCast &&
       prevSkin.id !== nextSkin.id &&
       this.matchesCastView() &&
       !this.handoverInterrupted()
@@ -5255,8 +5257,8 @@ export class KuroCatEngine3D {
         (2 * this.camera.position.distanceTo(this.camAnchor));
       const player = new CastHandover(
         this.camAnchor,
-        prevSkin.id,
-        nextSkin.id,
+        fromCast,
+        toCast,
         pixelsPerWorldUnit,
         stage
           ? async (film) => {
@@ -5266,7 +5268,7 @@ export class KuroCatEngine3D {
               return expanded && g !== null && g.width > g.baseWidth + 80 ? true : 'narrow';
             }
           : undefined,
-        (id) => this.handoverAccessories(id === nextSkin.id),
+        (id) => this.handoverAccessories(id === toCast),
         () => {
           if (!this.disposed && !this.film && this.handoverCoalesceTimer === null) {
             this.onDeepSleep?.();
