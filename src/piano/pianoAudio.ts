@@ -1086,7 +1086,7 @@ export class ClassicalPianoSynth {
   /**
    * Select the best loaded Yamaha C5 anchor for `midi`, applying intelligent
    * round-robin neighbor borrowing on rapid repeated same-note hits so fast
-   * passages (e.g. Flight of the Bumblebee / Für Elise) never sound mechanical.
+   * passages (e.g. Für Elise / Minute Waltz) never sound mechanical.
    */
   private pickAnchor(midi: number, nowSec: number): { spec: PianoAnchorSpec; buf: AudioBuffer } | null {
     const loaded: PianoAnchorSpec[] = [];
@@ -1222,7 +1222,7 @@ export class ClassicalPianoSynth {
     }
 
     // 2) Hard ceiling on ALL live WebAudio nodes (including releasing tails) so virtuoso runs
-    //    (Rush E, Flight of the Bumblebee) can NEVER saturate the audio render thread!
+    //    (Rush E, Minute Waltz) can NEVER saturate the audio render thread!
     while (this.liveVoices.length >= this.maxLiveVoices) {
       const victim = this.liveVoices.find((v) => v.releasing) ?? this.liveVoices[0];
       if (!victim) break;

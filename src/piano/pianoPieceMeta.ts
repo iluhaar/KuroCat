@@ -1,4 +1,4 @@
-// Lightweight metadata index for lazy score-pack loading in KuroCat (27 curated pieces).
+// Lightweight metadata index for lazy score-pack loading in KuroCat (25 curated pieces).
 // Zero static imports of heavy PackedStep[] score arrays!
 
 export type PianoScoreCategory = 'classical' | 'jay' | 'beyond' | 'cpop' | 'douyin' | 'anime' | 'virtuoso';
@@ -58,15 +58,6 @@ export const BUILTIN_PIECE_META = {
     "tempoBpm": 65,
     "timeSig": "4/4",
     "keySignature": "C# Minor",
-    "category": "classical",
-    "pack": "classical"
-  },
-  "bumblebee": {
-    "title": "野蜂飞舞",
-    "composer": "里姆斯基-科萨科夫 · 完整炫技全曲",
-    "tempoBpm": 150,
-    "timeSig": "4/4",
-    "keySignature": "A Minor",
     "category": "classical",
     "pack": "classical"
   },
@@ -184,15 +175,6 @@ export const BUILTIN_PIECE_META = {
     "tempoBpm": 72,
     "timeSig": "4/4",
     "keySignature": "C Major",
-    "category": "classical",
-    "pack": "lively"
-  },
-  "sugar-plum-fairy": {
-    "title": "糖梅仙子之舞 (Dance of the Sugar Plum Fairy)",
-    "composer": "柴可夫斯基 · 《胡桃夹子》Op.71a 奇幻钢琴独奏版",
-    "tempoBpm": 55,
-    "timeSig": "4/4",
-    "keySignature": "E Minor",
     "category": "classical",
     "pack": "lively"
   },
