@@ -1,4 +1,4 @@
-import { castIds, type CastId } from './cast';
+import { castIds, tuckedPawId, type CastId } from './cast';
 import { acquirePooledCanvas } from './canvasPool.js';
 
 type Rect = [number, number, number, number, number, number];
@@ -46,7 +46,7 @@ export async function prepareSeat(
   const { canvas: rest, ctx: seated } = acquirePooledCanvas(restRole, body.width, body.height, false);
   seated.drawImage(body, 0, 0);
   const width = paws.width / castIds.length;
-  const sourceX = castIds.indexOf(id) * width;
+  const sourceX = castIds.indexOf(tuckedPawId(id)) * width;
   if (!isRagdoll) {
     seated.drawImage(paws, sourceX, 0, width, paws.height, 422, 529, width, paws.height);
   }
