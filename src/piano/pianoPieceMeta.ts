@@ -1,4 +1,4 @@
-// Lightweight metadata index for lazy score-pack loading in KuroCat (26 curated pieces).
+// Lightweight metadata index for lazy score-pack loading in KuroCat (27 curated pieces).
 // Zero static imports of heavy PackedStep[] score arrays!
 
 export type PianoScoreCategory = 'classical' | 'jay' | 'beyond' | 'cpop' | 'douyin' | 'anime' | 'virtuoso';
@@ -9,7 +9,8 @@ export type PianoScorePackKey =
   | 'virtuosoMaster'
   | 'lively'
   | 'featured'
-  | 'time-machine';
+  | 'time-machine'
+  | 'carol';
 
 export interface BuiltinPieceMetaRecord {
   title: string;
@@ -194,6 +195,15 @@ export const BUILTIN_PIECE_META = {
     "keySignature": "E Minor",
     "category": "classical",
     "pack": "lively"
+  },
+  "carol-of-the-bells": {
+    "title": "Carol of the Bells",
+    "composer": "Leontovych · Shchedryk Piano Solo",
+    "tempoBpm": 150,
+    "timeSig": "3/4",
+    "keySignature": "G Minor",
+    "category": "classical",
+    "pack": "carol"
   },
   "hungarian-dance-5": {
     "title": "匈牙利舞曲第 5 号 (Hungarian Dance No.5)",

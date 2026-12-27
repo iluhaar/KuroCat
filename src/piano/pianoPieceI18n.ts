@@ -44,6 +44,7 @@ export const BUILTIN_PIECE_L10N: Record<BuiltinPieceMetaId, LocalizedPieceText> 
   'mountain-king': { title: 'In the Hall of the Mountain King', composer: 'Grieg · Peer Gynt Op.46 Accelerando Solo' },
   'the-entertainer': { title: 'The Entertainer', composer: 'Scott Joplin · Classic Ragtime Piano' },
   'sugar-plum-fairy': { title: 'Dance of the Sugar Plum Fairy', composer: 'Tchaikovsky · The Nutcracker Op.71a Solo' },
+  'carol-of-the-bells': { title: 'Carol of the Bells', composer: 'Leontovych · Shchedryk Piano Solo' },
   'hungarian-dance-5': { title: 'Hungarian Dance No.5', composer: 'Brahms · WoO 1 Classic Piano Solo' },
   'minute-waltz': { title: 'Minute Waltz', composer: 'Chopin · Op.64 No.1 Waltz in D-flat Major' },
   'river-flows': { title: 'River Flows in You', composer: 'Yiruma · First Love Original Piano Solo' },

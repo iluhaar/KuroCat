@@ -317,6 +317,8 @@ async function loadPackedStepsForPiece(
     }
     case 'time-machine':
       return (await import('./pianoTimeMachineScore')).TIME_MACHINE_PACKED_STEPS;
+    case 'carol':
+      return (await import('./pianoCarolOfTheBellsScore')).CAROL_OF_THE_BELLS_PACKED_STEPS;
   }
 }
 
