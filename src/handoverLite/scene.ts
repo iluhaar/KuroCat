@@ -1,5 +1,5 @@
 import { installActors } from './actors.js';
-import { castContact, type CastId } from './cast';
+import { castContact, semyonHandoverPivot, semyonHandoverSlim, type CastId } from './cast';
 import { prepareSeat } from './seated';
 import { prepareAccessories, type AccessoryHead, type CastAccessorySettings } from './accessories';
 import { loadHandoverImage, revokeObjectUrlSafe } from './imageLoader';
@@ -607,6 +607,25 @@ export async function prepareActorScene(
     return pose;
   }
 
+  function paintCast(
+    ctx: CanvasRenderingContext2D,
+    time: number,
+    id: CastId,
+    draw: DrawActorFn,
+    gear?: CastAccessorySettings,
+  ) {
+    if (id !== 'semyon') {
+      paintActor(ctx, time, draw, gear);
+      return;
+    }
+    ctx.save();
+    ctx.translate(semyonHandoverPivot, 0);
+    ctx.scale(semyonHandoverSlim, 1);
+    ctx.translate(-semyonHandoverPivot, 0);
+    paintActor(ctx, time, draw, gear);
+    ctx.restore();
+  }
+
   function paintActor(
     ctx: CanvasRenderingContext2D,
     time: number,
@@ -634,7 +653,7 @@ export async function prepareActorScene(
       // Auto headphones may turn on after the bare actors have started moving.
       if ((residentGear || guestGear) && !warmGearReady) void loadSharedGear().catch(() => {});
       paintActor(ctx, seconds, drawResident, residentGear);
-      paintActor(ctx, seconds, guestDraw, guestGear);
+      paintCast(ctx, seconds, to, guestDraw, guestGear);
     },
     pumpWarmup(budgetMs: number) {
       if (released) return;

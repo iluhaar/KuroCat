@@ -13,6 +13,11 @@ export function tuckedPawId(id: CastId): PawCastId {
   return id === 'semyon' ? 'orange-tabby' : id;
 }
 
+// The reused clip is the rounder orange-tabby. Slim it toward Семьон's 3D body (0.72)
+// without crushing the head all the way to that factor. Pivot is the seated body center.
+export const semyonHandoverSlim = 0.8;
+export const semyonHandoverPivot = 520;
+
 export function filmedCastId(skin: CatSkinConfig | null | undefined): CastId | null {
   if (skin?.builtin !== true) return null;
   return filmedIds.find((id) => id === skin.id) ?? null;
