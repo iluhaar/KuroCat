@@ -234,15 +234,16 @@ export class WheelStage3D {
     for (const leg of this.hindLegs) {
       const side = (leg.userData.side as number) || 1;
       const phase = this.stride + (side > 0 ? Math.PI : 0);
-      const lift = Math.max(0, Math.sin(phase)) * 0.09;
-      const push = Math.cos(phase) * 0.07;
-      this.shoulderLocal.set(side * 0.1, 0.36, -0.04);
+      const lift = Math.max(0, Math.sin(phase)) * 0.1;
+      const push = Math.cos(phase) * 0.08;
+      this.shoulderLocal.set(side * 0.16, 0.32, 0.22);
       const hip = this.intern.attachLocal(this.shoulderLocal, this.off1);
-      const paw = this.off2.set(WHEEL_CENTER.x + side * 0.015, TRACK_Y + lift, hip.z - 0.02 + push);
-      const dist = Math.max(0.08, hip.distanceTo(paw));
+      const paw = this.off2.set(WHEEL_CENTER.x + side * 0.04, TRACK_Y + lift, hip.z - 0.16 + push);
       leg.position.copy(hip);
+      leg.up.set(0, 1, 0);
       leg.lookAt(paw);
-      leg.scale.set(1, 1, dist / 0.7);
+      const dist = Math.max(0.12, hip.distanceTo(paw));
+      leg.scale.set(1, 1, dist / 0.55);
       leg.visible = true;
     }
 
@@ -301,16 +302,17 @@ export class WheelStage3D {
   }
 
   private buildHindLegs(): void {
-    const mat = new THREE.MeshBasicMaterial({ color: '#1c1917' });
+    const legMat = new THREE.MeshBasicMaterial({ color: '#2c2826' });
+    const pawMat = new THREE.MeshBasicMaterial({ color: '#f7f4ee' });
     for (const side of [-1, 1]) {
       const leg = new THREE.Group();
-      const thigh = new THREE.Mesh(new THREE.CapsuleGeometry(0.055, 0.62, 4, 8), mat);
-      thigh.rotation.x = Math.PI / 2;
-      thigh.position.set(0, 0.02, -0.36);
-      const paw = new THREE.Mesh(new THREE.SphereGeometry(0.06, 10, 8), mat);
-      paw.scale.set(1.2, 0.55, 1.3);
-      paw.position.set(0, 0, -0.72);
+      const thigh = new THREE.Mesh(new THREE.CapsuleGeometry(0.045, 0.42, 4, 8), legMat);
+      thigh.position.set(0, 0, 0.28);
+      const paw = new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 8), pawMat);
+      paw.scale.set(1.15, 0.62, 1.2);
+      paw.position.set(0, -0.01, 0.55);
       leg.add(thigh, paw);
+      leg.renderOrder = 8;
       leg.userData.side = side;
       leg.visible = false;
       this.intern.scene.add(leg);
