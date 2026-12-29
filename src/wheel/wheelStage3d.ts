@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import type { KuroCatEngine3D } from '../catEngine3d';
-import { mix } from '../keyboard3d';
+import { mix, TaperTube3D } from '../keyboard3d';
 import { WheelRunAudio } from './wheelAudio';
 
 interface SpringLike {
@@ -69,7 +69,15 @@ export class WheelStage3D {
   private readonly root = new THREE.Group();
   private readonly wheel = new THREE.Group();
   private readonly spinner = new THREE.Group();
-  private readonly hindLegs: THREE.Group[] = [];
+  private readonly hindLegs: Array<{
+    side: -1 | 1;
+    tube: TaperTube3D;
+    paw: THREE.Mesh;
+    shoulder: THREE.Vector3;
+    c1: THREE.Vector3;
+    c2: THREE.Vector3;
+    hand: THREE.Vector3;
+  }> = [];
   private readonly shoulderLocal = new THREE.Vector3();
   private readonly off1 = new THREE.Vector3();
   private readonly off2 = new THREE.Vector3();
@@ -116,7 +124,10 @@ export class WheelStage3D {
     }
     this.intern.lastCamKey = '';
     this.root.visible = true;
-    for (const leg of this.hindLegs) leg.visible = true;
+    for (const leg of this.hindLegs) {
+      leg.tube.mesh.visible = true;
+      leg.paw.visible = true;
+    }
     try {
       this.audio.start();
     } catch {
@@ -132,7 +143,10 @@ export class WheelStage3D {
     this.audio.stop();
     this.engine.setExternalRenderHook(null);
     this.root.visible = false;
-    for (const leg of this.hindLegs) leg.visible = false;
+    for (const leg of this.hindLegs) {
+      leg.tube.mesh.visible = false;
+      leg.paw.visible = false;
+    }
     this.setTailVisible(true);
     for (const hp of this.intern.hindPaws) hp.mesh.visible = true;
     if (this.intern.catShadow) this.intern.catShadow.visible = true;
@@ -162,7 +176,9 @@ export class WheelStage3D {
       else mat?.dispose?.();
     });
     for (const leg of this.hindLegs) {
-      this.intern.scene.remove(leg);
+      this.intern.scene.remove(leg.tube.mesh);
+      this.intern.scene.remove(leg.paw);
+      leg.tube.mesh.geometry.dispose();
     }
   }
 
@@ -203,13 +219,14 @@ export class WheelStage3D {
     this.spinner.rotation.z = -this.stride * 0.42;
     this.intern.tailPhase = (this.intern.tailPhase + safeDt * 3.2) % (Math.PI * 200);
 
+    const rootZ = this.intern.catRoot.position.z;
     for (const arm of this.intern.arms) {
       const phase = this.stride + (arm.s > 0 ? 0 : Math.PI);
-      const lift = Math.max(0, Math.sin(phase)) * 0.09;
-      const push = Math.cos(phase) * 0.07;
-      this.shoulderLocal.set(arm.s * 0.08, 0.95, 0.18);
+      const lift = Math.max(0, Math.sin(phase)) * 0.07;
+      const push = Math.cos(phase) * 0.045;
+      this.shoulderLocal.set(arm.s * 0.06, 1.05, 0.08);
       this.intern.attachLocal(this.shoulderLocal, arm.shoulder);
-      arm.hand.set(WHEEL_CENTER.x + arm.s * 0.015, TRACK_Y + lift, arm.shoulder.z + 0.06 + push);
+      arm.hand.set(WHEEL_CENTER.x + arm.s * 0.012, TRACK_Y + lift, rootZ + 0.3 + push);
       this.off1.set(0, -0.04, 0.01);
       this.off2.set(arm.s * 0.01, -0.02, 0.01);
       arm.c1.copy(arm.shoulder).lerp(arm.hand, 0.38).add(this.off1);
@@ -232,19 +249,29 @@ export class WheelStage3D {
     }
 
     for (const leg of this.hindLegs) {
-      const side = (leg.userData.side as number) || 1;
-      const phase = this.stride + (side > 0 ? Math.PI : 0);
-      const lift = Math.max(0, Math.sin(phase)) * 0.1;
-      const push = Math.cos(phase) * 0.08;
-      this.shoulderLocal.set(side * 0.16, 0.32, 0.22);
-      const hip = this.intern.attachLocal(this.shoulderLocal, this.off1);
-      const paw = this.off2.set(WHEEL_CENTER.x + side * 0.04, TRACK_Y + lift, hip.z - 0.16 + push);
-      leg.position.copy(hip);
-      leg.up.set(0, 1, 0);
-      leg.lookAt(paw);
-      const dist = Math.max(0.12, hip.distanceTo(paw));
-      leg.scale.set(1, 1, dist / 0.55);
-      leg.visible = true;
+      const phase = this.stride + (leg.side > 0 ? Math.PI : 0);
+      const lift = Math.max(0, Math.sin(phase)) * 0.07;
+      const push = Math.cos(phase) * 0.045;
+      this.shoulderLocal.set(leg.side * 0.07, 0.42, 0.04);
+      this.intern.attachLocal(this.shoulderLocal, leg.shoulder);
+      leg.hand.set(WHEEL_CENTER.x + leg.side * 0.012, TRACK_Y + lift, rootZ + 0.06 + push);
+      this.off1.set(0, -0.03, -0.02);
+      this.off2.set(0, -0.02, -0.01);
+      leg.c1.copy(leg.shoulder).lerp(leg.hand, 0.38).add(this.off1);
+      leg.c2.copy(leg.shoulder).lerp(leg.hand, 0.72).add(this.off2);
+      leg.tube.update((u, out) => {
+        const m = 1 - u;
+        const m2 = m * m;
+        const u2 = u * u;
+        out.set(
+          m2 * m * leg.shoulder.x + 3 * m2 * u * leg.c1.x + 3 * m * u2 * leg.c2.x + u2 * u * leg.hand.x,
+          m2 * m * leg.shoulder.y + 3 * m2 * u * leg.c1.y + 3 * m * u2 * leg.c2.y + u2 * u * leg.hand.y,
+          m2 * m * leg.shoulder.z + 3 * m2 * u * leg.c1.z + 3 * m * u2 * leg.c2.z + u2 * u * leg.hand.z,
+        );
+      }, (u) => mix(0.05, 0.036, u));
+      leg.paw.position.copy(leg.hand);
+      leg.paw.visible = true;
+      leg.tube.mesh.visible = true;
     }
 
     this.audio.sync(this.hooks.isSoundMuted(), this.hooks.getSoundVolume(), this.stride);
@@ -302,21 +329,30 @@ export class WheelStage3D {
   }
 
   private buildHindLegs(): void {
-    const legMat = new THREE.MeshBasicMaterial({ color: '#2c2826' });
-    const pawMat = new THREE.MeshBasicMaterial({ color: '#f7f4ee' });
-    for (const side of [-1, 1]) {
-      const leg = new THREE.Group();
-      const thigh = new THREE.Mesh(new THREE.CapsuleGeometry(0.045, 0.42, 4, 8), legMat);
-      thigh.position.set(0, 0, 0.28);
-      const paw = new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 8), pawMat);
-      paw.scale.set(1.15, 0.62, 1.2);
-      paw.position.set(0, -0.01, 0.55);
-      leg.add(thigh, paw);
-      leg.renderOrder = 8;
-      leg.userData.side = side;
-      leg.visible = false;
-      this.intern.scene.add(leg);
-      this.hindLegs.push(leg);
+    const sample = this.intern.arms[0] as (WheelArm & {
+      limb: { fill: { mesh: THREE.Mesh } };
+    }) | undefined;
+    const limbRaw = sample?.limb.fill.mesh.material;
+    const pawRaw = sample?.paw.material;
+    const limbMat = Array.isArray(limbRaw) ? limbRaw[0] : limbRaw;
+    const pawMat = Array.isArray(pawRaw) ? pawRaw[0] : pawRaw;
+    if (!sample || !limbMat || !pawMat) return;
+    for (const side of [-1, 1] as const) {
+      const tube = new TaperTube3D(10, 7, limbMat, 6);
+      const paw = new THREE.Mesh(sample.paw.geometry, pawMat);
+      paw.scale.set(0.07, 0.04, 0.06);
+      paw.visible = false;
+      tube.mesh.visible = false;
+      this.intern.scene.add(tube.mesh, paw);
+      this.hindLegs.push({
+        side,
+        tube,
+        paw,
+        shoulder: new THREE.Vector3(),
+        c1: new THREE.Vector3(),
+        c2: new THREE.Vector3(),
+        hand: new THREE.Vector3(),
+      });
     }
   }
 }
