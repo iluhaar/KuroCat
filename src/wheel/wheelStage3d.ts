@@ -64,7 +64,8 @@ export class WheelStage3D {
   private readonly intern: WheelInternals;
   private readonly audio = new WheelRunAudio();
   private readonly root = new THREE.Group();
-  private readonly rim: THREE.Group;
+  private readonly wheel = new THREE.Group();
+  private readonly spinner = new THREE.Group();
   private readonly hindLegs: THREE.Group[] = [];
   private readonly shoulderLocal = new THREE.Vector3();
   private readonly off1 = new THREE.Vector3();
@@ -81,8 +82,8 @@ export class WheelStage3D {
     private readonly hooks: WheelStageHooks,
   ) {
     this.intern = engine as unknown as WheelInternals;
-    this.rim = this.buildWheel();
-    this.root.add(this.rim);
+    this.buildWheel();
+    this.root.add(this.wheel);
     this.root.visible = false;
     this.intern.scene.add(this.root);
     this.buildHindLegs();
@@ -96,16 +97,16 @@ export class WheelStage3D {
     this.savedAz = this.intern.orbitAzimuthTarget;
     this.savedEl = this.intern.orbitElevTarget;
     this.savedScale = this.intern.renderScale;
-    this.intern.camAnchor.set(0.02, 1.02, 0.1);
-    this.intern.orbitAzimuthTarget = 22;
-    this.intern.orbitElevTarget = 8;
-    this.intern.renderScale = 0.74;
+    this.intern.camAnchor.set(0.02, 1.02, 0.08);
+    this.intern.orbitAzimuthTarget = 86;
+    this.intern.orbitElevTarget = 6;
+    this.intern.renderScale = 0.72;
     if (this.intern.sOrbitAz) {
-      this.intern.sOrbitAz.x = 22;
+      this.intern.sOrbitAz.x = 86;
       this.intern.sOrbitAz.v = 0;
     }
     if (this.intern.sOrbitEl) {
-      this.intern.sOrbitEl.x = 8;
+      this.intern.sOrbitEl.x = 6;
       this.intern.sOrbitEl.v = 0;
     }
     this.intern.lastCamKey = '';
@@ -173,22 +174,24 @@ export class WheelStage3D {
     for (const hp of this.intern.hindPaws) hp.mesh.visible = false;
 
     const sway = Math.sin(this.stride * 0.5);
-    this.intern.bend.x = sway * 0.03;
-    this.intern.bend.z = 0.16;
-    this.intern.bend.squash = Math.sin(this.stride) * 0.02;
+    this.intern.bend.x = 0.04;
+    this.intern.bend.z = 0.1;
+    this.intern.bend.squash = Math.sin(this.stride) * 0.015;
     this.intern.bend.bellySwell = 0;
-    this.intern.headRot.pitch = 0.28;
-    this.intern.headRot.yaw = sway * 0.04;
-    this.intern.headRot.roll = sway * 0.03;
+    this.intern.headRot.pitch = 0.16;
+    this.intern.headRot.yaw = 0;
+    this.intern.headRot.roll = sway * 0.02;
     this.intern.deformCatBody();
     this.intern.placeHeadAndCollar();
 
-    this.intern.catRoot.position.set(WHEEL_CENTER.x, CAT_Y, WHEEL_CENTER.z - 0.02);
-    this.intern.catRoot.rotation.set(0.22, 0, sway * 0.05);
+    this.intern.catRoot.position.set(WHEEL_CENTER.x, CAT_Y, WHEEL_CENTER.z);
+    this.intern.catRoot.rotation.set(0.08, 0, 0);
     this.intern.catRoot.updateMatrix();
     this.intern.catRoot.updateMatrixWorld(false);
+    this.intern.orbitAzimuthTarget = 86;
+    this.intern.orbitElevTarget = 6;
 
-    this.rim.rotation.z = -this.stride * 0.42;
+    this.spinner.rotation.z = -this.stride * 0.42;
     this.intern.tailPhase = (this.intern.tailPhase + safeDt * 3.2) % (Math.PI * 200);
 
     for (const arm of this.intern.arms) {
@@ -196,11 +199,11 @@ export class WheelStage3D {
       const lift = Math.max(0, Math.sin(phase)) * 0.2;
       const push = Math.cos(phase) * 0.16;
       arm.hand.set(
-        WHEEL_CENTER.x + arm.s * 0.18 + push * 0.25,
-        WHEEL_CENTER.y - INNER_R + 0.08 + lift,
-        WHEEL_CENTER.z + 0.28 + push,
+        WHEEL_CENTER.x + arm.s * 0.05,
+        WHEEL_CENTER.y - INNER_R + 0.07 + lift,
+        WHEEL_CENTER.z + 0.22 + push,
       );
-      this.shoulderLocal.set(arm.s * 0.26, 0.72, 0.22);
+      this.shoulderLocal.set(arm.s * 0.16, 0.7, 0.18);
       this.intern.attachLocal(this.shoulderLocal, arm.shoulder);
       this.off1.set(arm.s * 0.08, -0.08, 0.12);
       this.off2.set(arm.s * 0.04, lift * 0.35, 0.06);
@@ -228,7 +231,7 @@ export class WheelStage3D {
       const phase = this.stride + (side > 0 ? Math.PI : 0);
       const lift = Math.max(0, Math.sin(phase)) * 0.16;
       const push = Math.cos(phase) * 0.1;
-      leg.position.set(side * 0.28, 0.16 + lift, -0.08 + push);
+      leg.position.set(side * 0.1, 0.14 + lift, -0.16 + push);
       leg.rotation.x = 0.7 - lift * 1.4;
       leg.visible = true;
     }
@@ -236,35 +239,51 @@ export class WheelStage3D {
     this.audio.sync(this.hooks.isSoundMuted(), this.hooks.getSoundVolume(), this.stride);
   }
 
-  private buildWheel(): THREE.Group {
-    const group = new THREE.Group();
+  private buildWheel(): void {
+    const group = this.wheel;
     group.position.copy(WHEEL_CENTER);
-    group.rotation.y = 0.42;
+    // Axle along X, circle in YZ, so a side camera sees the cat in profile.
+    group.rotation.y = Math.PI / 2;
 
     const wood = new THREE.MeshBasicMaterial({ color: '#e6d3be' });
     const track = new THREE.MeshBasicMaterial({ color: '#4a4038' });
     const metal = new THREE.MeshBasicMaterial({ color: '#c4b08a' });
+    const standMat = new THREE.MeshBasicMaterial({ color: '#8d735c' });
+
+    const spinner = this.spinner;
     const rim = new THREE.Mesh(new THREE.TorusGeometry(WHEEL_R, 0.055, 12, 48), wood);
     const inner = new THREE.Mesh(new THREE.TorusGeometry(INNER_R, 0.028, 8, 40), track);
-    const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.08, 16), metal);
-    hub.rotation.x = Math.PI / 2;
-    group.add(rim, inner, hub);
+    spinner.add(rim, inner);
+    const treadGeo = new THREE.BoxGeometry(0.04, 0.12, 0.07);
+    for (let i = 0; i < 12; i++) {
+      const tread = new THREE.Mesh(treadGeo, track);
+      const a = (i / 12) * Math.PI * 2;
+      tread.position.set(Math.cos(a) * WHEEL_R, Math.sin(a) * WHEEL_R, 0);
+      tread.rotation.z = a + Math.PI / 2;
+      spinner.add(tread);
+    }
+    group.add(spinner);
 
-    const spokeGeo = new THREE.BoxGeometry(0.035, WHEEL_R * 1.85, 0.03);
+    const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.16, 16), metal);
+    hub.rotation.x = Math.PI / 2;
+    group.add(hub);
+
+    const spokeGeo = new THREE.BoxGeometry(0.035, WHEEL_R * 1.7, 0.03);
     for (let i = 0; i < 6; i++) {
       const spoke = new THREE.Mesh(spokeGeo, wood);
       spoke.rotation.z = (i / 6) * Math.PI;
       group.add(spoke);
     }
 
-    const footGeo = new THREE.BoxGeometry(0.16, 0.08, 0.5);
-    const footMat = new THREE.MeshBasicMaterial({ color: '#8d735c' });
+    const postGeo = new THREE.BoxGeometry(0.08, WHEEL_R + 0.08, 0.08);
+    const footGeo = new THREE.BoxGeometry(0.42, 0.07, 0.16);
     for (const s of [-1, 1]) {
-      const foot = new THREE.Mesh(footGeo, footMat);
-      foot.position.set(s * 0.72, -WHEEL_R - 0.02, 0.12);
-      group.add(foot);
+      const post = new THREE.Mesh(postGeo, standMat);
+      post.position.set(0, -WHEEL_R * 0.46, s * 0.28);
+      const foot = new THREE.Mesh(footGeo, standMat);
+      foot.position.set(0, -WHEEL_R - 0.02, s * 0.28);
+      group.add(post, foot);
     }
-    return group;
   }
 
   private buildHindLegs(): void {

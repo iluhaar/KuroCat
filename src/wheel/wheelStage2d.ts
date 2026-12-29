@@ -77,6 +77,25 @@ export class WheelStage2D {
     // Background is drawn before the engine's catShiftY translate. Foreground is not.
     const cy = rc.catBaseY - 78 + (front || rc.isDaFeiYu ? 0 : rc.catShiftY);
     const r = 132;
+    if (!front) {
+      c.strokeStyle = 'rgba(230, 211, 190, 0.9)';
+      c.lineWidth = 4;
+      c.lineCap = 'round';
+      for (let i = 0; i < 6; i++) {
+        const a = (i / 6) * Math.PI;
+        c.beginPath();
+        c.moveTo(cx + Math.cos(a) * 16, cy + Math.sin(a) * 16);
+        c.lineTo(cx + Math.cos(a) * (r - 18), cy + Math.sin(a) * (r - 18));
+        c.stroke();
+      }
+      c.fillStyle = '#c4b08a';
+      c.beginPath();
+      c.arc(cx, cy, 10, 0, Math.PI * 2);
+      c.fill();
+      c.fillStyle = '#8d735c';
+      c.fillRect(cx - 8, cy + 8, 16, r - 6);
+      c.fillRect(cx - 28, cy + r - 4, 56, 8);
+    }
     c.save();
     c.translate(cx, cy);
     c.rotate(-this.stride * 0.42);
@@ -91,19 +110,6 @@ export class WheelStage2D {
       c.beginPath();
       c.arc(0, 0, r - 12, 0, Math.PI * 2);
       c.stroke();
-      c.strokeStyle = 'rgba(230, 211, 190, 0.85)';
-      c.lineWidth = 4;
-      for (let i = 0; i < 6; i++) {
-        const a = (i / 6) * Math.PI;
-        c.beginPath();
-        c.moveTo(Math.cos(a) * 16, Math.sin(a) * 16);
-        c.lineTo(Math.cos(a) * (r - 16), Math.sin(a) * (r - 16));
-        c.stroke();
-      }
-      c.fillStyle = '#c4b08a';
-      c.beginPath();
-      c.arc(0, 0, 10, 0, Math.PI * 2);
-      c.fill();
     }
     c.restore();
     if (!front) {
