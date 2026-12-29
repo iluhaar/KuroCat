@@ -97,6 +97,7 @@ import type {
   DesktopPianoController,
   StoredMcpPianoScore,
 } from './piano/catPianoDesktop';
+import type { DesktopWheelController } from './wheel/catWheelDesktop';
 import {
   ALL_FISHING_CATCH_IDS,
   FISHING_STORAGE_KEY,
@@ -484,6 +485,7 @@ const IDLE_2D_DISPOSE_MS = 12000;
 let currentPeekEdge: PeekEdge = 'none';
 let currentPeekPreviewEdge: PeekEdge = 'none';
 let pausedGuardActive = false;
+let wheelModeActive = false;
 let win7AfterRenderHook: ((fromAfterRender?: boolean) => void) | null = null;
 let win7ResetFrameCacheFn: (() => void) | null = null;
 const isTauriRuntime = typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window;
@@ -497,6 +499,7 @@ function triggerSkillPetReaction(action: string, durationMs = 2400): void {
     fishingSnapshot.active ||
     cafeModeActive ||
     pianoModeActive ||
+    wheelModeActive ||
     treatModeActive ||
     tailPickerOpen
   ) {
@@ -708,7 +711,7 @@ let exclusiveModeLaunchSeq = 0;
 
 function syncExclusiveSceneActiveToBackend(): void {
   if (!isTauriRuntime) return;
-  const active = Boolean(fishingSnapshot.active || cafeModeActive || pianoModeActive);
+  const active = Boolean(fishingSnapshot.active || cafeModeActive || pianoModeActive || wheelModeActive);
   void invoke('set_fishing_active', { active }).catch(() => {});
 }
 
@@ -723,6 +726,7 @@ function syncCompanionGiftHitRectToBackend(forceClear = false): void {
     fishingSnapshot.active ||
     cafeModeActive ||
     pianoModeActive ||
+    wheelModeActive ||
     tailPickerOpen ||
     currentPeekEdge !== 'none';
   if (blocked || !petStageEl) {
@@ -800,6 +804,7 @@ function syncNightLampHitRectToBackend(forceClear = false): void {
     fishingSnapshot.active ||
     cafeModeActive ||
     pianoModeActive ||
+    wheelModeActive ||
     tailPickerOpen;
   if (blocked || !petStageEl) {
     if (lastNightLampHitRectKey !== 'none') {
@@ -933,6 +938,7 @@ function hitTestNightLampInteractive(clientX: number, clientY: number): boolean 
     fishingSnapshot.active ||
     cafeModeActive ||
     pianoModeActive ||
+    wheelModeActive ||
     tailPickerOpen
   ) {
     return false;
@@ -972,6 +978,7 @@ function syncNightLampHoverAt(clientX: number, clientY: number, interactive = tr
     !fishingSnapshot.active &&
     !cafeModeActive &&
     !pianoModeActive &&
+    !wheelModeActive &&
     !tailPickerOpen &&
     (active3d && engine3d
       ? engine3d.hitTestNightLampAtClientPoint(clientX, clientY)
@@ -1083,6 +1090,7 @@ function syncStageArbiterState(): void {
   stageArbiter.setClaim('fishing', STAGE_PRIORITY.EXCLUSIVE, Boolean(fishingSnapshot.active));
   stageArbiter.setClaim('cafe', STAGE_PRIORITY.EXCLUSIVE, Boolean(cafeModeActive));
   stageArbiter.setClaim('piano', STAGE_PRIORITY.EXCLUSIVE, Boolean(pianoModeActive));
+  stageArbiter.setClaim('wheel', STAGE_PRIORITY.EXCLUSIVE, Boolean(wheelModeActive));
   stageArbiter.setClaim('treat', STAGE_PRIORITY.EXCLUSIVE, Boolean(treatModeActive));
   stageArbiter.setClaim('tail-picker', STAGE_PRIORITY.EXCLUSIVE, Boolean(tailPickerOpen));
   stageArbiter.setClaim('game', STAGE_PRIORITY.EXCLUSIVE, Boolean(gameActive));
@@ -1101,6 +1109,7 @@ function syncSkillDockState(): void {
     fishing: Boolean(fishingSnapshot.active),
     cafe: Boolean(cafeModeActive),
     piano: Boolean(pianoModeActive),
+    wheel: Boolean(wheelModeActive),
     treat: Boolean(treatModeActive),
     tailPicker: Boolean(tailPickerOpen),
     peek: currentPeekEdge !== 'none',
@@ -1114,6 +1123,7 @@ function syncSkillDockState(): void {
         fishingSnapshot.active ||
         cafeModeActive ||
         pianoModeActive ||
+        wheelModeActive ||
         treatModeActive ||
         tailPickerOpen ||
         pausedGuardActive,
@@ -1702,6 +1712,7 @@ function getActiveKnittingUnlockBubbleKind(): 'hat' | 'scarf' | null {
     fishingSnapshot.active ||
     cafeModeActive ||
     pianoModeActive ||
+    wheelModeActive ||
     tailPickerOpen
   ) {
     return null;
@@ -2557,6 +2568,7 @@ function startTreatModeDesktop(flavor?: string): void {
   if (tailPickerOpen) closeTailPicker();
   if (cafeModeActive) stopCafeDesktop();
   if (pianoModeActive) stopPianoDesktop();
+  if (wheelModeActive) stopWheelDesktop();
   if (currentPeekEdge !== 'none' || (engine?.getPeekEdge() ?? 'none') !== 'none' || (engine3d?.getPeekEdge() ?? 'none') !== 'none') {
     setAllPeekEdge('none');
     scheduleAgentBubbleLayout();
@@ -3022,7 +3034,7 @@ function disposeFishingController(): void {
     fishingControllerEngine = null;
   }
   if (prevKind === '3d' || prevKind === null) {
-    if (!cafeModeActive && !pianoModeActive) {
+    if (!cafeModeActive && !pianoModeActive && !wheelModeActive) {
       engine3d?.setExternalRenderHook(null);
       if (prevKind === '3d') {
         engine3d?.onExternalResourcesDisposed();
@@ -3031,7 +3043,7 @@ function disposeFishingController(): void {
     canvas3d.classList.remove('fishing-mode');
   }
   if (prevKind === '2d' || prevKind === null) {
-    if (!cafeModeActive && !pianoModeActive) {
+    if (!cafeModeActive && !pianoModeActive && !wheelModeActive) {
       engine?.setFishing2DHook(null);
     }
     canvas.classList.remove('fishing-mode');
@@ -3056,7 +3068,7 @@ function stopFishingDesktop(): void {
   if (fishingController?.isActive()) {
     fishingController.stop();
   }
-  if (!cafeModeActive && !pianoModeActive) {
+  if (!cafeModeActive && !pianoModeActive && !wheelModeActive) {
     engine3d?.setExternalRenderHook(null);
     engine?.setFishing2DHook(null);
   }
@@ -3156,7 +3168,7 @@ async function ensureFishingController2D(): Promise<DesktopFishingController2D |
 }
 
 function restoreDeskVisibleIfIdle(): void {
-  if (fishingSnapshot.active || pianoModeActive || cafeModeActive || !engine3d) return;
+  if (fishingSnapshot.active || pianoModeActive || cafeModeActive || wheelModeActive || !engine3d) return;
   const intern = engine3d as unknown as {
     desk?: { deskGroup?: { visible: boolean; position: { y: number } } };
     wakeRendering?: () => void;
@@ -3182,6 +3194,8 @@ async function startFishingDesktop(testCatchId?: FishingCatchId): Promise<void> 
   if (cafeModeActive) stopCafeDesktop();
   const handedOffFromPiano = pianoModeActive;
   if (pianoModeActive) stopPianoDesktop({ handoffToExclusive: true });
+  const handedOffFromWheel = wheelModeActive;
+  if (wheelModeActive) stopWheelDesktop({ handoffToExclusive: true });
   const launchSeq = ++exclusiveModeLaunchSeq;
   if (
     currentPeekEdge !== 'none' ||
@@ -3210,6 +3224,7 @@ async function startFishingDesktop(testCatchId?: FishingCatchId): Promise<void> 
       privacyActive ||
       cafeModeActive ||
       pianoModeActive ||
+      wheelModeActive ||
       treatModeActive ||
       tailPickerOpen ||
       !ctrl ||
@@ -3259,6 +3274,7 @@ async function startFishingDesktop(testCatchId?: FishingCatchId): Promise<void> 
       privacyActive ||
       cafeModeActive ||
       pianoModeActive ||
+      wheelModeActive ||
       treatModeActive ||
       tailPickerOpen ||
       !loaded ||
@@ -3278,6 +3294,7 @@ async function startFishingDesktop(testCatchId?: FishingCatchId): Promise<void> 
     privacyActive ||
     cafeModeActive ||
     pianoModeActive ||
+    wheelModeActive ||
     treatModeActive ||
     tailPickerOpen ||
     !ctrl2d ||
@@ -3465,6 +3482,16 @@ function handleFishingMenuCommand(cmd: FishingMenuCommand): void {
       if (pianoModeActive) stopPianoDesktop();
       else void startPianoDesktop();
       break;
+    case 'wheel-start':
+      void startWheelDesktop();
+      break;
+    case 'wheel-stop':
+      stopWheelDesktop();
+      break;
+    case 'wheel-toggle':
+      if (wheelModeActive) stopWheelDesktop();
+      else void startWheelDesktop();
+      break;
   }
 }
 
@@ -3513,7 +3540,7 @@ function disposeCafeController(): void {
   }
   cafeModeActive = false;
   cafePendingStart = false;
-  if (!fishingSnapshot.active && !pianoModeActive) {
+  if (!fishingSnapshot.active && !pianoModeActive && !wheelModeActive) {
     engine3d?.setExternalRenderHook(null);
   }
   syncExclusiveSceneActiveToBackend();
@@ -3532,7 +3559,7 @@ function stopCafeDesktop(): void {
     cafeController.stop();
   }
   cafeModeActive = false;
-  if (!fishingSnapshot.active && !pianoModeActive) {
+  if (!fishingSnapshot.active && !pianoModeActive && !wheelModeActive) {
     engine3d?.setExternalRenderHook(null);
   }
   syncExclusiveSceneActiveToBackend();
@@ -3605,6 +3632,7 @@ async function startCafeDesktop(): Promise<void> {
   if (fishingSnapshot.active) stopFishingDesktop();
   const handedOffFromPiano = pianoModeActive;
   if (pianoModeActive) stopPianoDesktop({ handoffToExclusive: true });
+  if (wheelModeActive) stopWheelDesktop({ handoffToExclusive: true });
   const launchSeq = ++exclusiveModeLaunchSeq;
   if (
     currentPeekEdge !== 'none' ||
@@ -3629,6 +3657,7 @@ async function startCafeDesktop(): Promise<void> {
     isCafeUnsupportedBreedNow() ||
     fishingSnapshot.active ||
     pianoModeActive ||
+    wheelModeActive ||
     treatModeActive ||
     tailPickerOpen ||
     !ctrl ||
@@ -4047,7 +4076,7 @@ function disposePianoController(): void {
     pianoControllerEngine = null;
   }
   flushDeferredPianoDisposals(false);
-  if (!fishingSnapshot.active && !cafeModeActive) {
+  if (!fishingSnapshot.active && !cafeModeActive && !wheelModeActive) {
     if (prevKind === '3d' || prevKind === null) {
       engine3d?.setExternalRenderHook(null);
     }
@@ -4095,7 +4124,7 @@ function stopPianoDesktop(options?: { handoffToExclusive?: boolean }): void {
     pianoControllerEngine = null;
     scheduleDeferredPianoDisposal(detachedCtrl, prevKind);
   }
-  if (!handoff && !fishingSnapshot.active && !cafeModeActive) {
+  if (!handoff && !fishingSnapshot.active && !cafeModeActive && !wheelModeActive) {
     if (prevKind === '3d' || prevKind === null) {
       engine3d?.setExternalRenderHook(null);
     }
@@ -4273,6 +4302,7 @@ async function startPianoDesktop(preferredPieceKey?: string): Promise<void> {
   if (treatModeActive) cleanupTreatModeDesktop(true);
   if (fishingSnapshot.active) stopFishingDesktop();
   if (cafeModeActive) stopCafeDesktop();
+  if (wheelModeActive) stopWheelDesktop({ handoffToExclusive: true });
   const launchSeq = ++exclusiveModeLaunchSeq;
   if (
     currentPeekEdge !== 'none' ||
@@ -4299,6 +4329,7 @@ async function startPianoDesktop(preferredPieceKey?: string): Promise<void> {
       isPianoUnsupportedBreedNow() ||
       fishingSnapshot.active ||
       cafeModeActive ||
+      wheelModeActive ||
       treatModeActive ||
       tailPickerOpen ||
       !ctrl ||
@@ -4336,6 +4367,7 @@ async function startPianoDesktop(preferredPieceKey?: string): Promise<void> {
       isPianoUnsupportedBreedNow() ||
       fishingSnapshot.active ||
       cafeModeActive ||
+      wheelModeActive ||
       treatModeActive ||
       tailPickerOpen ||
       !loaded ||
@@ -4358,6 +4390,7 @@ async function startPianoDesktop(preferredPieceKey?: string): Promise<void> {
     isPianoUnsupportedBreedNow() ||
     fishingSnapshot.active ||
     cafeModeActive ||
+    wheelModeActive ||
     treatModeActive ||
     tailPickerOpen ||
     !ctrl2d ||
@@ -4380,6 +4413,263 @@ async function startPianoDesktop(preferredPieceKey?: string): Promise<void> {
   syncPianoNeckAccessories(true);
   broadcastPianoState();
   agentCompanion.syncExternalActivityState();
+  syncSantaHatBubbleUI();
+  scheduleAgentBubbleLayout();
+  requestAnimationFrame(() => syncWin7OverlayFn?.(false));
+}
+
+// ---- Cat wheel: exclusive scene, same handoff contract as the piano ----
+const wheelExitEl = document.getElementById('wheel-exit') as HTMLButtonElement | null;
+const WHEEL_ACTIVE_STORAGE_KEY = 'kurocat_wheel_active_v1';
+try {
+  localStorage.setItem(WHEEL_ACTIVE_STORAGE_KEY, '0');
+} catch {
+  // ignore storage errors
+}
+
+let wheelController: DesktopWheelController | null = null;
+let wheelControllerKind: '3d' | '2d' | null = null;
+let wheelControllerEngine: KuroCatEngine3D | KuroCatEngine | null = null;
+let wheelLoading3dPromise: Promise<DesktopWheelController | null> | null = null;
+let wheelLoading2dPromise: Promise<DesktopWheelController | null> | null = null;
+let wheelPendingStart = false;
+
+function isWheelUnsupportedBreedNow(): boolean {
+  return isActiveOpenCharacter(settings.catBreed) || settings.catBreed === 'naiwa';
+}
+
+function broadcastWheelState(): void {
+  try {
+    localStorage.setItem(WHEEL_ACTIVE_STORAGE_KEY, wheelModeActive ? '1' : '0');
+  } catch {
+    // ignore storage errors
+  }
+  if (isTauriRuntime) {
+    void emit('kuro-wheel-state', { active: wheelModeActive }).catch(() => {});
+  }
+}
+
+function disposeWheelController(): void {
+  if (wheelController) {
+    try {
+      wheelController.dispose();
+    } catch {
+      // ignore dispose errors
+    }
+  }
+  wheelController = null;
+  wheelControllerKind = null;
+  wheelControllerEngine = null;
+}
+
+function stopWheelDesktop(options?: { handoffToExclusive?: boolean }): void {
+  const handoff = Boolean(options?.handoffToExclusive);
+  const wasActive = wheelModeActive;
+  wheelPendingStart = false;
+  exclusiveModeLaunchSeq += 1;
+  if (wheelController) {
+    try {
+      wheelController.stop(handoff);
+    } catch {
+      // ignore stop errors
+    }
+  }
+  if (!handoff && !fishingSnapshot.active && !cafeModeActive && !pianoModeActive) {
+    engine3d?.setExternalRenderHook(null);
+    engine?.setFishing2DHook(null);
+  }
+  wheelModeActive = false;
+  if (wheelExitEl) wheelExitEl.classList.add('hidden');
+  if (wasActive) {
+    broadcastWheelState();
+    agentCompanion.syncExternalActivityState();
+    syncSkillDockState();
+    syncSantaHatBubbleUI();
+    scheduleAgentBubbleLayout();
+  }
+  if (!handoff) {
+    syncExclusiveSceneActiveToBackend();
+    requestAnimationFrame(() => syncWin7OverlayFn?.(false));
+  }
+}
+
+function wheelCallbacks() {
+  return {
+    onExitRequested: () => stopWheelDesktop(),
+    isSoundMuted: () => Boolean(settings.soundMuted),
+    getSoundVolume: () => normalizeVolume(settings.soundVolume),
+  };
+}
+
+async function ensureWheelController3D(): Promise<DesktopWheelController | null> {
+  if (!engine3d || !wheelExitEl) return null;
+  if (wheelController && wheelControllerKind === '3d' && wheelControllerEngine === engine3d) {
+    return wheelController;
+  }
+  if (wheelController) disposeWheelController();
+  if (!wheelLoading3dPromise) {
+    const targetEngine = engine3d;
+    wheelLoading3dPromise = import('./wheel/catWheelDesktop')
+      .then(({ DesktopWheelController }) => {
+        if (!engine3d || engine3d !== targetEngine || engine3d.isContextLost()) return null;
+        const ctrl = new DesktopWheelController('3d', targetEngine, wheelExitEl, wheelCallbacks());
+        wheelController = ctrl;
+        wheelControllerKind = '3d';
+        wheelControllerEngine = targetEngine;
+        return ctrl;
+      })
+      .catch((err) => {
+        console.error('[KuroCat-Wheel] failed to load 3D wheel:', err);
+        return null;
+      })
+      .finally(() => {
+        wheelLoading3dPromise = null;
+      });
+  }
+  return await wheelLoading3dPromise;
+}
+
+async function ensureWheelController2D(): Promise<DesktopWheelController | null> {
+  if (!engine || !wheelExitEl) return null;
+  if (wheelController && wheelControllerKind === '2d' && wheelControllerEngine === engine) {
+    return wheelController;
+  }
+  if (wheelController) disposeWheelController();
+  if (!wheelLoading2dPromise) {
+    const targetEngine = engine;
+    wheelLoading2dPromise = import('./wheel/catWheelDesktop')
+      .then(({ DesktopWheelController }) => {
+        if (!engine || engine !== targetEngine) return null;
+        const ctrl = new DesktopWheelController('2d', targetEngine, wheelExitEl, wheelCallbacks());
+        wheelController = ctrl;
+        wheelControllerKind = '2d';
+        wheelControllerEngine = targetEngine;
+        return ctrl;
+      })
+      .catch((err) => {
+        console.error('[KuroCat-Wheel] failed to load 2D wheel:', err);
+        return null;
+      })
+      .finally(() => {
+        wheelLoading2dPromise = null;
+      });
+  }
+  return await wheelLoading2dPromise;
+}
+
+async function startWheelDesktop(): Promise<void> {
+  if (privacyActive || isWheelUnsupportedBreedNow()) {
+    syncExclusiveSceneActiveToBackend();
+    return;
+  }
+  closeContextMenu();
+  hideNightLampClosePillImmediate();
+  syncNightLampHitRectToBackend(true);
+  engine3d?.cancelHandover();
+  if (tailPickerOpen) closeTailPicker();
+  if (treatModeActive) cleanupTreatModeDesktop(true);
+  if (fishingSnapshot.active) stopFishingDesktop();
+  if (cafeModeActive) stopCafeDesktop();
+  if (pianoModeActive) stopPianoDesktop({ handoffToExclusive: true });
+  const launchSeq = ++exclusiveModeLaunchSeq;
+  if (
+    currentPeekEdge !== 'none' ||
+    (engine?.getPeekEdge() ?? 'none') !== 'none' ||
+    (engine3d?.getPeekEdge() ?? 'none') !== 'none'
+  ) {
+    setAllPeekEdge('none');
+    scheduleAgentBubbleLayout();
+    void invoke('set_peek_edge', { edge: 'none' }).catch(() => {});
+  }
+
+  const use3d = wants3DNow();
+  if (use3d) {
+    if (!engine3d || !active3d) {
+      wheelPendingStart = true;
+      activateRenderEngine();
+      return;
+    }
+    const ctrl = await ensureWheelController3D();
+    if (
+      launchSeq !== exclusiveModeLaunchSeq ||
+      privacyActive ||
+      isWheelUnsupportedBreedNow() ||
+      fishingSnapshot.active ||
+      cafeModeActive ||
+      pianoModeActive ||
+      treatModeActive ||
+      tailPickerOpen ||
+      !ctrl ||
+      !engine3d ||
+      !active3d
+    ) {
+      wheelPendingStart = false;
+      syncExclusiveSceneActiveToBackend();
+      return;
+    }
+    wheelPendingStart = false;
+    wheelModeActive = true;
+    if (isTauriRuntime) void getCurrentWindow().show().catch(() => {});
+    syncExclusiveSceneActiveToBackend();
+    ctrl.start();
+    broadcastWheelState();
+    agentCompanion.syncExternalActivityState();
+    syncSkillDockState();
+    syncSantaHatBubbleUI();
+    scheduleAgentBubbleLayout();
+    return;
+  }
+
+  if (active3d || !engine) {
+    activateRenderEngine();
+    const loaded = await ensureEngine2D();
+    if (
+      launchSeq !== exclusiveModeLaunchSeq ||
+      privacyActive ||
+      isWheelUnsupportedBreedNow() ||
+      fishingSnapshot.active ||
+      cafeModeActive ||
+      pianoModeActive ||
+      treatModeActive ||
+      tailPickerOpen ||
+      !loaded ||
+      wants3DNow()
+    ) {
+      wheelPendingStart = false;
+      syncExclusiveSceneActiveToBackend();
+      return;
+    }
+    canvas3d.classList.add('hidden');
+    canvas.classList.remove('hidden');
+    syncEngine2DState();
+    loaded.start();
+  }
+  const ctrl2d = await ensureWheelController2D();
+  if (
+    launchSeq !== exclusiveModeLaunchSeq ||
+    privacyActive ||
+    isWheelUnsupportedBreedNow() ||
+    fishingSnapshot.active ||
+    cafeModeActive ||
+    pianoModeActive ||
+    treatModeActive ||
+    tailPickerOpen ||
+    !ctrl2d ||
+    !engine ||
+    active3d
+  ) {
+    wheelPendingStart = false;
+    syncExclusiveSceneActiveToBackend();
+    return;
+  }
+  wheelPendingStart = false;
+  wheelModeActive = true;
+  if (isTauriRuntime) void getCurrentWindow().show().catch(() => {});
+  syncExclusiveSceneActiveToBackend();
+  ctrl2d.start();
+  broadcastWheelState();
+  agentCompanion.syncExternalActivityState();
+  syncSkillDockState();
   syncSantaHatBubbleUI();
   scheduleAgentBubbleLayout();
   requestAnimationFrame(() => syncWin7OverlayFn?.(false));
@@ -5187,7 +5477,7 @@ const agentCompanion = new AgentCompanionController({
     settings.soundEnabled !== false &&
     !settings.soundMuted &&
     normalizeVolume(settings.soundVolume) > 0.001,
-  isTypingBlocked: () => Boolean(fishingSnapshot.active || fishingController?.isActive() || treatModeActive || cafeModeActive || pianoModeActive),
+  isTypingBlocked: () => Boolean(fishingSnapshot.active || fishingController?.isActive() || treatModeActive || cafeModeActive || pianoModeActive || wheelModeActive),
   onLayoutChange: () => {
     syncStageArbiterState();
     scheduleAgentBubbleLayout();
@@ -5372,6 +5662,7 @@ window.addEventListener('pagehide', () => {
   companionDirector?.dispose();
   if (cafeModeActive) stopCafeDesktop();
   if (pianoModeActive) stopPianoDesktop();
+  if (wheelModeActive) stopWheelDesktop();
   engine3d?.cancelHandover();
 });
 
@@ -5868,6 +6159,10 @@ function activateRenderEngine(): void {
       pianoPendingStart = true;
       pianoPendingPieceKey = pianoHandoffPiece3d;
     }
+    if (wheelModeActive && wheelControllerKind === '3d') {
+      stopWheelDesktop();
+      wheelPendingStart = true;
+    }
     cancelPending2dDispose();
     if (active3d) {
       if (treatModeActive) {
@@ -5910,6 +6205,10 @@ function activateRenderEngine(): void {
         pianoPendingPieceKey = undefined;
         void startPianoDesktop(pendingKey);
       }
+      if (wheelPendingStart) {
+        wheelPendingStart = false;
+        void startWheelDesktop();
+      }
     } else {
       void ensureEngine2D().then((loaded) => {
         if (!loaded || wants3DNow()) return;
@@ -5940,6 +6239,10 @@ function activateRenderEngine(): void {
           pianoPendingPieceKey = undefined;
           void startPianoDesktop(pendingKey);
         }
+        if (wheelPendingStart) {
+          wheelPendingStart = false;
+          void startWheelDesktop();
+        }
       });
     }
     schedule3dDisposeIf2D();
@@ -5959,6 +6262,10 @@ function activateRenderEngine(): void {
     stopPianoDesktop();
     pianoPendingStart = true;
     pianoPendingPieceKey = pianoHandoffPiece2d;
+  }
+  if (wheelModeActive && wheelControllerKind === '2d') {
+    stopWheelDesktop();
+    wheelPendingStart = true;
   }
   cancelPending3dDispose();
 
@@ -6013,6 +6320,10 @@ function activateRenderEngine(): void {
       pianoPendingStart = false;
       pianoPendingPieceKey = undefined;
       void startPianoDesktop(pendingKey);
+    }
+    if (wheelPendingStart) {
+      wheelPendingStart = false;
+      void startWheelDesktop();
     }
     schedule2dDisposeIf3D();
     return;
@@ -6125,10 +6436,15 @@ function activateRenderEngine(): void {
           pianoPendingPieceKey = undefined;
           void startPianoDesktop(pendingKey);
         }
+        if (wheelPendingStart) {
+          wheelPendingStart = false;
+          void startWheelDesktop();
+        }
       })
       .catch((err) => {
         console.warn('[KuroCat-3D] unavailable, falling back to 2D mode:', err);
         cafePendingStart = false;
+        wheelPendingStart = false;
         active3d = false;
         syncExclusiveSceneActiveToBackend();
         replaceCanvas3d();
@@ -7698,6 +8014,10 @@ async function bootstrap(): Promise<void> {
           else if (!e.repeat) cafeController?.onTypingActivity();
           return;
         }
+        if (wheelModeActive) {
+          if (e.key === 'Escape') stopWheelDesktop();
+          return;
+        }
         if (pianoModeActive) {
           const vk = mapCodeToVk(e);
           pianoController?.onGlobalKeyDown(vk, e.repeat, e.code, e.key);
@@ -7707,7 +8027,7 @@ async function bootstrap(): Promise<void> {
         if (vk && engine3d) engine3d.onKeyDown(vk, e.repeat, false);
       });
       window.addEventListener('keyup', (e) => {
-        if (cafeModeActive) return;
+        if (cafeModeActive || wheelModeActive) return;
         if (pianoModeActive) {
           const vk = mapCodeToVk(e);
           pianoController?.onGlobalKeyUp(vk, e.code);
@@ -7717,9 +8037,9 @@ async function bootstrap(): Promise<void> {
         if (vk && engine3d) engine3d.onKeyUp(vk);
       });
       const isInsideOverlayUi = (target: EventTarget | null): boolean =>
-        Boolean(target instanceof HTMLElement && target.closest('#overhead-stack, #update-toast, #cafe-top-bar, #piano-top-bar, #skill-dock, #companion-lamp-close, #companion-localhost-bar'));
+        Boolean(target instanceof HTMLElement && target.closest('#overhead-stack, #update-toast, #cafe-top-bar, #piano-top-bar, #wheel-exit, #skill-dock, #companion-lamp-close, #companion-localhost-bar'));
       window.addEventListener('pointermove', (e) => {
-        if (!engine3d || cafeModeActive || pianoModeActive || isInsideOverlayUi(e.target)) return;
+        if (!engine3d || cafeModeActive || pianoModeActive || wheelModeActive || isInsideOverlayUi(e.target)) return;
         const nx = e.clientX / Math.max(1, window.innerWidth);
         const ny = e.clientY / Math.max(1, window.innerHeight);
         engine3d.onGlobalMouseMove(nx, ny);
@@ -7730,18 +8050,18 @@ async function bootstrap(): Promise<void> {
         if (!privacyActive && !isInsideOverlayUi(e.target)) {
           skillDock.notifyInputTick('click');
         }
-        if (!engine3d || cafeModeActive || pianoModeActive || isInsideOverlayUi(e.target)) return;
+        if (!engine3d || cafeModeActive || pianoModeActive || wheelModeActive || isInsideOverlayUi(e.target)) return;
         if (e.button === 0 && hitTestNightLampInteractive(e.clientX, e.clientY)) return;
         if (e.button === 0) engine3d.onMouseDown('left');
         if (e.button === 2) engine3d.onMouseDown('right');
       });
       window.addEventListener('mouseup', (e) => {
-        if (!engine3d || cafeModeActive || pianoModeActive || isInsideOverlayUi(e.target)) return;
+        if (!engine3d || cafeModeActive || pianoModeActive || wheelModeActive || isInsideOverlayUi(e.target)) return;
         if (e.button === 0) engine3d.onMouseUp('left');
         if (e.button === 2) engine3d.onMouseUp('right');
       });
       window.addEventListener('click', (e) => {
-        if (!engine3d || fishingSnapshot.active || cafeModeActive || pianoModeActive || isInsideOverlayUi(e.target)) return;
+        if (!engine3d || fishingSnapshot.active || cafeModeActive || pianoModeActive || wheelModeActive || isInsideOverlayUi(e.target)) return;
         if (hitTestNightLampInteractive(e.clientX, e.clientY)) {
           dismissNightLampInteractive();
           return;
@@ -8539,6 +8859,10 @@ async function bootstrap(): Promise<void> {
           skillDock.notifyInputTick('key');
           companionDirector?.notifyUserInput('key');
         }
+        if (wheelModeActive) {
+          if (p.vk === 27 && document.hasFocus()) stopWheelDesktop();
+          break;
+        }
         if (pianoModeActive) {
           if (p.vk === 27) {
             if (document.hasFocus()) {
@@ -8605,7 +8929,7 @@ async function bootstrap(): Promise<void> {
         }
         break;
       case 'trackpad':
-        if (fishingSnapshot.active || cafeModeActive || pianoModeActive) {
+        if (fishingSnapshot.active || cafeModeActive || pianoModeActive || wheelModeActive) {
           break;
         }
         lastPadPoints = p.points;
@@ -8613,7 +8937,7 @@ async function bootstrap(): Promise<void> {
         else engine?.onTrackpad(p.points);
         break;
       case 'mouseMove': {
-        if (fishingSnapshot.active || cafeModeActive || pianoModeActive) {
+        if (fishingSnapshot.active || cafeModeActive || pianoModeActive || wheelModeActive) {
           break;
         }
         const moveNow = performance.now();
@@ -8654,7 +8978,7 @@ async function bootstrap(): Promise<void> {
         if (!isFishingSelfClick) {
           recordFocusFishingInput({ kind: 'mouse' });
         }
-        if (fishingSnapshot.active || cafeModeActive || pianoModeActive) {
+        if (fishingSnapshot.active || cafeModeActive || pianoModeActive || wheelModeActive) {
           if (cafeModeActive && !privacyActive && !document.hasFocus()) {
             cafeController?.onTypingActivity();
           }
@@ -8767,6 +9091,9 @@ async function bootstrap(): Promise<void> {
       if (pianoModeActive) {
         stopPianoDesktop();
       }
+      if (wheelModeActive) {
+        stopWheelDesktop();
+      }
       syncExclusiveSceneActiveToBackend();
     }
     engine?.setPrivacyMode(privacyActive);
@@ -8792,6 +9119,9 @@ async function bootstrap(): Promise<void> {
     }
     if (pianoModeActive) {
       stopPianoDesktop();
+    }
+    if (wheelModeActive) {
+      stopWheelDesktop();
     }
     if (tailPickerOpen) {
       closeTailPicker();
@@ -9034,7 +9364,7 @@ async function bootstrap(): Promise<void> {
   });
 
   await listen<{ clientX?: number; clientY?: number }>('kuro-native-tap', (ev) => {
-    if (treatModeActive || fishingSnapshot.active || cafeModeActive || pianoModeActive || tailPickerOpen || nativeDragActive || dragInFlight) return;
+    if (treatModeActive || fishingSnapshot.active || cafeModeActive || pianoModeActive || wheelModeActive || tailPickerOpen || nativeDragActive || dragInFlight) return;
     if (settings.clickThroughLocked && !altOverride) return;
     const cx = Number(ev.payload?.clientX);
     const cy = Number(ev.payload?.clientY);
@@ -9044,7 +9374,7 @@ async function bootstrap(): Promise<void> {
     const hitLampAtTap = hitTestNightLampInteractive(cx, cy);
     // Wait briefly so any normal DOM mousedown/mouseup runs first; deduplicated cleanly.
     window.setTimeout(() => {
-      if (treatModeActive || fishingSnapshot.active || cafeModeActive || pianoModeActive || tailPickerOpen || nativeDragActive || dragInFlight) return;
+      if (treatModeActive || fishingSnapshot.active || cafeModeActive || pianoModeActive || wheelModeActive || tailPickerOpen || nativeDragActive || dragInFlight) return;
       if (settings.clickThroughLocked && !altOverride) return;
       if (overheadSkillBubbles.handleNativeTap(cx, cy)) {
         return;
@@ -9289,7 +9619,7 @@ async function bootstrap(): Promise<void> {
       altChanged ||
       nearLocalGaze ||
       prevNearLocalGaze;
-    if (needsWindowCursor && !fishingSnapshot.active && !cafeModeActive && !pianoModeActive) {
+    if (needsWindowCursor && !fishingSnapshot.active && !cafeModeActive && !pianoModeActive && !wheelModeActive) {
       if (active3d && engine3d) engine3d.onWindowCursor(c.relX, c.relY, c.overCat);
       else engine?.onWindowCursor(c.relX, c.relY, c.overCat);
     }
@@ -9327,7 +9657,7 @@ async function bootstrap(): Promise<void> {
   // (`kuro-cursor`) is silent for >500ms, keep eye tracking and hover petting responsive via DOM events.
   if (!isWindowsPlatform() && !isMacPlatform()) {
     window.addEventListener('mousemove', (e) => {
-      if (tailPickerOpen || fishingSnapshot.active || cafeModeActive || pianoModeActive || performance.now() - lastBackendCursorAt < 500) return;
+      if (tailPickerOpen || fishingSnapshot.active || cafeModeActive || pianoModeActive || wheelModeActive || performance.now() - lastBackendCursorAt < 500) return;
       const target = active3d && engine3d ? canvas3d : canvas;
       const rect = target.getBoundingClientRect();
       if (rect.width < 4 || rect.height < 4) return;
@@ -9468,7 +9798,7 @@ async function bootstrap(): Promise<void> {
       setAllPeekEdge('none');
       scheduleAgentBubbleLayout();
     }
-    const isFishingDrag = fishingSnapshot.active || cafeModeActive || pianoModeActive;
+    const isFishingDrag = fishingSnapshot.active || cafeModeActive || pianoModeActive || wheelModeActive;
     if (!isFishingDrag) {
       if (active3d && engine3d) engine3d.setDragging(true);
       else engine?.setDragging(true);
@@ -9523,7 +9853,7 @@ async function bootstrap(): Promise<void> {
       if (usedFallbackDrag) {
         void invoke('set_dragging', { dragging: false });
       }
-      if (isFishingDrag || fishingSnapshot.active || cafeModeActive || pianoModeActive) {
+      if (isFishingDrag || fishingSnapshot.active || cafeModeActive || pianoModeActive || wheelModeActive) {
         setAllPeekEdge('none');
         scheduleAgentBubbleLayout();
         if (pianoModeActive) {
@@ -9552,7 +9882,7 @@ async function bootstrap(): Promise<void> {
   const handleCanvasMouseDown = async (e: MouseEvent) => {
     if (e.button !== 0) return;
     closeContextMenu();
-    if (fishingSnapshot.active || cafeModeActive || pianoModeActive) return;
+    if (fishingSnapshot.active || cafeModeActive || pianoModeActive || wheelModeActive) return;
     if (treatModeActive) {
       e.preventDefault();
       e.stopPropagation();
@@ -9813,7 +10143,7 @@ async function bootstrap(): Promise<void> {
     if (tailPickerOpen) {
       closeTailPicker();
     }
-    if (settings.clickThroughLocked && !altOverride && !e.altKey && !fishingSnapshot.active && !cafeModeActive && !pianoModeActive) return;
+    if (settings.clickThroughLocked && !altOverride && !e.altKey && !fishingSnapshot.active && !cafeModeActive && !pianoModeActive && !wheelModeActive) return;
     openContextMenu(e.clientX, e.clientY);
   };
   canvas3dContextMenuListener = handleCanvasContextMenu;

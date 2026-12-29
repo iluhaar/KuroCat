@@ -53,6 +53,7 @@ export interface SkillDockSuppressState {
   fishing?: boolean;
   cafe?: boolean;
   piano?: boolean;
+  wheel?: boolean;
   treat?: boolean;
   tailPicker?: boolean;
   peek?: boolean;
@@ -145,6 +146,7 @@ export class SkillDockController {
     fishing: false,
     cafe: false,
     piano: false,
+    wheel: false,
     treat: false,
     tailPicker: false,
     peek: false,
@@ -402,6 +404,7 @@ export class SkillDockController {
       this.suppress.fishing ||
       this.suppress.cafe ||
       this.suppress.piano ||
+      this.suppress.wheel ||
       this.suppress.treat ||
       this.suppress.tailPicker ||
       this.suppress.peek ||

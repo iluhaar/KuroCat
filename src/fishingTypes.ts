@@ -108,7 +108,10 @@ export type FishingMenuCommand =
   | { action: 'cafe-toggle' }
   | { action: 'piano-start' }
   | { action: 'piano-stop' }
-  | { action: 'piano-toggle' };
+  | { action: 'piano-toggle' }
+  | { action: 'wheel-start' }
+  | { action: 'wheel-stop' }
+  | { action: 'wheel-toggle' };
 
 export interface LiveFishingCatchEvent {
   speciesId: Exclude<FishingCatchId, 'drumstick' | 'crown' | 'diamond_crown'>;

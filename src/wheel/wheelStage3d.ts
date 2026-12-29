@@ -1,0 +1,286 @@
+import * as THREE from 'three';
+import type { KuroCatEngine3D } from '../catEngine3d';
+import { mix } from '../keyboard3d';
+import { WheelRunAudio } from './wheelAudio';
+
+interface SpringLike {
+  x: number;
+  v: number;
+}
+
+interface WheelArm {
+  s: -1 | 1;
+  limb: {
+    update(point: (t: number, out: THREE.Vector3) => void, radius: (t: number) => number): void;
+  };
+  paw: THREE.Mesh;
+  shoulder: THREE.Vector3;
+  c1: THREE.Vector3;
+  c2: THREE.Vector3;
+  hand: THREE.Vector3;
+}
+
+interface WheelInternals {
+  scene: THREE.Scene;
+  catRoot: THREE.Group;
+  homePos: THREE.Vector3;
+  camAnchor: THREE.Vector3;
+  desk: { deskGroup: THREE.Group };
+  bend: { x: number; z: number; squash: number; bellySwell: number };
+  headRot: { pitch: number; yaw: number; roll: number };
+  arms: WheelArm[];
+  hindPaws: Array<{ mesh: THREE.Mesh }>;
+  tailPhase: number;
+  orbitAzimuthTarget: number;
+  orbitElevTarget: number;
+  sOrbitAz?: SpringLike;
+  sOrbitEl?: SpringLike;
+  renderScale: number;
+  lastCamKey: string;
+  lastInput: number;
+  elapsed: number;
+  attachLocal(local: THREE.Vector3, out: THREE.Vector3): THREE.Vector3;
+  deformCatBody(): void;
+  placeHeadAndCollar(): void;
+  catShadow?: THREE.Mesh;
+  wakeRendering?: () => void;
+}
+
+export interface WheelStageHooks {
+  isSoundMuted(): boolean;
+  getSoundVolume(): number;
+}
+
+const WHEEL_CENTER = new THREE.Vector3(0.02, 1.06, 0.08);
+const WHEEL_R = 1.14;
+const INNER_R = 0.98;
+const CAT_Y = WHEEL_CENTER.y - WHEEL_R + 0.2;
+
+/**
+ * Exclusive 3D cat wheel. Poses the live seated cat after the engine update,
+ * the same way the piano stage does. Does not edit catEngine3d.ts.
+ */
+export class WheelStage3D {
+  private readonly intern: WheelInternals;
+  private readonly audio = new WheelRunAudio();
+  private readonly root = new THREE.Group();
+  private readonly rim: THREE.Group;
+  private readonly hindLegs: THREE.Group[] = [];
+  private readonly shoulderLocal = new THREE.Vector3();
+  private readonly off1 = new THREE.Vector3();
+  private readonly off2 = new THREE.Vector3();
+  private active = false;
+  private stride = 0;
+  private savedCam = new THREE.Vector3();
+  private savedAz = 0;
+  private savedEl = 0;
+  private savedScale = 1;
+
+  public constructor(
+    private readonly engine: KuroCatEngine3D,
+    private readonly hooks: WheelStageHooks,
+  ) {
+    this.intern = engine as unknown as WheelInternals;
+    this.rim = this.buildWheel();
+    this.root.add(this.rim);
+    this.root.visible = false;
+    this.intern.scene.add(this.root);
+    this.buildHindLegs();
+  }
+
+  public start(): void {
+    if (this.active) return;
+    this.active = true;
+    this.stride = 0;
+    this.savedCam.copy(this.intern.camAnchor);
+    this.savedAz = this.intern.orbitAzimuthTarget;
+    this.savedEl = this.intern.orbitElevTarget;
+    this.savedScale = this.intern.renderScale;
+    this.intern.camAnchor.set(0.02, 1.02, 0.1);
+    this.intern.orbitAzimuthTarget = 22;
+    this.intern.orbitElevTarget = 8;
+    this.intern.renderScale = 0.74;
+    if (this.intern.sOrbitAz) {
+      this.intern.sOrbitAz.x = 22;
+      this.intern.sOrbitAz.v = 0;
+    }
+    if (this.intern.sOrbitEl) {
+      this.intern.sOrbitEl.x = 8;
+      this.intern.sOrbitEl.v = 0;
+    }
+    this.intern.lastCamKey = '';
+    this.root.visible = true;
+    for (const leg of this.hindLegs) leg.visible = true;
+    try {
+      this.audio.start();
+    } catch {
+      // A blocked audio context must not keep the cat off the wheel.
+    }
+    this.engine.setExternalRenderHook((dt) => this.step(dt));
+    this.intern.wakeRendering?.();
+  }
+
+  public stop(handoff = false): void {
+    if (!this.active) return;
+    this.active = false;
+    this.audio.stop();
+    this.engine.setExternalRenderHook(null);
+    this.root.visible = false;
+    for (const leg of this.hindLegs) leg.visible = false;
+    for (const hp of this.intern.hindPaws) hp.mesh.visible = true;
+    if (this.intern.catShadow) this.intern.catShadow.visible = true;
+    this.intern.catRoot.rotation.set(0, 0, 0);
+    this.intern.catRoot.position.copy(this.intern.homePos);
+    this.intern.camAnchor.copy(this.savedCam);
+    this.intern.orbitAzimuthTarget = this.savedAz;
+    this.intern.orbitElevTarget = this.savedEl;
+    this.intern.renderScale = this.savedScale;
+    this.intern.lastCamKey = '';
+    if (!handoff) {
+      this.intern.desk.deskGroup.visible = true;
+      this.intern.desk.deskGroup.position.y = 0;
+    }
+    this.intern.wakeRendering?.();
+  }
+
+  public dispose(): void {
+    this.stop(false);
+    this.intern.scene.remove(this.root);
+    this.root.traverse((obj) => {
+      const mesh = obj as THREE.Mesh;
+      mesh.geometry?.dispose?.();
+      const mat = mesh.material;
+      if (Array.isArray(mat)) mat.forEach((m) => m.dispose());
+      else mat?.dispose?.();
+    });
+    for (const leg of this.hindLegs) {
+      this.intern.catRoot.remove(leg);
+    }
+  }
+
+  public isActive(): boolean {
+    return this.active;
+  }
+
+  public step(dt: number): void {
+    if (!this.active) return;
+    const safeDt = Math.min(0.05, Math.max(0.001, dt));
+    this.stride += safeDt * 7.4;
+    this.intern.desk.deskGroup.visible = false;
+    this.intern.desk.deskGroup.position.y = -2.4;
+    this.intern.lastInput = this.intern.elapsed;
+    if (this.intern.catShadow) this.intern.catShadow.visible = false;
+    for (const hp of this.intern.hindPaws) hp.mesh.visible = false;
+
+    const sway = Math.sin(this.stride * 0.5);
+    this.intern.bend.x = sway * 0.03;
+    this.intern.bend.z = 0.16;
+    this.intern.bend.squash = Math.sin(this.stride) * 0.02;
+    this.intern.bend.bellySwell = 0;
+    this.intern.headRot.pitch = 0.28;
+    this.intern.headRot.yaw = sway * 0.04;
+    this.intern.headRot.roll = sway * 0.03;
+    this.intern.deformCatBody();
+    this.intern.placeHeadAndCollar();
+
+    this.intern.catRoot.position.set(WHEEL_CENTER.x, CAT_Y, WHEEL_CENTER.z - 0.02);
+    this.intern.catRoot.rotation.set(0.22, 0, sway * 0.05);
+    this.intern.catRoot.updateMatrix();
+    this.intern.catRoot.updateMatrixWorld(false);
+
+    this.rim.rotation.z = -this.stride * 0.42;
+    this.intern.tailPhase = (this.intern.tailPhase + safeDt * 3.2) % (Math.PI * 200);
+
+    for (const arm of this.intern.arms) {
+      const phase = this.stride + (arm.s > 0 ? 0 : Math.PI);
+      const lift = Math.max(0, Math.sin(phase)) * 0.2;
+      const push = Math.cos(phase) * 0.16;
+      arm.hand.set(
+        WHEEL_CENTER.x + arm.s * 0.18 + push * 0.25,
+        WHEEL_CENTER.y - INNER_R + 0.08 + lift,
+        WHEEL_CENTER.z + 0.28 + push,
+      );
+      this.shoulderLocal.set(arm.s * 0.26, 0.72, 0.22);
+      this.intern.attachLocal(this.shoulderLocal, arm.shoulder);
+      this.off1.set(arm.s * 0.08, -0.08, 0.12);
+      this.off2.set(arm.s * 0.04, lift * 0.35, 0.06);
+      arm.c1.copy(arm.shoulder).lerp(arm.hand, 0.38).add(this.off1);
+      arm.c2.copy(arm.shoulder).lerp(arm.hand, 0.72).add(this.off2);
+      const evalArm = (u: number, out: THREE.Vector3): void => {
+        const m = 1 - u;
+        const m2 = m * m;
+        const u2 = u * u;
+        out.set(
+          m2 * m * arm.shoulder.x + 3 * m2 * u * arm.c1.x + 3 * m * u2 * arm.c2.x + u2 * u * arm.hand.x,
+          m2 * m * arm.shoulder.y + 3 * m2 * u * arm.c1.y + 3 * m * u2 * arm.c2.y + u2 * u * arm.hand.y,
+          m2 * m * arm.shoulder.z + 3 * m2 * u * arm.c1.z + 3 * m * u2 * arm.c2.z + u2 * u * arm.hand.z,
+        );
+      };
+      arm.limb.update(evalArm, (u) => mix(0.1, 0.072, u));
+      arm.paw.position.copy(arm.hand);
+      arm.paw.scale.set(0.13, 0.08, 0.12);
+      arm.paw.rotation.set(0.4 - lift, arm.s * -0.08, 0);
+      arm.paw.visible = true;
+    }
+
+    for (const leg of this.hindLegs) {
+      const side = (leg.userData.side as number) || 1;
+      const phase = this.stride + (side > 0 ? Math.PI : 0);
+      const lift = Math.max(0, Math.sin(phase)) * 0.16;
+      const push = Math.cos(phase) * 0.1;
+      leg.position.set(side * 0.28, 0.16 + lift, -0.08 + push);
+      leg.rotation.x = 0.7 - lift * 1.4;
+      leg.visible = true;
+    }
+
+    this.audio.sync(this.hooks.isSoundMuted(), this.hooks.getSoundVolume(), this.stride);
+  }
+
+  private buildWheel(): THREE.Group {
+    const group = new THREE.Group();
+    group.position.copy(WHEEL_CENTER);
+    group.rotation.y = 0.42;
+
+    const wood = new THREE.MeshBasicMaterial({ color: '#e6d3be' });
+    const track = new THREE.MeshBasicMaterial({ color: '#4a4038' });
+    const metal = new THREE.MeshBasicMaterial({ color: '#c4b08a' });
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(WHEEL_R, 0.055, 12, 48), wood);
+    const inner = new THREE.Mesh(new THREE.TorusGeometry(INNER_R, 0.028, 8, 40), track);
+    const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.08, 16), metal);
+    hub.rotation.x = Math.PI / 2;
+    group.add(rim, inner, hub);
+
+    const spokeGeo = new THREE.BoxGeometry(0.035, WHEEL_R * 1.85, 0.03);
+    for (let i = 0; i < 6; i++) {
+      const spoke = new THREE.Mesh(spokeGeo, wood);
+      spoke.rotation.z = (i / 6) * Math.PI;
+      group.add(spoke);
+    }
+
+    const footGeo = new THREE.BoxGeometry(0.16, 0.08, 0.5);
+    const footMat = new THREE.MeshBasicMaterial({ color: '#8d735c' });
+    for (const s of [-1, 1]) {
+      const foot = new THREE.Mesh(footGeo, footMat);
+      foot.position.set(s * 0.72, -WHEEL_R - 0.02, 0.12);
+      group.add(foot);
+    }
+    return group;
+  }
+
+  private buildHindLegs(): void {
+    const mat = new THREE.MeshBasicMaterial({ color: '#6b5344' });
+    for (const side of [-1, 1]) {
+      const leg = new THREE.Group();
+      const thigh = new THREE.Mesh(new THREE.CapsuleGeometry(0.07, 0.22, 4, 8), mat);
+      thigh.rotation.x = 0.4;
+      const paw = new THREE.Mesh(new THREE.SphereGeometry(0.07, 10, 8), mat);
+      paw.scale.set(1.1, 0.62, 1.2);
+      paw.position.set(0, -0.2, 0.08);
+      leg.add(thigh, paw);
+      leg.userData.side = side;
+      leg.visible = false;
+      this.intern.catRoot.add(leg);
+      this.hindLegs.push(leg);
+    }
+  }
+}

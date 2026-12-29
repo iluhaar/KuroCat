@@ -4723,7 +4723,7 @@ async fn fishing_command_from_menu(app: AppHandle, cmd: serde_json::Value) {
         let action = cmd.get("action").and_then(|v| v.as_str());
         if matches!(
             action,
-            Some("start" | "feed-treat" | "summon-test" | "cafe-start" | "piano-start")
+            Some("start" | "feed-treat" | "summon-test" | "cafe-start" | "piano-start" | "wheel-start")
         ) {
             close_context_menu_inner(&app);
             if !state.paused_guard.load(Ordering::Relaxed) {

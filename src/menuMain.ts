@@ -616,6 +616,10 @@ const tileModePianoEl = document.getElementById('tile-mode-piano') as HTMLDivEle
 const btnTilePianoEl = document.getElementById('btn-tile-piano') as HTMLButtonElement | null;
 const tilePianoTitleEl = document.getElementById('tile-piano-title') as HTMLSpanElement | null;
 const tilePianoSubEl = document.getElementById('tile-piano-sub') as HTMLSpanElement | null;
+const tileModeWheelEl = document.getElementById('tile-mode-wheel') as HTMLDivElement | null;
+const btnTileWheelEl = document.getElementById('btn-tile-wheel') as HTMLButtonElement | null;
+const tileWheelTitleEl = document.getElementById('tile-wheel-title') as HTMLSpanElement | null;
+const tileWheelSubEl = document.getElementById('tile-wheel-sub') as HTMLSpanElement | null;
 const btnPianoDockPinEl = document.getElementById('btn-piano-dock-pin') as HTMLButtonElement | null;
 const tileModeCompanionEl = document.getElementById('tile-mode-companion') as HTMLDivElement | null;
 const btnTileCompanionEl = document.getElementById('btn-tile-companion') as HTMLButtonElement | null;
@@ -633,6 +637,14 @@ const PIANO_ACTIVE_STORAGE_KEY = 'kurocat_piano_active_v1';
 let pianoActive = (() => {
   try {
     return localStorage.getItem(PIANO_ACTIVE_STORAGE_KEY) === '1';
+  } catch {
+    return false;
+  }
+})();
+const WHEEL_ACTIVE_STORAGE_KEY = 'kurocat_wheel_active_v1';
+let wheelActive = (() => {
+  try {
+    return localStorage.getItem(WHEEL_ACTIVE_STORAGE_KEY) === '1';
   } catch {
     return false;
   }
@@ -1130,6 +1142,9 @@ function simulateFishingCommandPreview(cmd: FishingMenuCommand): void {
   switch (cmd.action) {
     case 'start':
       fishingState.active = true;
+      cafeActive = false;
+      pianoActive = false;
+      wheelActive = false;
       break;
     case 'stop':
       fishingState.active = false;
@@ -1203,6 +1218,7 @@ function simulateFishingCommandPreview(cmd: FishingMenuCommand): void {
       cafeActive = true;
       fishingState.active = false;
       pianoActive = false;
+      wheelActive = false;
       break;
     case 'cafe-stop':
       cafeActive = false;
@@ -1212,12 +1228,14 @@ function simulateFishingCommandPreview(cmd: FishingMenuCommand): void {
       if (cafeActive) {
         fishingState.active = false;
         pianoActive = false;
+        wheelActive = false;
       }
       break;
     case 'piano-start':
       pianoActive = true;
       fishingState.active = false;
       cafeActive = false;
+      wheelActive = false;
       break;
     case 'piano-stop':
       pianoActive = false;
@@ -1227,6 +1245,24 @@ function simulateFishingCommandPreview(cmd: FishingMenuCommand): void {
       if (pianoActive) {
         fishingState.active = false;
         cafeActive = false;
+        wheelActive = false;
+      }
+      break;
+    case 'wheel-start':
+      wheelActive = true;
+      fishingState.active = false;
+      cafeActive = false;
+      pianoActive = false;
+      break;
+    case 'wheel-stop':
+      wheelActive = false;
+      break;
+    case 'wheel-toggle':
+      wheelActive = !wheelActive;
+      if (wheelActive) {
+        fishingState.active = false;
+        cafeActive = false;
+        pianoActive = false;
       }
       break;
   }
@@ -1286,7 +1322,7 @@ function syncFishingUI(): void {
   const activeFlavor: FishingTreatFlavor = normalizeTreatFlavor(settings.treatFlavor);
 
   if (tabFishingLiveDotEl) {
-    tabFishingLiveDotEl.classList.toggle('hidden', !fishingState.active && !cafeActive && !pianoActive);
+    tabFishingLiveDotEl.classList.toggle('hidden', !fishingState.active && !cafeActive && !pianoActive && !wheelActive);
   }
 
   if (fishingCardEl) {
@@ -1550,6 +1586,27 @@ function syncFishingUI(): void {
     const pinned = isSkillPinnedToDock(CAT_PIANO_SKILL_ID);
     btnPianoDockPinEl.classList.toggle('is-on', pinned);
     btnPianoDockPinEl.setAttribute('aria-checked', pinned ? 'true' : 'false');
+  }
+
+  const wheelUnsupported = isOpenCharacterSkinId(settings.catBreed) || settings.catBreed === 'naiwa';
+  const wheel2d =
+    settings.catBreed === 'dafeiyu' ||
+    (settings.renderMode === '2d' && settings.catBreed !== 'naiwa');
+  if (tileModeWheelEl) {
+    tileModeWheelEl.classList.toggle('is-active', wheelActive && !wheelUnsupported);
+    tileModeWheelEl.classList.toggle('is-disabled', wheelUnsupported);
+  }
+  if (btnTileWheelEl) {
+    btnTileWheelEl.disabled = wheelUnsupported;
+    btnTileWheelEl.setAttribute('aria-pressed', wheelActive && !wheelUnsupported ? 'true' : 'false');
+  }
+  if (tileWheelTitleEl) {
+    tileWheelTitleEl.textContent = t(wheelActive && !wheelUnsupported ? 'menu.wheel_exit' : 'menu.wheel');
+  }
+  if (tileWheelSubEl) {
+    tileWheelSubEl.textContent = wheelUnsupported
+      ? t('menu.wheel_unsupported')
+      : t(wheel2d ? 'menu.wheel_2d' : 'menu.wheel_3d');
   }
 }
 
@@ -2764,6 +2821,10 @@ async function bootstrap(): Promise<void> {
           if (isOpenCharacterSkinId(settings.catBreed)) break;
           void sendFishingCommand({ action: pianoActive ? 'piano-stop' : 'piano-start' });
           break;
+        case 'toggle-wheel':
+          if (isOpenCharacterSkinId(settings.catBreed) || settings.catBreed === 'naiwa') break;
+          void sendFishingCommand({ action: wheelActive ? 'wheel-stop' : 'wheel-start' });
+          break;
         case 'toggle-piano-dock': {
           const nextPinned = !isSkillPinnedToDock(CAT_PIANO_SKILL_ID);
           setSkillPinnedToDock(CAT_PIANO_SKILL_ID, nextPinned);
@@ -3861,6 +3922,7 @@ async function bootstrap(): Promise<void> {
 
   await listen<FishingSnapshot>('kuro-fishing-state', (ev) => {
     applyFishingSnapshot(ev.payload);
+    if (ev.payload?.active) wheelActive = false;
     syncFishingUI();
   });
 
@@ -3885,6 +3947,7 @@ async function bootstrap(): Promise<void> {
     if (typeof ev.payload?.todayCups === 'number') {
       cafeTodayCups = ev.payload.todayCups;
     }
+    if (cafeActive) wheelActive = false;
     syncFishingUI();
     notifyInlineSkillsCafeState();
   });
@@ -3894,8 +3957,19 @@ async function bootstrap(): Promise<void> {
     if (typeof ev.payload?.pieceTitle === 'string') {
       pianoPieceTitle = ev.payload.pieceTitle;
     }
+    if (pianoActive) wheelActive = false;
     syncFishingUI();
     notifyInlineSkillsPianoState();
+  });
+
+  await listen<{ active?: boolean }>('kuro-wheel-state', (ev) => {
+    wheelActive = Boolean(ev.payload?.active);
+    if (wheelActive) {
+      pianoActive = false;
+      cafeActive = false;
+      fishingState.active = false;
+    }
+    syncFishingUI();
   });
 
   await listen<CatSkinConfig[]>('kuro-cats', (ev) => {

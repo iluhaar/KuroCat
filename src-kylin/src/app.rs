@@ -4781,7 +4781,7 @@ pub fn dispatch_ipc_command(app: &AppHandle, label: &str, cmd: &str, args: Value
             let action = cmd_val.get("action").and_then(|v| v.as_str());
             if matches!(
                 action,
-                Some("start" | "feed-treat" | "summon-test" | "cafe-start" | "piano-start")
+                Some("start" | "feed-treat" | "summon-test" | "cafe-start" | "piano-start" | "wheel-start")
             ) {
                 close_context_menu(app);
                 if !state.paused_guard.load(Ordering::Relaxed) {
