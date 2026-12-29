@@ -43,6 +43,7 @@ interface WheelInternals {
   deformCatBody(): void;
   placeHeadAndCollar(): void;
   catShadow?: THREE.Mesh;
+  tailLimb?: { fill: { mesh: { visible: boolean } }; caps: Array<{ visible: boolean }> };
   wakeRendering?: () => void;
 }
 
@@ -54,9 +55,9 @@ export interface WheelStageHooks {
 const WHEEL_CENTER = new THREE.Vector3(0.02, 1.06, 0.08);
 const WHEEL_R = 1.14;
 const INNER_R = 0.98;
-const RUN_SCALE = 0.5;
+const RUN_SCALE = 0.44;
 const TRACK_Y = WHEEL_CENTER.y - INNER_R + 0.05;
-const CAT_Y = TRACK_Y + 0.42;
+const CAT_Y = TRACK_Y + 0.3;
 
 /**
  * Exclusive 3D cat wheel. Poses the live seated cat after the engine update,
@@ -101,16 +102,16 @@ export class WheelStage3D {
     this.savedEl = this.intern.orbitElevTarget;
     this.savedScale = this.intern.renderScale;
     this.savedBodyScale = this.intern.catRoot.scale.x || 0.9;
-    this.intern.camAnchor.set(0.02, 1.02, 0.08);
-    this.intern.orbitAzimuthTarget = 86;
-    this.intern.orbitElevTarget = 6;
-    this.intern.renderScale = 0.72;
+    this.intern.camAnchor.set(0.02, 0.95, 0.08);
+    this.intern.orbitAzimuthTarget = 90;
+    this.intern.orbitElevTarget = 10;
+    this.intern.renderScale = 0.78;
     if (this.intern.sOrbitAz) {
-      this.intern.sOrbitAz.x = 86;
+      this.intern.sOrbitAz.x = 90;
       this.intern.sOrbitAz.v = 0;
     }
     if (this.intern.sOrbitEl) {
-      this.intern.sOrbitEl.x = 6;
+      this.intern.sOrbitEl.x = 10;
       this.intern.sOrbitEl.v = 0;
     }
     this.intern.lastCamKey = '';
@@ -132,6 +133,7 @@ export class WheelStage3D {
     this.engine.setExternalRenderHook(null);
     this.root.visible = false;
     for (const leg of this.hindLegs) leg.visible = false;
+    this.setTailVisible(true);
     for (const hp of this.intern.hindPaws) hp.mesh.visible = true;
     if (this.intern.catShadow) this.intern.catShadow.visible = true;
     this.intern.catRoot.rotation.set(0, 0, 0);
@@ -160,7 +162,7 @@ export class WheelStage3D {
       else mat?.dispose?.();
     });
     for (const leg of this.hindLegs) {
-      this.intern.catRoot.remove(leg);
+      this.intern.scene.remove(leg);
     }
   }
 
@@ -178,40 +180,37 @@ export class WheelStage3D {
     if (this.intern.catShadow) this.intern.catShadow.visible = false;
     for (const hp of this.intern.hindPaws) hp.mesh.visible = false;
 
-    const sway = Math.sin(this.stride * 0.5) * 0.02;
     this.intern.bend.x = 0;
-    this.intern.bend.z = 0.04;
+    this.intern.bend.z = 0;
     this.intern.bend.squash = 0;
     this.intern.bend.bellySwell = 0;
-    // The head is the top of the same lathe. A large pitch folds that mesh into a lump.
-    this.intern.headRot.pitch = -0.35;
-    this.intern.headRot.yaw = sway;
+    this.intern.headRot.pitch = 0.12;
+    this.intern.headRot.yaw = 0;
     this.intern.headRot.roll = 0;
     this.intern.deformCatBody();
     this.intern.placeHeadAndCollar();
+    this.setTailVisible(false);
 
-    const bodyLen = 1.98 * RUN_SCALE;
     this.intern.catRoot.scale.setScalar(RUN_SCALE);
-    this.intern.catRoot.position.set(WHEEL_CENTER.x, CAT_Y, WHEEL_CENTER.z - bodyLen * 0.28);
-    // Lay the loaf on its belly: head forward, back up, face in profile.
-    this.intern.catRoot.rotation.set(-Math.PI / 2, Math.PI, 0);
+    this.intern.catRoot.position.set(WHEEL_CENTER.x, CAT_Y, WHEEL_CENTER.z - 0.08);
+    // Lean into the run. Face stays along the track, not down into the rim or at the camera.
+    this.intern.catRoot.rotation.set(0.72, 0, 0);
     this.intern.catRoot.updateMatrix();
     this.intern.catRoot.updateMatrixWorld(false);
-    this.intern.orbitAzimuthTarget = 86;
-    this.intern.orbitElevTarget = 6;
+    this.intern.orbitAzimuthTarget = 90;
+    this.intern.orbitElevTarget = 10;
 
     this.spinner.rotation.z = -this.stride * 0.42;
     this.intern.tailPhase = (this.intern.tailPhase + safeDt * 3.2) % (Math.PI * 200);
 
-    const chestZ = this.intern.catRoot.position.z + bodyLen * 0.62;
     for (const arm of this.intern.arms) {
       const phase = this.stride + (arm.s > 0 ? 0 : Math.PI);
-      const lift = Math.max(0, Math.sin(phase)) * 0.1;
-      const push = Math.cos(phase) * 0.09;
-      arm.hand.set(WHEEL_CENTER.x + arm.s * 0.035, TRACK_Y + lift, chestZ + push);
-      this.shoulderLocal.set(arm.s * 0.1, 1.15, -0.22);
+      const lift = Math.max(0, Math.sin(phase)) * 0.09;
+      const push = Math.cos(phase) * 0.07;
+      this.shoulderLocal.set(arm.s * 0.08, 0.95, 0.18);
       this.intern.attachLocal(this.shoulderLocal, arm.shoulder);
-      this.off1.set(arm.s * 0.02, -0.04, 0.02);
+      arm.hand.set(WHEEL_CENTER.x + arm.s * 0.015, TRACK_Y + lift, arm.shoulder.z + 0.06 + push);
+      this.off1.set(0, -0.04, 0.01);
       this.off2.set(arm.s * 0.01, -0.02, 0.01);
       arm.c1.copy(arm.shoulder).lerp(arm.hand, 0.38).add(this.off1);
       arm.c2.copy(arm.shoulder).lerp(arm.hand, 0.72).add(this.off2);
@@ -225,21 +224,25 @@ export class WheelStage3D {
           m2 * m * arm.shoulder.z + 3 * m2 * u * arm.c1.z + 3 * m * u2 * arm.c2.z + u2 * u * arm.hand.z,
         );
       };
-      arm.limb.update(evalArm, (u) => mix(0.04, 0.028, u));
+      arm.limb.update(evalArm, (u) => mix(0.055, 0.038, u));
       arm.paw.position.copy(arm.hand);
-      arm.paw.scale.set(0.055, 0.034, 0.05);
-      arm.paw.rotation.set(0.9, 0, 0);
+      arm.paw.scale.set(0.07, 0.04, 0.06);
+      arm.paw.rotation.set(0.35, 0, 0);
       arm.paw.visible = true;
     }
 
     for (const leg of this.hindLegs) {
       const side = (leg.userData.side as number) || 1;
       const phase = this.stride + (side > 0 ? Math.PI : 0);
-      const lift = Math.max(0, Math.sin(phase));
-      const swing = Math.cos(phase);
-      leg.position.set(side * 0.11, 0.42, -0.2);
-      leg.rotation.set(swing * 0.45, 0, 0);
-      leg.position.z = -0.2 - lift * 0.08;
+      const lift = Math.max(0, Math.sin(phase)) * 0.09;
+      const push = Math.cos(phase) * 0.07;
+      this.shoulderLocal.set(side * 0.1, 0.36, -0.04);
+      const hip = this.intern.attachLocal(this.shoulderLocal, this.off1);
+      const paw = this.off2.set(WHEEL_CENTER.x + side * 0.015, TRACK_Y + lift, hip.z - 0.02 + push);
+      const dist = Math.max(0.08, hip.distanceTo(paw));
+      leg.position.copy(hip);
+      leg.lookAt(paw);
+      leg.scale.set(1, 1, dist / 0.7);
       leg.visible = true;
     }
 
@@ -290,6 +293,13 @@ export class WheelStage3D {
     }
   }
 
+  private setTailVisible(visible: boolean): void {
+    const tail = this.intern.tailLimb;
+    if (!tail) return;
+    tail.fill.mesh.visible = visible;
+    for (const cap of tail.caps) cap.visible = visible;
+  }
+
   private buildHindLegs(): void {
     const mat = new THREE.MeshBasicMaterial({ color: '#1c1917' });
     for (const side of [-1, 1]) {
@@ -303,7 +313,7 @@ export class WheelStage3D {
       leg.add(thigh, paw);
       leg.userData.side = side;
       leg.visible = false;
-      this.intern.catRoot.add(leg);
+      this.intern.scene.add(leg);
       this.hindLegs.push(leg);
     }
   }
