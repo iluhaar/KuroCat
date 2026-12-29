@@ -22,7 +22,7 @@ interface WheelArm {
 
 interface WheelInternals {
   scene: THREE.Scene;
-  catRoot: THREE.Group;
+  catRoot: THREE.Group & { scale: THREE.Vector3 };
   homePos: THREE.Vector3;
   camAnchor: THREE.Vector3;
   desk: { deskGroup: THREE.Group };
@@ -54,7 +54,9 @@ export interface WheelStageHooks {
 const WHEEL_CENTER = new THREE.Vector3(0.02, 1.06, 0.08);
 const WHEEL_R = 1.14;
 const INNER_R = 0.98;
-const CAT_Y = WHEEL_CENTER.y - WHEEL_R + 0.2;
+const CAT_Y = WHEEL_CENTER.y - INNER_R + 0.34;
+const RUN_SCALE = 0.36;
+const TRACK_Y = WHEEL_CENTER.y - INNER_R + 0.045;
 
 /**
  * Exclusive 3D cat wheel. Poses the live seated cat after the engine update,
@@ -76,6 +78,7 @@ export class WheelStage3D {
   private savedAz = 0;
   private savedEl = 0;
   private savedScale = 1;
+  private savedBodyScale = 0.9;
 
   public constructor(
     private readonly engine: KuroCatEngine3D,
@@ -97,6 +100,7 @@ export class WheelStage3D {
     this.savedAz = this.intern.orbitAzimuthTarget;
     this.savedEl = this.intern.orbitElevTarget;
     this.savedScale = this.intern.renderScale;
+    this.savedBodyScale = this.intern.catRoot.scale.x || 0.9;
     this.intern.camAnchor.set(0.02, 1.02, 0.08);
     this.intern.orbitAzimuthTarget = 86;
     this.intern.orbitElevTarget = 6;
@@ -131,6 +135,7 @@ export class WheelStage3D {
     for (const hp of this.intern.hindPaws) hp.mesh.visible = true;
     if (this.intern.catShadow) this.intern.catShadow.visible = true;
     this.intern.catRoot.rotation.set(0, 0, 0);
+    this.intern.catRoot.scale.setScalar(this.savedBodyScale);
     this.intern.catRoot.position.copy(this.intern.homePos);
     this.intern.camAnchor.copy(this.savedCam);
     this.intern.orbitAzimuthTarget = this.savedAz;
@@ -178,14 +183,21 @@ export class WheelStage3D {
     this.intern.bend.z = 0.1;
     this.intern.bend.squash = Math.sin(this.stride) * 0.015;
     this.intern.bend.bellySwell = 0;
-    this.intern.headRot.pitch = 0.16;
+    this.intern.headRot.pitch = -1.05;
     this.intern.headRot.yaw = 0;
-    this.intern.headRot.roll = sway * 0.02;
+    this.intern.headRot.roll = sway * 0.03;
     this.intern.deformCatBody();
     this.intern.placeHeadAndCollar();
 
-    this.intern.catRoot.position.set(WHEEL_CENTER.x, CAT_Y, WHEEL_CENTER.z);
-    this.intern.catRoot.rotation.set(0.08, 0, 0);
+    const bodyLen = 1.98 * RUN_SCALE;
+    this.intern.catRoot.scale.setScalar(RUN_SCALE);
+    this.intern.catRoot.position.set(
+      WHEEL_CENTER.x,
+      CAT_Y,
+      WHEEL_CENTER.z - bodyLen * 0.34,
+    );
+    // Head (+Y) points forward, belly toward the track, face no longer at the camera.
+    this.intern.catRoot.rotation.set(-Math.PI / 2, Math.PI, 0);
     this.intern.catRoot.updateMatrix();
     this.intern.catRoot.updateMatrixWorld(false);
     this.intern.orbitAzimuthTarget = 86;
@@ -194,16 +206,13 @@ export class WheelStage3D {
     this.spinner.rotation.z = -this.stride * 0.42;
     this.intern.tailPhase = (this.intern.tailPhase + safeDt * 3.2) % (Math.PI * 200);
 
+    const chestZ = this.intern.catRoot.position.z + bodyLen * 0.62;
     for (const arm of this.intern.arms) {
       const phase = this.stride + (arm.s > 0 ? 0 : Math.PI);
-      const lift = Math.max(0, Math.sin(phase)) * 0.2;
-      const push = Math.cos(phase) * 0.16;
-      arm.hand.set(
-        WHEEL_CENTER.x + arm.s * 0.05,
-        WHEEL_CENTER.y - INNER_R + 0.07 + lift,
-        WHEEL_CENTER.z + 0.22 + push,
-      );
-      this.shoulderLocal.set(arm.s * 0.16, 0.7, 0.18);
+      const lift = Math.max(0, Math.sin(phase)) * 0.1;
+      const push = Math.cos(phase) * 0.09;
+      arm.hand.set(WHEEL_CENTER.x + arm.s * 0.035, TRACK_Y + lift, chestZ + push);
+      this.shoulderLocal.set(arm.s * 0.14, 1.22, -0.16);
       this.intern.attachLocal(this.shoulderLocal, arm.shoulder);
       this.off1.set(arm.s * 0.08, -0.08, 0.12);
       this.off2.set(arm.s * 0.04, lift * 0.35, 0.06);
@@ -219,20 +228,21 @@ export class WheelStage3D {
           m2 * m * arm.shoulder.z + 3 * m2 * u * arm.c1.z + 3 * m * u2 * arm.c2.z + u2 * u * arm.hand.z,
         );
       };
-      arm.limb.update(evalArm, (u) => mix(0.1, 0.072, u));
+      arm.limb.update(evalArm, (u) => mix(0.04, 0.028, u));
       arm.paw.position.copy(arm.hand);
-      arm.paw.scale.set(0.13, 0.08, 0.12);
-      arm.paw.rotation.set(0.4 - lift, arm.s * -0.08, 0);
+      arm.paw.scale.set(0.055, 0.034, 0.05);
+      arm.paw.rotation.set(1.15, 0, 0);
       arm.paw.visible = true;
     }
 
     for (const leg of this.hindLegs) {
       const side = (leg.userData.side as number) || 1;
       const phase = this.stride + (side > 0 ? Math.PI : 0);
-      const lift = Math.max(0, Math.sin(phase)) * 0.16;
-      const push = Math.cos(phase) * 0.1;
-      leg.position.set(side * 0.1, 0.14 + lift, -0.16 + push);
-      leg.rotation.x = 0.7 - lift * 1.4;
+      const lift = Math.max(0, Math.sin(phase));
+      const swing = Math.cos(phase);
+      leg.position.set(side * 0.16, 0.38, -0.08);
+      leg.rotation.set(-0.25 + swing * 0.65, 0, side * 0.08);
+      leg.position.z = -0.08 - lift * 0.12;
       leg.visible = true;
     }
 
@@ -290,11 +300,12 @@ export class WheelStage3D {
     const mat = new THREE.MeshBasicMaterial({ color: '#6b5344' });
     for (const side of [-1, 1]) {
       const leg = new THREE.Group();
-      const thigh = new THREE.Mesh(new THREE.CapsuleGeometry(0.07, 0.22, 4, 8), mat);
-      thigh.rotation.x = 0.4;
-      const paw = new THREE.Mesh(new THREE.SphereGeometry(0.07, 10, 8), mat);
-      paw.scale.set(1.1, 0.62, 1.2);
-      paw.position.set(0, -0.2, 0.08);
+      const thigh = new THREE.Mesh(new THREE.CapsuleGeometry(0.055, 0.62, 4, 8), mat);
+      thigh.rotation.x = Math.PI / 2;
+      thigh.position.set(0, 0.02, -0.36);
+      const paw = new THREE.Mesh(new THREE.SphereGeometry(0.06, 10, 8), mat);
+      paw.scale.set(1.2, 0.55, 1.3);
+      paw.position.set(0, 0, -0.72);
       leg.add(thigh, paw);
       leg.userData.side = side;
       leg.visible = false;
