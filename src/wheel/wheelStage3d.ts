@@ -54,9 +54,9 @@ export interface WheelStageHooks {
 const WHEEL_CENTER = new THREE.Vector3(0.02, 1.06, 0.08);
 const WHEEL_R = 1.14;
 const INNER_R = 0.98;
-const CAT_Y = WHEEL_CENTER.y - INNER_R + 0.34;
-const RUN_SCALE = 0.36;
-const TRACK_Y = WHEEL_CENTER.y - INNER_R + 0.045;
+const RUN_SCALE = 0.5;
+const TRACK_Y = WHEEL_CENTER.y - INNER_R + 0.05;
+const CAT_Y = TRACK_Y + 0.42;
 
 /**
  * Exclusive 3D cat wheel. Poses the live seated cat after the engine update,
@@ -178,25 +178,22 @@ export class WheelStage3D {
     if (this.intern.catShadow) this.intern.catShadow.visible = false;
     for (const hp of this.intern.hindPaws) hp.mesh.visible = false;
 
-    const sway = Math.sin(this.stride * 0.5);
-    this.intern.bend.x = 0.04;
-    this.intern.bend.z = 0.1;
-    this.intern.bend.squash = Math.sin(this.stride) * 0.015;
+    const sway = Math.sin(this.stride * 0.5) * 0.02;
+    this.intern.bend.x = 0;
+    this.intern.bend.z = 0.04;
+    this.intern.bend.squash = 0;
     this.intern.bend.bellySwell = 0;
-    this.intern.headRot.pitch = -1.05;
-    this.intern.headRot.yaw = 0;
-    this.intern.headRot.roll = sway * 0.03;
+    // The head is the top of the same lathe. A large pitch folds that mesh into a lump.
+    this.intern.headRot.pitch = -0.35;
+    this.intern.headRot.yaw = sway;
+    this.intern.headRot.roll = 0;
     this.intern.deformCatBody();
     this.intern.placeHeadAndCollar();
 
     const bodyLen = 1.98 * RUN_SCALE;
     this.intern.catRoot.scale.setScalar(RUN_SCALE);
-    this.intern.catRoot.position.set(
-      WHEEL_CENTER.x,
-      CAT_Y,
-      WHEEL_CENTER.z - bodyLen * 0.34,
-    );
-    // Head (+Y) points forward, belly toward the track, face no longer at the camera.
+    this.intern.catRoot.position.set(WHEEL_CENTER.x, CAT_Y, WHEEL_CENTER.z - bodyLen * 0.28);
+    // Lay the loaf on its belly: head forward, back up, face in profile.
     this.intern.catRoot.rotation.set(-Math.PI / 2, Math.PI, 0);
     this.intern.catRoot.updateMatrix();
     this.intern.catRoot.updateMatrixWorld(false);
@@ -212,10 +209,10 @@ export class WheelStage3D {
       const lift = Math.max(0, Math.sin(phase)) * 0.1;
       const push = Math.cos(phase) * 0.09;
       arm.hand.set(WHEEL_CENTER.x + arm.s * 0.035, TRACK_Y + lift, chestZ + push);
-      this.shoulderLocal.set(arm.s * 0.14, 1.22, -0.16);
+      this.shoulderLocal.set(arm.s * 0.1, 1.15, -0.22);
       this.intern.attachLocal(this.shoulderLocal, arm.shoulder);
-      this.off1.set(arm.s * 0.08, -0.08, 0.12);
-      this.off2.set(arm.s * 0.04, lift * 0.35, 0.06);
+      this.off1.set(arm.s * 0.02, -0.04, 0.02);
+      this.off2.set(arm.s * 0.01, -0.02, 0.01);
       arm.c1.copy(arm.shoulder).lerp(arm.hand, 0.38).add(this.off1);
       arm.c2.copy(arm.shoulder).lerp(arm.hand, 0.72).add(this.off2);
       const evalArm = (u: number, out: THREE.Vector3): void => {
@@ -231,7 +228,7 @@ export class WheelStage3D {
       arm.limb.update(evalArm, (u) => mix(0.04, 0.028, u));
       arm.paw.position.copy(arm.hand);
       arm.paw.scale.set(0.055, 0.034, 0.05);
-      arm.paw.rotation.set(1.15, 0, 0);
+      arm.paw.rotation.set(0.9, 0, 0);
       arm.paw.visible = true;
     }
 
@@ -240,9 +237,9 @@ export class WheelStage3D {
       const phase = this.stride + (side > 0 ? Math.PI : 0);
       const lift = Math.max(0, Math.sin(phase));
       const swing = Math.cos(phase);
-      leg.position.set(side * 0.16, 0.38, -0.08);
-      leg.rotation.set(-0.25 + swing * 0.65, 0, side * 0.08);
-      leg.position.z = -0.08 - lift * 0.12;
+      leg.position.set(side * 0.11, 0.42, -0.2);
+      leg.rotation.set(swing * 0.45, 0, 0);
+      leg.position.z = -0.2 - lift * 0.08;
       leg.visible = true;
     }
 
@@ -285,19 +282,16 @@ export class WheelStage3D {
       group.add(spoke);
     }
 
-    const postGeo = new THREE.BoxGeometry(0.08, WHEEL_R + 0.08, 0.08);
-    const footGeo = new THREE.BoxGeometry(0.42, 0.07, 0.16);
+    const footGeo = new THREE.BoxGeometry(0.22, 0.07, 0.16);
     for (const s of [-1, 1]) {
-      const post = new THREE.Mesh(postGeo, standMat);
-      post.position.set(0, -WHEEL_R * 0.46, s * 0.28);
       const foot = new THREE.Mesh(footGeo, standMat);
-      foot.position.set(0, -WHEEL_R - 0.02, s * 0.28);
-      group.add(post, foot);
+      foot.position.set(s * (WHEEL_R - 0.08), -WHEEL_R - 0.01, 0);
+      group.add(foot);
     }
   }
 
   private buildHindLegs(): void {
-    const mat = new THREE.MeshBasicMaterial({ color: '#6b5344' });
+    const mat = new THREE.MeshBasicMaterial({ color: '#1c1917' });
     for (const side of [-1, 1]) {
       const leg = new THREE.Group();
       const thigh = new THREE.Mesh(new THREE.CapsuleGeometry(0.055, 0.62, 4, 8), mat);
